@@ -15,10 +15,10 @@ import type {
 } from './types'
 
 export const RECRUITER: User = {
-  id: 'u-nomsa',
-  name: 'Nomsa Dlamini',
+  id: 'u-sne',
+  name: 'Sne Magubane',
   title: 'Senior Recruiter',
-  initials: 'ND',
+  initials: 'SM',
   role: 'recruitment',
   color: '#1D4ED8',
 }
@@ -164,15 +164,15 @@ const REPLIES: ReplyDraft[] = [
     subject: 'Re: Shortlist · Maintenance Electrician',
     received: '08:12',
     preview: 'Thanks for the shortlist. Can we meet Sipho and Lethabo on Thursday?',
-    draft: 'Hi Thandi,\n\nThursday works. I have pencilled in Sipho at 09:00 and Lethabo at 10:30 on site in Howick. I will send calendar invites once you confirm.\n\nKind regards,\nNomsa',
+    draft: 'Hi Thandi,\n\nThursday works. I have pencilled in Sipho at 09:00 and Lethabo at 10:30 on site in Howick. I will send calendar invites once you confirm.\n\nKind regards,\nSne',
   },
   {
     id: 'r2',
     from: 'Priya Naidoo',
     subject: 'Updated CV attached',
     received: 'Yesterday',
-    preview: 'Hi Nomsa, here is my updated CV with the SCADA certification.',
-    draft: 'Hi Priya,\n\nThank you, your updated CV is on file and matched against two open technician roles. I will call you tomorrow morning with next steps.\n\nKind regards,\nNomsa',
+    preview: 'Hi Sne, here is my updated CV with the SCADA certification.',
+    draft: 'Hi Priya,\n\nThank you, your updated CV is on file and matched against two open technician roles. I will call you tomorrow morning with next steps.\n\nKind regards,\nSne',
   },
   {
     id: 'r3',
@@ -180,7 +180,7 @@ const REPLIES: ReplyDraft[] = [
     subject: 'Interview times for next week',
     received: 'Yesterday',
     preview: 'Could you send three interview slots for the instrument technician role?',
-    draft: 'Hi Mark,\n\nHere are three slots for next week: Tuesday 10:00, Wednesday 14:00 and Thursday 09:30. Priya Naidoo is available for all of them.\n\nKind regards,\nNomsa',
+    draft: 'Hi Mark,\n\nHere are three slots for next week: Tuesday 10:00, Wednesday 14:00 and Thursday 09:30. Priya Naidoo is available for all of them.\n\nKind regards,\nSne',
   },
 ]
 
@@ -193,7 +193,7 @@ const PIPELINE: PipelineStage[] = [
 ]
 
 const LEADERBOARD: LeaderboardEntry[] = [
-  { id: 'l1', name: 'Nomsa Dlamini', team: 'Recruitment', placements: 5, revenue: 'R 84,500' },
+  { id: 'l1', name: 'Sne Magubane', team: 'Recruitment', placements: 5, revenue: 'R 84,500' },
   { id: 'l2', name: 'Sibusiso Mkhize', team: 'Recruitment', placements: 4, revenue: 'R 61,900' },
   { id: 'l3', name: 'Grace Zulu', team: 'Recruitment', placements: 3, revenue: 'R 48,200' },
   { id: 'l4', name: 'Ayanda Khoza', team: 'Recruitment', placements: 2, revenue: 'R 31,700' },
