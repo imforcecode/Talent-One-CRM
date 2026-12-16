@@ -9,7 +9,7 @@ import { CandidateProfilePage } from './features/candidates/CandidateProfilePage
 import { JobsPage } from './features/jobs/JobsPage'
 import { JobDetailPage } from './features/jobs/JobDetailPage'
 import { MatchesPage } from './features/matches/MatchesPage'
-import { InboxPage } from './features/inbox/InboxPage'
+import { MailPage } from './features/mail/MailPage'
 import { CalendarPage } from './features/calendar/CalendarPage'
 import { InterviewsPage } from './features/interviews/InterviewsPage'
 import { InterviewDetailPage } from './features/interviews/InterviewDetailPage'
@@ -23,7 +23,7 @@ const BUILT: Record<string, ReactNode> = {
   '/candidates': <CandidatesPage />,
   '/jobs': <JobsPage />,
   '/matches': <MatchesPage />,
-  '/inbox': <InboxPage />,
+  '/inbox': <MailPage />,
   '/calendar': <CalendarPage />,
   '/interviews': <InterviewsPage />,
   '/calls': <CallsPage />,

@@ -64,7 +64,7 @@ export function CandidateProfilePage() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <a href={`mailto:${candidate.email}`}><Button><Mail size={15} /> Email</Button></a>
+          <Link to={`/inbox?compose=new&to=${encodeURIComponent(candidate.email)}`}><Button><Mail size={15} /> Email</Button></Link>
           {candidate.phone && <a href={`tel:${candidate.phone.replace(/\s/g, '')}`}><Button><Phone size={15} /> Call</Button></a>}
           <Button variant="primary" onClick={() => setPicking(true)} disabled={otherJobs.length === 0}><Plus size={15} /> Add to job</Button>
         </div>
