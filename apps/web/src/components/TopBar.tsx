@@ -1,9 +1,12 @@
-import { Bell, ChevronDown, Menu, Search } from 'lucide-react'
+import { useState } from 'react'
+import { Bell, ChevronDown, Menu, Phone, Search } from 'lucide-react'
+import { Dialler } from './Dialler'
 import { currentUser } from '../config/currentUser'
 import { Avatar } from './ui'
 import { Logo } from './Sidebar'
 
 export function TopBar({ onMenu }: { onMenu: () => void }) {
+  const [dialling, setDialling] = useState(false)
   return (
     <header className="h-16 shrink-0 bg-white/80 backdrop-blur border-b border-[#ECEAE6] flex items-center gap-3 px-4 md:px-6 sticky top-0 z-20">
       <button type="button" onClick={onMenu} aria-label="Open menu"
@@ -20,6 +23,18 @@ export function TopBar({ onMenu }: { onMenu: () => void }) {
         />
         <kbd className="hidden md:inline text-[10px] px-1.5 py-0.5 rounded border border-[#E3E0DA] bg-white">⌘K</kbd>
       </label>
+
+      <div className="relative">
+        <button type="button" aria-label="Dialler" aria-expanded={dialling} onClick={() => setDialling(!dialling)}
+          className={`w-9 h-9 rounded-lg border grid place-items-center ${dialling ? 'bg-[#141413] border-[#141413] text-white' : 'border-[#ECEAE6] text-[#57554F]'}`}>
+          <Phone size={16} />
+        </button>
+        {dialling && (
+          <div className="fixed sm:absolute inset-x-3 sm:inset-x-auto sm:right-0 top-16 sm:top-11 z-50 flex justify-center">
+            <Dialler onClose={() => setDialling(false)} />
+          </div>
+        )}
+      </div>
 
       <button type="button" aria-label="Notifications"
         className="relative w-9 h-9 rounded-lg border border-[#ECEAE6] grid place-items-center text-[#57554F]">

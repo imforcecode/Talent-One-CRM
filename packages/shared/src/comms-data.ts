@@ -229,7 +229,7 @@ export const INTERVIEWS: Interview[] = [
 
 export const CALLS: CallRecord[] = [
   {
-    id: 'call-1', direction: 'Outgoing', contact: 'Sipho Mthembu', number: '+27 82 555 0101',
+    id: 'call-1', direction: 'Outgoing', contact: 'Sipho Mthembu', number: '+27 82 419 2210',
     date: '2026-12-16', time: '09:32', duration: 754, links: [{ kind: 'candidate', id: 'c-101' }], recorded: true,
     summary: 'Sipho is still keen on the Midlands Dairy role and can start on 1 February. He confirmed his trade test certificate and asked about shift allowances.',
     actions: ['Send Sipho the shift allowance details', 'Reference check with his current supervisor'],
@@ -260,12 +260,12 @@ export const CALLS: CallRecord[] = [
     notes: '',
   },
   {
-    id: 'call-3', direction: 'Missed', contact: 'Tumi Masilela', number: '+27 71 555 0105',
+    id: 'call-3', direction: 'Missed', contact: 'Tumi Masilela', number: '+27 76 330 1287',
     date: '2026-12-15', time: '12:47', duration: 0, links: [{ kind: 'candidate', id: 'c-105' }], recorded: false,
     notes: '',
   },
   {
-    id: 'call-4', direction: 'Outgoing', contact: 'Ayanda Phiri', number: '+27 83 555 0106',
+    id: 'call-4', direction: 'Outgoing', contact: 'Ayanda Phiri', number: '+27 79 220 1145',
     date: '2026-12-15', time: '15:02', duration: 486, links: [{ kind: 'candidate', id: 'c-106' }], recorded: false,
     notes: 'Screening call. Did not consent to recording. Open to relocating to Howick for the right package.',
   },

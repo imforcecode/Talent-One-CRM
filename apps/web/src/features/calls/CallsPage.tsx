@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { Mic, Plus } from 'lucide-react'
+import { Grid3x3, Mic, Plus } from 'lucide-react'
+import { Dialler } from '../../components/Dialler'
 import { TODAY } from '@shared/comms-data'
 import { durationLabel, relativeDay } from '@shared/recruitment'
 import type { CallRecord } from '@shared/types'
@@ -17,6 +18,7 @@ export function CallsPage() {
   const { state } = useRecruitment()
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All')
   const [logging, setLogging] = useState(false)
+  const [dialling, setDialling] = useState(false)
   const list = state.calls
     .filter((c) => filter === 'All' || (filter === 'Recorded' ? c.recorded : c.direction === 'Missed'))
     .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
@@ -24,8 +26,12 @@ export function CallsPage() {
 
   return (
     <div className="max-w-375 mx-auto">
-      <PageHeader title="Calls" subtitle={`${recorded} recorded with consent and summarised for you`}
-        actions={<Button variant="primary" onClick={() => setLogging(true)}><Plus size={15} /> Log a call</Button>} />
+      <PageHeader title="Calls" subtitle={`Calls open in their own window, so you can keep working · ${recorded} recorded with consent`}
+        actions={<>
+          <Button onClick={() => setLogging(true)}><Plus size={15} /> Log a call</Button>
+          <Button variant="primary" onClick={() => setDialling(true)}><Grid3x3 size={15} /> Dial a number</Button>
+        </>} />
+      {dialling && <div className="fixed z-50 inset-x-3 top-20 flex justify-center sm:inset-x-auto sm:right-6"><Dialler onClose={() => setDialling(false)} /></div>}
       <div className="mb-3"><Chips options={FILTERS} value={filter} onChange={setFilter} /></div>
       <Card>
         {list.length === 0 ? <p className="p-10 text-center text-[13px] text-[#686661]">No calls here.</p> : (

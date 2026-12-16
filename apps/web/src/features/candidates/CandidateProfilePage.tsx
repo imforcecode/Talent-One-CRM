@@ -6,6 +6,7 @@ import {
 } from '@shared/recruitment'
 import type { CandidateStatus } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
+import { useDial } from '../../calls/useDial'
 import { useToast } from '../../components/Toast'
 import { BackLink, PageHeader } from '../../components/PageHeader'
 import { Dialog } from '../../components/Dialog'
@@ -16,6 +17,7 @@ export function CandidateProfilePage() {
   const { id } = useParams()
   const { state, dispatch } = useRecruitment()
   const toast = useToast()
+  const dial = useDial()
   const candidate = state.candidates.find((c) => c.id === id)
   const apps = candidate ? applicationsForCandidate(state, candidate.id) : []
   const [fitJobId, setFitJobId] = useState<string | undefined>(apps[0]?.job.id)
@@ -65,7 +67,7 @@ export function CandidateProfilePage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to={`/inbox?compose=new&to=${encodeURIComponent(candidate.email)}`}><Button><Mail size={15} /> Email</Button></Link>
-          {candidate.phone && <a href={`tel:${candidate.phone.replace(/\s/g, '')}`}><Button><Phone size={15} /> Call</Button></a>}
+          {candidate.phone && <Button onClick={() => void dial(candidate.phone, candidate.name)}><Phone size={15} /> Call</Button>}
           <Button variant="primary" onClick={() => setPicking(true)} disabled={otherJobs.length === 0}><Plus size={15} /> Add to job</Button>
         </div>
       </div>

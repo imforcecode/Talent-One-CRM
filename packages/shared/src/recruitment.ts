@@ -7,6 +7,7 @@ import { APPLICATIONS, CANDIDATES, JOBS, STAGES } from './recruitment-data'
 import { CALLS, EVENTS, INTERVIEWS, MESSAGES, TASKS, blankScorecard } from './comms-data'
 import { initialHelpersOn, type HelperId } from './insights'
 import { ME, senderName, type DraftInput } from './mail'
+import { findContact, formatNumber, phoneBook, type CallResult } from './dialler'
 import type {
   Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
   MailMessage, Recommendation, ReplyDraft, Requirement, ScoreItem, StageId, Task,
@@ -71,6 +72,7 @@ export type RecruitmentAction =
   | { type: 'saveCallNotes'; callId: string; notes: string }
   | { type: 'logCall'; call: NewCall; id: string }
   | { type: 'toggleHelper'; helperId: HelperId }
+  | { type: 'recordCall'; result: CallResult }
 
 export interface NewTask {
   title: string
@@ -297,6 +299,24 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
         id: action.id, direction: c.direction, contact: c.contact.trim(), number: c.number.trim(),
         date: c.date, time: c.time, duration: Math.max(0, Math.round(c.minutes * 60)),
         links: c.candidateId ? [{ kind: 'candidate', id: c.candidateId }] : [], recorded: false, notes: c.notes.trim(),
+      }
+      return { ...state, calls: [call, ...state.calls] }
+    }
+    case 'recordCall': {
+      const r = action.result
+      if (state.calls.some((c) => c.id === r.setup.id)) return state
+      const contact = findContact(r.setup.number, phoneBook(state.candidates))
+      const call: CallRecord = {
+        id: r.setup.id,
+        direction: !r.answered && r.setup.direction === 'Incoming' ? 'Missed' : r.setup.direction,
+        contact: r.setup.name || contact?.name || formatNumber(r.setup.number),
+        number: r.setup.number,
+        date: r.at.slice(0, 10),
+        time: r.at.slice(11, 16),
+        duration: r.answered ? r.duration : 0,
+        links: contact?.links ?? [],
+        recorded: r.answered && r.recorded,
+        notes: r.notes.trim() || (r.answered ? '' : r.setup.direction === 'Outgoing' ? 'No answer.' : ''),
       }
       return { ...state, calls: [call, ...state.calls] }
     }

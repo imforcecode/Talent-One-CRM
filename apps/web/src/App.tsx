@@ -17,6 +17,7 @@ import { CallsPage } from './features/calls/CallsPage'
 import { CallDetailPage } from './features/calls/CallDetailPage'
 import { HelpersPage } from './features/helpers/HelpersPage'
 import { LeaderboardPage } from './features/leaderboard/LeaderboardPage'
+import { CallWindow } from './pages/CallWindow'
 
 // Pages that are built. Everything else in the menu shows "coming next".
 const BUILT: Record<string, ReactNode> = {
@@ -34,6 +35,8 @@ const BUILT: Record<string, ReactNode> = {
 export default function App() {
   return (
     <Routes>
+      {/* A call's own window: no menus, so it stays small beside the CRM. */}
+      <Route path="/call" element={<CallWindow />} />
       <Route element={<AppLayout />}>
         <Route index element={<Dashboard />} />
         {ALL_PAGES.filter((p) => p.path !== '/').map((p) => (

@@ -11,6 +11,7 @@ import { Button, Card, CardHeader } from '../../components/ui'
 import { LinkChips } from '../../components/LinkChips'
 import { TextArea } from '../../components/TextArea'
 import { DIRECTION_ICON } from './icons'
+import { useDial } from '../../calls/useDial'
 
 export function CallDetailPage() {
   const { id } = useParams()
@@ -26,6 +27,7 @@ function Detail({ call: c }: { call: CallRecord }) {
   const [notes, setNotes] = useState(c.notes)
   const [added, setAdded] = useState<string[]>([])
   const Icon = DIRECTION_ICON[c.direction]
+  const dial = useDial()
 
   function addTask(text: string) {
     dispatch({ type: 'addTask', id: `t-${Date.now()}`, task: { title: text, due: TODAY, priority: 'Normal', links: c.links } })
@@ -37,7 +39,7 @@ function Detail({ call: c }: { call: CallRecord }) {
     <div className="max-w-375 mx-auto">
       <PageHeader back={{ to: '/calls', label: 'Calls' }} title={c.contact}
         subtitle={<span className="inline-flex items-center gap-1.5"><Icon size={13} /> {c.direction} · {dayLabel(c.date)} at {c.time} · {durationLabel(c.duration)}</span>}
-        actions={c.number ? <a href={`tel:${c.number.replace(/\s/g, '')}`}><Button variant="primary"><Phone size={15} /> Call back</Button></a> : undefined} />
+        actions={c.number ? <Button variant="primary" onClick={() => void dial(c.number, c.contact)}><Phone size={15} /> Call back</Button> : undefined} />
 
       <div className="mb-4"><LinkChips links={c.links} /></div>
 
