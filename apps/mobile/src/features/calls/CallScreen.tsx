@@ -12,6 +12,7 @@ import { Button, Card, SectionHeader, styles as ui } from '../../components/ui'
 import { TextBox } from '../../components/kit'
 import { LinkChips } from '../../components/LinkChips'
 import { DIRECTION_ICON } from './CallsScreen'
+import { recordingPath, recordingSize, recordingState } from '@shared/dialler'
 import { useCall } from '../../calls/CallProvider'
 
 export function CallScreen() {
@@ -44,11 +45,19 @@ function Detail({ c }: { c: CallRecord }) {
         {!!c.number && <Button label="Call back" variant="primary" icon={<Feather name="phone" size={15} color="#fff" />}
           onPress={() => dial(c.number, c.contact)} />}
 
-        {c.recorded && c.transcript ? <Player c={c} /> : (
+        {recordingState(c) === 'ready' ? <Player c={c} /> : recordingState(c) === 'processing' ? (
+          <Card style={{ padding: 16, gap: 8 }}>
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <Feather name="loader" size={16} color="#4F46E5" />
+              <Text style={{ flex: 1, fontSize: 13, fontWeight: '600', color: colors.ink }}>Recording saved. Transcript and summary are being prepared.</Text>
+            </View>
+            <StorageLine c={c} />
+          </Card>
+        ) : (
           <Card style={{ padding: 16, flexDirection: 'row', gap: 10 }}>
             <Feather name="shield" size={16} color={colors.textMuted} />
             <Text style={[ui.subtitle, { flex: 1, marginTop: 0, fontSize: 13 }]}>
-              {c.direction === 'Missed' ? 'Missed call. Nothing was recorded.' : 'Not recorded. The caller did not give consent, so only your notes are kept.'}
+              {recordingState(c) === 'missed' ? 'Missed call. Nothing was recorded.' : 'Not recorded. Recording was stopped during the call, so only your notes are kept.'}
             </Text>
           </Card>
         )}
@@ -111,8 +120,9 @@ function Player({ c }: { c: CallRecord }) {
           </View>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             <Text style={ui.subtitle}>{clock(pos)}</Text>
-            <Text style={ui.subtitle}>Recorded with consent · {clock(c.duration)}</Text>
+            <Text style={ui.subtitle}>{clock(c.duration)}</Text>
           </View>
+          <StorageLine c={c} />
         </View>
       </View>
       <View style={[ui.rowDivider, { paddingVertical: 6 }]}>
@@ -127,5 +137,14 @@ function Player({ c }: { c: CallRecord }) {
         ))}
       </View>
     </Card>
+  )
+}
+
+function StorageLine({ c }: { c: CallRecord }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+      <Feather name="hard-drive" size={12} color={colors.textMuted} />
+      <Text style={{ flex: 1, fontSize: 11.5, color: colors.textMuted }}>Saved to CRM storage · {recordingPath(c)} · {recordingSize(c.duration)}</Text>
+    </View>
   )
 }

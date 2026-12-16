@@ -37,7 +37,7 @@ export function CallsScreen() {
       contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
       ListHeaderComponent={
         <View>
-          <Text style={ui.subtitle}>Calls are recorded only with consent, then summarised for you.</Text>
+          <Text style={ui.subtitle}>Calls are recorded automatically to CRM storage, with a notice to the caller, then summarised for you.</Text>
           <ChipRow options={FILTERS} value={filter} onChange={setFilter} />
         </View>
       }

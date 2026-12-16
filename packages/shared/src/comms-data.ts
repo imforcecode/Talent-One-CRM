@@ -267,7 +267,7 @@ export const CALLS: CallRecord[] = [
   {
     id: 'call-4', direction: 'Outgoing', contact: 'Ayanda Phiri', number: '+27 79 220 1145',
     date: '2026-12-15', time: '15:02', duration: 486, links: [{ kind: 'candidate', id: 'c-106' }], recorded: false,
-    notes: 'Screening call. Did not consent to recording. Open to relocating to Howick for the right package.',
+    notes: 'Screening call. Asked not to be recorded, so recording was stopped. Open to relocating to Howick for the right package.',
   },
   {
     id: 'call-5', direction: 'Outgoing', contact: 'Mark Reddy · Hilton Engineering', number: '+27 31 555 0198',
