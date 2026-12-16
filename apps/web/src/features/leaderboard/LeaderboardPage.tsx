@@ -73,7 +73,7 @@ export function LeaderboardPage() {
                 <Avatar initials={r.member.initials} color={r.member.color} />
                 <div className="flex-1 min-w-0">
                   <div className="text-[13.5px] font-semibold truncate">{r.member.name}</div>
-                  <div className="text-[11.5px] text-[#8A877F]">{r.placements} placements · {r.interviews} interviews</div>
+                  <div className="text-[11.5px] text-[#8A877F]">{r.placements} {r.placements === 1 ? "placement" : "placements"} · {r.interviews} interviews</div>
                 </div>
                 <span className="text-[13px] font-semibold tabular-nums">{randShort(r.revenue)}</span>
               </div>
@@ -102,7 +102,7 @@ function Podium({ r, me }: { r: Ranked; me: boolean }) {
       <Avatar initials={r.member.initials} color={r.member.color} size={40} />
       <div className="min-w-0">
         <div className="text-[13.5px] font-semibold truncate">{r.member.name}{me && <span className="text-[#1D4ED8] font-medium"> · you</span>}</div>
-        <div className="text-[12px] text-[#686661]">{r.placements} placements · {randShort(r.revenue)}</div>
+        <div className="text-[12px] text-[#686661]">{r.placements} {r.placements === 1 ? "placement" : "placements"} · {randShort(r.revenue)}</div>
       </div>
     </Card>
   )

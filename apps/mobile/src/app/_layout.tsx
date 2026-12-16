@@ -30,6 +30,8 @@ export default function RootLayout() {
           <Stack.Screen name="interview/[id]" options={{ headerShown: true, title: 'Interview' }} />
           <Stack.Screen name="calls" options={{ headerShown: true, title: 'Calls' }} />
           <Stack.Screen name="call/[id]" options={{ headerShown: true, title: 'Call' }} />
+          <Stack.Screen name="helpers" options={{ headerShown: true, title: 'Smart Helpers' }} />
+          <Stack.Screen name="leaderboard" options={{ headerShown: true, title: 'Leaderboard' }} />
         </Stack>
       </ToastProvider>
     </RecruitmentProvider>

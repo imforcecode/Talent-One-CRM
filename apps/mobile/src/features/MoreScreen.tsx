@@ -14,8 +14,8 @@ const ITEMS: Item[] = [
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'video', label: 'Interviews', href: '/interviews' },
   { icon: 'phone', label: 'Calls', href: '/calls' },
-  { icon: 'star', label: 'Smart Helpers' },
-  { icon: 'award', label: 'Leaderboard' },
+  { icon: 'zap', label: 'Smart Helpers', href: '/helpers' },
+  { icon: 'award', label: 'Leaderboard', href: '/leaderboard' },
 ]
 
 export function MoreScreen() {

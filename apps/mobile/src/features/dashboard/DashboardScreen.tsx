@@ -207,7 +207,7 @@ export function DashboardScreen() {
 
         {/* Leaderboard */}
         <View style={s.section}>
-          <SectionHeader title="Leaderboard · December" />
+          <SectionHeader title="Leaderboard · December" action="Full board" onAction={() => router.push('/leaderboard')} />
           <Card>
             {getLeaderboard().map((e, i) => {
               const me = e.name === user.name
