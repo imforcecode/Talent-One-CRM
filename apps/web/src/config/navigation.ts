@@ -4,7 +4,9 @@ import {
   Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings,
 } from 'lucide-react'
 
-export type Role = 'recruitment' | 'sales' | 'hr' | 'management' | 'it_admin'
+import type { Role } from '@shared/types'
+
+export type { Role }
 
 export type NavItem = { path: string; label: string; icon: LucideIcon }
 

@@ -1,33 +1,49 @@
+import { Plus, Sparkles } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import {
+  daySummary, firstName, getAgenda, getKpis, getLeaderboard, getPipeline, getReplyDrafts, greeting, longDate,
+} from '@shared/recruiter-dashboard'
 import { currentUser } from '../config/currentUser'
-
-const STATS = [
-  { label: 'New CVs this week', value: '48', note: '+12% vs last week', color: '#1D4ED8', bg: '#EEF4FF' },
-  { label: 'Awaiting your reply', value: '7', note: '3 drafts ready to send', color: '#4D7C0F', bg: '#F3F9E8' },
-  { label: 'Shortlists with clients', value: '5', note: '2 over 48h without feedback', color: '#6D28D9', bg: '#F3EFFF' },
-  { label: 'Placements · December', value: '5 / 8', note: '62% of monthly goal', color: '#0F766E', bg: '#EAF8F2' },
-]
+import { Button } from '../components/ui'
+import { KpiCards } from '../features/dashboard/KpiCards'
+import { TalentSearch } from '../features/dashboard/TalentSearch'
+import { TodayAgenda } from '../features/dashboard/TodayAgenda'
+import { RepliesToReview } from '../features/dashboard/RepliesToReview'
+import { PipelineSnapshot } from '../features/dashboard/PipelineSnapshot'
+import { TeamLeaderboard } from '../features/dashboard/TeamLeaderboard'
 
 export function Dashboard() {
-  const firstName = currentUser.name.split(' ')[0]
-  const today = new Date().toLocaleDateString('en-ZA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+  const navigate = useNavigate()
 
   return (
-    <div>
-      <h1 className="text-[26px] font-bold tracking-tight">Good afternoon, {firstName}</h1>
-      <p className="text-[13px] text-[#686661] mt-0.5">{today}</p>
+    <div className="max-w-375 mx-auto space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <h1 className="text-[22px] md:text-[26px] font-bold tracking-tight">
+            {greeting()}, {firstName(currentUser)}
+          </h1>
+          <p className="text-[12.5px] md:text-[13px] text-[#686661] mt-0.5">
+            {longDate()} · {daySummary()}
+          </p>
+        </div>
+        <div className="flex gap-2">
+          <Button className="flex-1 sm:flex-none" onClick={() => navigate('/candidates')}><Plus size={15} /> Add candidate</Button>
+          <Button variant="primary" className="flex-1 sm:flex-none" onClick={() => navigate('/matches')}><Sparkles size={15} /> Find talent for a job</Button>
+        </div>
+      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-5">
-        {STATS.map((s) => (
-          <div
-            key={s.label}
-            className="rounded-2xl p-4 border border-[#ECEAE6]"
-            style={{ background: `linear-gradient(135deg, ${s.bg}, #fff)` }}
-          >
-            <div className="text-[12px] font-medium" style={{ color: s.color }}>{s.label}</div>
-            <div className="text-[28px] font-bold tracking-tight mt-1">{s.value}</div>
-            <div className="text-[11.5px] text-[#686661]">{s.note}</div>
-          </div>
-        ))}
+      <KpiCards kpis={getKpis()} />
+
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
+        <div className="xl:col-span-2 space-y-4 min-w-0">
+          <TalentSearch />
+          <PipelineSnapshot stages={getPipeline()} />
+        </div>
+        <div className="space-y-4 min-w-0">
+          <TodayAgenda items={getAgenda()} />
+          <RepliesToReview initial={getReplyDrafts()} />
+          <TeamLeaderboard entries={getLeaderboard()} me={currentUser.name} />
+        </div>
       </div>
     </div>
   )
