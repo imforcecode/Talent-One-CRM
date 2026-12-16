@@ -16,9 +16,13 @@ export interface Kpi {
   id: string
   label: string
   value: string
-  note: string
+  note?: string
   tone: Tone
-  /** 0–100. Draws a progress bar when set. */
+  /** Small white pill in the top-right corner, e.g. "+12%" or "Goal 8". */
+  badge?: string
+  /** Recent values, drawn as a small trend line. */
+  trend?: number[]
+  /** 0–100. Draws a progress bar with the percentage when set. */
   progress?: number
 }
 
