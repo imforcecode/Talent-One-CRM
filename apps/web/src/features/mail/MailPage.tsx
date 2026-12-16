@@ -5,7 +5,7 @@ import {
 } from 'lucide-react'
 import { TODAY } from '@shared/comms-data'
 import {
-  FOLDERS, INBOX_VIEWS, composeFrom, contacts, draftFromMessage, emptyDraft, fileSize, folderBadge, listName, messagesIn,
+  FOLDERS, INBOX_VIEWS, mailPreview, composeFrom, contacts, draftFromMessage, emptyDraft, fileSize, folderBadge, listName, messagesIn,
   recipientLine, type InboxView, type ReplyMode,
 } from '@shared/mail'
 import { CATEGORY_TONE, dayLabel, mailTime } from '@shared/recruitment'
@@ -105,7 +105,7 @@ export function MailPage() {
                           <span className="text-[11px] text-[#8A877F] shrink-0">{mailTime(m.at, TODAY)}</span>
                         </div>
                         <div className={`text-[12.5px] truncate ${m.unread ? 'text-[#141413]' : 'text-[#57554F]'}`}>{m.subject || '(No subject)'}</div>
-                        <div className="text-[11.5px] text-[#8A877F] truncate">{preview(m)}</div>
+                        <div className="text-[11.5px] text-[#8A877F] truncate">{mailPreview(m)}</div>
                         {(m.draft || m.flagged || m.repliedAt) && (
                           <div className="flex gap-1.5 mt-1.5">
                             {m.draft && <Pill tone="green">Reply drafted</Pill>}
@@ -134,10 +134,6 @@ export function MailPage() {
       </div>
     </div>
   )
-}
-
-function preview(m: MailMessage) {
-  return m.body.split('\n').map((l) => l.trim()).filter((l) => l && !/^(hi|hello|dear|kind regards|regards|thanks)\b/i.test(l) && l !== '---')[0] ?? ''
 }
 
 function MessageView({ m, onClose, onCompose }: { m: MailMessage; onClose: () => void; onCompose: (mode: ReplyMode) => void }) {

@@ -47,7 +47,7 @@ export function CandidateScreen() {
 
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
           <Button label="Email" icon={<Feather name="mail" size={15} color={colors.ink} />} style={{ flex: 1 }}
-            onPress={() => Linking.openURL(`mailto:${candidate.email}`)} />
+            onPress={() => router.push({ pathname: '/compose', params: { to: candidate.email } })} />
           {!!candidate.phone && (
             <Button label="Call" icon={<Feather name="phone" size={15} color={colors.ink} />} style={{ flex: 1 }}
               onPress={() => Linking.openURL(`tel:${candidate.phone.replace(/\s/g, '')}`)} />

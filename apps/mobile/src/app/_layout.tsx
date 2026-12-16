@@ -26,6 +26,7 @@ export default function RootLayout() {
           <Stack.Screen name="job/[id]" options={{ headerShown: true, title: 'Job' }} />
           <Stack.Screen name="calendar" options={{ headerShown: true, title: 'Calendar & Tasks' }} />
           <Stack.Screen name="message/[id]" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="compose" options={{ headerShown: true, title: 'New email', presentation: 'modal' }} />
           <Stack.Screen name="interviews" options={{ headerShown: true, title: 'Interviews' }} />
           <Stack.Screen name="interview/[id]" options={{ headerShown: true, title: 'Interview' }} />
           <Stack.Screen name="calls" options={{ headerShown: true, title: 'Calls' }} />

@@ -151,3 +151,9 @@ export function fileSize(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
+
+/** First line worth showing in a message list, skipping greetings and sign-offs. */
+export function mailPreview(m: MailMessage): string {
+  const lines = m.body.split('\n').map((l) => l.trim()).filter((l) => l && l !== '---')
+  return lines.find((l) => l.length >= 25 && !/^(kind regards|regards)\b/i.test(l)) ?? lines[0] ?? ''
+}
