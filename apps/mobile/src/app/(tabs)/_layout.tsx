@@ -9,7 +9,7 @@ const TABS: { name: string; title: string; icon: IconName }[] = [
   { name: 'candidates', title: 'Candidates', icon: 'users' },
   { name: 'matches', title: 'Matches', icon: 'heart' },
   { name: 'inbox', title: 'Inbox', icon: 'mail' },
-  { name: 'calendar', title: 'Calendar', icon: 'calendar' },
+  { name: 'more', title: 'More', icon: 'menu' },
 ]
 
 export default function TabsLayout() {

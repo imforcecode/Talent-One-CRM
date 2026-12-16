@@ -26,6 +26,15 @@ export interface Kpi {
   progress?: number
 }
 
+export type JobStatus = 'Open' | 'On hold' | 'Filled'
+
+export interface Requirement {
+  label: string
+  kind: 'Required' | 'Preferred'
+  /** Words that, found in a CV's skills or headline, count as meeting it. */
+  keywords: string[]
+}
+
 export interface Job {
   id: string
   code: string
@@ -34,6 +43,28 @@ export interface Job {
   location: string
   /** Search text a recruiter would type for this job. */
   spec: string
+  status: JobStatus
+  openings: number
+  salary: string
+  posted: string
+  owner: string
+  summary: string
+  requirements: Requirement[]
+}
+
+export type CandidateStatus = 'Available' | 'Interviewing' | 'Placed' | 'Not looking'
+
+export interface WorkHistoryItem {
+  role: string
+  employer: string
+  period: string
+  summary: string
+}
+
+export interface ActivityItem {
+  id: string
+  text: string
+  when: string
 }
 
 export interface Candidate {
@@ -51,6 +82,34 @@ export interface Candidate {
   why: Record<string, string>
   phone: string
   email: string
+  status: CandidateStatus
+  notice: string
+  expectedSalary: string
+  /** POPIA consent valid until this date (display text). */
+  consentUntil: string
+  cvFile: string
+  updated: string
+  history: WorkHistoryItem[]
+  activity: ActivityItem[]
+}
+
+export type StageId = 'sourced' | 'screened' | 'interview' | 'submitted' | 'placed'
+
+export interface Stage {
+  id: StageId
+  label: string
+  color: string
+}
+
+/** A candidate put forward for a job, and how far they've got. */
+export interface Application {
+  id: string
+  candidateId: string
+  jobId: string
+  stage: StageId
+  /** Short note shown on the board card, e.g. "Teams · Thu 11:00". */
+  next: string
+  favourite: boolean
 }
 
 export type AgendaKind = 'call' | 'interview' | 'review' | 'client'
