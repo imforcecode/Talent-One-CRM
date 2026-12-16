@@ -9,12 +9,26 @@ import { CandidateProfilePage } from './features/candidates/CandidateProfilePage
 import { JobsPage } from './features/jobs/JobsPage'
 import { JobDetailPage } from './features/jobs/JobDetailPage'
 import { MatchesPage } from './features/matches/MatchesPage'
+import { InboxPage } from './features/inbox/InboxPage'
+import { CalendarPage } from './features/calendar/CalendarPage'
+import { InterviewsPage } from './features/interviews/InterviewsPage'
+import { InterviewDetailPage } from './features/interviews/InterviewDetailPage'
+import { CallsPage } from './features/calls/CallsPage'
+import { CallDetailPage } from './features/calls/CallDetailPage'
+import { HelpersPage } from './features/helpers/HelpersPage'
+import { LeaderboardPage } from './features/leaderboard/LeaderboardPage'
 
 // Pages that are built. Everything else in the menu shows "coming next".
 const BUILT: Record<string, ReactNode> = {
   '/candidates': <CandidatesPage />,
   '/jobs': <JobsPage />,
   '/matches': <MatchesPage />,
+  '/inbox': <InboxPage />,
+  '/calendar': <CalendarPage />,
+  '/interviews': <InterviewsPage />,
+  '/calls': <CallsPage />,
+  '/helpers': <HelpersPage />,
+  '/leaderboard': <LeaderboardPage />,
 }
 
 export default function App() {
@@ -27,6 +41,8 @@ export default function App() {
         ))}
         <Route path="/candidates/:id" element={<CandidateProfilePage />} />
         <Route path="/jobs/:id" element={<JobDetailPage />} />
+        <Route path="/interviews/:id" element={<InterviewDetailPage />} />
+        <Route path="/calls/:id" element={<CallDetailPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

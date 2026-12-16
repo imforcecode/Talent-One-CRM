@@ -1,25 +1,30 @@
 import { useState } from 'react'
 import { Send } from 'lucide-react'
 import { Link } from 'react-router'
-import type { ReplyDraft } from '@shared/types'
+import { replyDrafts } from '@shared/recruitment'
+import { TODAY } from '@shared/comms-data'
+import { useRecruitment } from '../../state/recruitment'
 import { Button, Card, CardHeader, Pill } from '../../components/ui'
 import { Dialog } from '../../components/Dialog'
 import { useToast } from '../../components/Toast'
 
-export function RepliesToReview({ initial }: { initial: ReplyDraft[] }) {
+type Draft = ReturnType<typeof replyDrafts>[number]
+
+export function RepliesToReview() {
   const toast = useToast()
-  const [replies, setReplies] = useState(initial)
-  const [open, setOpen] = useState<ReplyDraft | null>(null)
+  const { state, dispatch } = useRecruitment()
+  const replies = replyDrafts(state, TODAY)
+  const [open, setOpen] = useState<Draft | null>(null)
   const [text, setText] = useState('')
 
-  function review(r: ReplyDraft) {
+  function review(r: Draft) {
     setOpen(r)
     setText(r.draft)
   }
 
   function send() {
     if (!open) return
-    setReplies(replies.filter((r) => r.id !== open.id))
+    dispatch({ type: 'sendReply', messageId: open.messageId, body: text, id: `m-${Date.now()}`, at: `${TODAY}T${new Date().toTimeString().slice(0, 5)}` })
     toast(`Reply sent to ${open.from}`)
     setOpen(null)
   }

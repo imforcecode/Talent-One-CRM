@@ -154,3 +154,113 @@ export interface MatchResult {
   fit: number
   why: string
 }
+
+// ---------------------------------------------------------------------------
+// Inbox, calendar, interviews and calls
+
+/** Something a record is about: a candidate or a job. */
+export interface LinkRef {
+  kind: 'candidate' | 'job'
+  id: string
+}
+
+export type MessageCategory = 'Client' | 'Candidate' | 'Internal'
+
+export interface MailMessage {
+  id: string
+  folder: 'inbox' | 'sent' | 'archive'
+  from: string
+  fromEmail: string
+  to: string
+  subject: string
+  /** ISO date-time, used for sorting and grouping. */
+  at: string
+  body: string
+  unread: boolean
+  flagged: boolean
+  category: MessageCategory
+  links: LinkRef[]
+  /** A reply the assistant drafted. The recruiter edits and sends it. */
+  draft?: string
+  /** Set once the recruiter has replied. */
+  repliedAt?: string
+}
+
+export type EventKind = 'call' | 'interview' | 'review' | 'client' | 'admin'
+
+export interface CalendarEvent {
+  id: string
+  /** YYYY-MM-DD */
+  date: string
+  /** HH:MM, 24-hour */
+  start: string
+  end: string
+  kind: EventKind
+  title: string
+  with: string
+  where?: string
+  links: LinkRef[]
+  /** Set when the event is an interview. */
+  interviewId?: string
+}
+
+export interface Task {
+  id: string
+  title: string
+  /** YYYY-MM-DD */
+  due: string
+  priority: 'High' | 'Normal'
+  done: boolean
+  links: LinkRef[]
+}
+
+export type InterviewMode = 'Teams' | 'On site' | 'Phone'
+
+export interface ScoreItem {
+  criterion: string
+  /** 1–5, 0 when not scored yet */
+  score: number
+}
+
+export type Recommendation = 'Advance' | 'Hold' | 'Decline'
+
+export interface Interview {
+  id: string
+  applicationId: string
+  candidateId: string
+  jobId: string
+  date: string
+  start: string
+  end: string
+  mode: InterviewMode
+  where: string
+  interviewers: string[]
+  status: 'Scheduled' | 'Completed' | 'Cancelled'
+  scorecard: ScoreItem[]
+  notes: string
+  recommendation?: Recommendation
+}
+
+export interface TranscriptLine {
+  /** Seconds from the start of the recording. */
+  at: number
+  speaker: string
+  text: string
+}
+
+export interface CallRecord {
+  id: string
+  direction: 'Outgoing' | 'Incoming' | 'Missed'
+  contact: string
+  number: string
+  date: string
+  time: string
+  /** Seconds. 0 for a missed call. */
+  duration: number
+  links: LinkRef[]
+  recorded: boolean
+  summary?: string
+  actions?: string[]
+  transcript?: TranscriptLine[]
+  notes: string
+}

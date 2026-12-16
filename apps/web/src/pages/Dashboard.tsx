@@ -1,7 +1,7 @@
 import { Plus, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import {
-  daySummary, firstName, getAgenda, getKpis, getLeaderboard, getPipeline, getReplyDrafts, greeting, longDate,
+  daySummary, firstName, getAgenda, getKpis, getLeaderboard, getPipeline, greeting, longDate,
 } from '@shared/recruiter-dashboard'
 import { currentUser } from '../config/currentUser'
 import { Button } from '../components/ui'
@@ -41,7 +41,7 @@ export function Dashboard() {
         </div>
         <div className="space-y-4 min-w-0">
           <TodayAgenda items={getAgenda()} />
-          <RepliesToReview initial={getReplyDrafts()} />
+          <RepliesToReview />
           <TeamLeaderboard entries={getLeaderboard()} me={currentUser.name} />
         </div>
       </div>

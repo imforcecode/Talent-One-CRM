@@ -1,5 +1,1 @@
-import { ComingSoon } from '../components/ComingSoon'
-
-export default function Screen() {
-  return <ComingSoon title="Calendar & Tasks" />
-}
+export { CalendarScreen as default } from '../features/calendar/CalendarScreen'

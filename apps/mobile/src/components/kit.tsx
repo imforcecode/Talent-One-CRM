@@ -59,5 +59,17 @@ export const s = StyleSheet.create({
   chip: { height: 34, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, justifyContent: 'center' },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  textBox: { minHeight: 120, borderRadius: 12, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, padding: 12, fontSize: 14, lineHeight: 20, color: colors.ink },
   iconButton: { width: 40, height: 40, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+})
+
+/** Multi-line text box used for replies and notes. */
+export function TextBox(props: TextInputProps) {
+  return <TextInput multiline textAlignVertical="top" placeholderTextColor={colors.placeholder} {...props} style={[s.textBox, props.style]} />
+}
+
+export const fields = StyleSheet.create({
+  label: { fontSize: 12.5, fontWeight: '600', color: colors.text, marginBottom: 6 },
+  input: { height: 46, borderRadius: 12, borderWidth: 1, borderColor: colors.borderStrong, paddingHorizontal: 12, fontSize: 15, color: colors.ink, backgroundColor: colors.surface },
+  sheetHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
 })
