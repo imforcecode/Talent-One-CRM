@@ -4,7 +4,11 @@
 // reducer applies the server's answer.
 
 import { APPLICATIONS, CANDIDATES, JOBS, STAGES } from './recruitment-data'
-import type { Application, Candidate, CandidateStatus, Job, Requirement, StageId } from './types'
+import { CALLS, EVENTS, INTERVIEWS, MESSAGES, TASKS, blankScorecard } from './comms-data'
+import type {
+  Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
+  MailMessage, Recommendation, ReplyDraft, Requirement, ScoreItem, StageId, Task,
+} from './types'
 
 export { STAGES }
 
@@ -12,12 +16,22 @@ export interface RecruitmentState {
   jobs: Job[]
   candidates: Candidate[]
   applications: Application[]
+  messages: MailMessage[]
+  events: CalendarEvent[]
+  tasks: Task[]
+  interviews: Interview[]
+  calls: CallRecord[]
 }
 
 export const initialRecruitmentState: RecruitmentState = {
   jobs: JOBS,
   candidates: CANDIDATES,
   applications: APPLICATIONS,
+  messages: MESSAGES,
+  events: EVENTS,
+  tasks: TASKS,
+  interviews: INTERVIEWS,
+  calls: CALLS,
 }
 
 export interface NewCandidate {
@@ -36,6 +50,48 @@ export type RecruitmentAction =
   | { type: 'removeApplication'; applicationId: string }
   | { type: 'addCandidate'; candidate: NewCandidate; id: string }
   | { type: 'setCandidateStatus'; candidateId: string; status: CandidateStatus }
+  | { type: 'setUnread'; messageId: string; unread: boolean }
+  | { type: 'toggleFlag'; messageId: string }
+  | { type: 'archiveMessage'; messageId: string }
+  | { type: 'discardDraft'; messageId: string }
+  | { type: 'sendReply'; messageId: string; body: string; id: string; at: string }
+  | { type: 'toggleTask'; taskId: string }
+  | { type: 'addTask'; task: NewTask; id: string }
+  | { type: 'scheduleInterview'; interview: NewInterview; id: string }
+  | { type: 'saveScorecard'; interviewId: string; scorecard: ScoreItem[]; notes: string; recommendation: Recommendation }
+  | { type: 'cancelInterview'; interviewId: string }
+  | { type: 'saveCallNotes'; callId: string; notes: string }
+  | { type: 'logCall'; call: NewCall; id: string }
+
+export interface NewTask {
+  title: string
+  due: string
+  priority: Task['priority']
+  links: LinkRef[]
+}
+
+export interface NewInterview {
+  applicationId: string
+  date: string
+  start: string
+  /** Minutes */
+  length: number
+  mode: InterviewMode
+  where: string
+  interviewers: string[]
+}
+
+export interface NewCall {
+  direction: 'Outgoing' | 'Incoming'
+  candidateId?: string
+  contact: string
+  number: string
+  date: string
+  time: string
+  /** Minutes */
+  minutes: number
+  notes: string
+}
 
 const AVATAR_COLOURS = ['#1D4ED8', '#0F766E', '#B45309', '#7C3AED', '#BE185D']
 
@@ -101,7 +157,123 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
         ...state,
         candidates: state.candidates.map((c) => (c.id === action.candidateId ? { ...c, status: action.status } : c)),
       }
+    case 'setUnread':
+      return { ...state, messages: patch(state.messages, action.messageId, { unread: action.unread }) }
+    case 'toggleFlag': {
+      const m = state.messages.find((x) => x.id === action.messageId)
+      return m ? { ...state, messages: patch(state.messages, m.id, { flagged: !m.flagged }) } : state
+    }
+    case 'archiveMessage':
+      return { ...state, messages: patch(state.messages, action.messageId, { folder: 'archive', unread: false }) }
+    case 'discardDraft':
+      return { ...state, messages: patch(state.messages, action.messageId, { draft: undefined }) }
+    case 'sendReply': {
+      const m = state.messages.find((x) => x.id === action.messageId)
+      if (!m) return state
+      const reply: MailMessage = {
+        id: action.id,
+        folder: 'sent',
+        from: 'Sne Magubane',
+        fromEmail: 'sne.magubane@talentone.example',
+        to: m.from,
+        subject: m.subject.startsWith('Re:') ? m.subject : `Re: ${m.subject}`,
+        at: action.at,
+        body: action.body.trim(),
+        unread: false,
+        flagged: false,
+        category: m.category,
+        links: m.links,
+      }
+      return {
+        ...state,
+        messages: [reply, ...patch(state.messages, m.id, { draft: undefined, unread: false, repliedAt: action.at })],
+      }
+    }
+    case 'toggleTask': {
+      const t = state.tasks.find((x) => x.id === action.taskId)
+      return t ? { ...state, tasks: patch(state.tasks, t.id, { done: !t.done }) } : state
+    }
+    case 'addTask':
+      return { ...state, tasks: [...state.tasks, { id: action.id, done: false, ...action.task, title: action.task.title.trim() }] }
+    case 'scheduleInterview': {
+      const n = action.interview
+      const app = state.applications.find((a) => a.id === n.applicationId)
+      if (!app) return state
+      const candidate = state.candidates.find((c) => c.id === app.candidateId)
+      const job = state.jobs.find((j) => j.id === app.jobId)
+      const end = addMinutes(n.start, n.length)
+      const interview: Interview = {
+        id: action.id, applicationId: app.id, candidateId: app.candidateId, jobId: app.jobId,
+        date: n.date, start: n.start, end, mode: n.mode, where: n.where, interviewers: n.interviewers,
+        status: 'Scheduled', scorecard: blankScorecard(), notes: '',
+      }
+      const event: CalendarEvent = {
+        id: `e-${action.id}`, date: n.date, start: n.start, end, kind: 'interview',
+        title: `Interview · ${job?.title ?? ''}`, with: candidate?.name ?? '', where: n.where,
+        links: [{ kind: 'candidate', id: app.candidateId }, { kind: 'job', id: app.jobId }], interviewId: action.id,
+      }
+      const before = stageIndex(app.stage) < stageIndex('interview')
+      return {
+        ...state,
+        interviews: [...state.interviews, interview],
+        events: [...state.events, event],
+        applications: patch(state.applications, app.id, {
+          stage: before ? 'interview' : app.stage,
+          next: `${shortDay(n.date)} ${n.start} · ${n.mode === 'Teams' ? 'Teams' : n.mode.toLowerCase()}`,
+        }),
+        candidates: candidate && candidate.status === 'Available'
+          ? patch(state.candidates, candidate.id, { status: 'Interviewing' }) : state.candidates,
+      }
+    }
+    case 'saveScorecard': {
+      const iv = state.interviews.find((x) => x.id === action.interviewId)
+      if (!iv) return state
+      const app = state.applications.find((a) => a.id === iv.applicationId)
+      let applications = state.applications
+      if (app) {
+        if (action.recommendation === 'Advance') {
+          applications = patch(applications, app.id, {
+            stage: stageIndex(app.stage) < stageIndex('submitted') ? 'submitted' : app.stage,
+            next: 'Send to client',
+          })
+        } else {
+          applications = patch(applications, app.id, { next: action.recommendation === 'Hold' ? 'On hold after interview' : 'Not progressing' })
+        }
+      }
+      return {
+        ...state,
+        applications,
+        interviews: patch(state.interviews, iv.id, {
+          status: 'Completed', scorecard: action.scorecard, notes: action.notes.trim(), recommendation: action.recommendation,
+        }),
+      }
+    }
+    case 'cancelInterview':
+      return {
+        ...state,
+        interviews: patch(state.interviews, action.interviewId, { status: 'Cancelled' }),
+        events: state.events.filter((e) => e.interviewId !== action.interviewId),
+      }
+    case 'saveCallNotes':
+      return { ...state, calls: patch(state.calls, action.callId, { notes: action.notes }) }
+    case 'logCall': {
+      const c = action.call
+      const call: CallRecord = {
+        id: action.id, direction: c.direction, contact: c.contact.trim(), number: c.number.trim(),
+        date: c.date, time: c.time, duration: Math.max(0, Math.round(c.minutes * 60)),
+        links: c.candidateId ? [{ kind: 'candidate', id: c.candidateId }] : [], recorded: false, notes: c.notes.trim(),
+      }
+      return { ...state, calls: [call, ...state.calls] }
+    }
   }
+}
+
+function patch<T extends { id: string }>(list: T[], id: string, changes: Partial<T>): T[] {
+  return list.map((x) => (x.id === id ? { ...x, ...changes } : x))
+}
+
+function stageIndex(id: StageId): number {
+  return STAGES.findIndex((s) => s.id === id)
 }
 
 // ---------------------------------------------------------------------------
@@ -173,4 +345,200 @@ export function stageCounts(state: RecruitmentState, jobId: string): Record<Stag
   const counts = { sourced: 0, screened: 0, interview: 0, submitted: 0, placed: 0 } as Record<StageId, number>
   for (const a of state.applications) if (a.jobId === jobId) counts[a.stage]++
   return counts
+}
+
+// ---------------------------------------------------------------------------
+// Dates. Plain YYYY-MM-DD strings, computed in UTC so time zones never shift a day.
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+function toDate(iso: string): Date {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number)
+  return new Date(Date.UTC(y!, m! - 1, d!))
+}
+
+function toIso(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+
+export function addDays(iso: string, days: number): string {
+  const d = toDate(iso)
+  d.setUTCDate(d.getUTCDate() + days)
+  return toIso(d)
+}
+
+export function addMinutes(time: string, minutes: number): string {
+  const [h, m] = time.split(':').map(Number)
+  const total = Math.min(h! * 60 + m! + minutes, 23 * 60 + 59)
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
+}
+
+/** Monday to Sunday of the week holding this date. */
+export function weekOf(iso: string): string[] {
+  const offset = (toDate(iso).getUTCDay() + 6) % 7
+  const monday = addDays(iso, -offset)
+  return Array.from({ length: 7 }, (_, i) => addDays(monday, i))
+}
+
+export function shortDay(iso: string): string {
+  return DAY_NAMES[toDate(iso).getUTCDay()]!
+}
+
+export function dayNumber(iso: string): number {
+  return toDate(iso).getUTCDate()
+}
+
+/** "Wed 16 Dec" */
+export function dayLabel(iso: string): string {
+  const d = toDate(iso)
+  return `${DAY_NAMES[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`
+}
+
+/** "Today", "Tomorrow", "Yesterday", or "Wed 16 Dec". */
+export function relativeDay(iso: string, today: string): string {
+  if (iso === today) return 'Today'
+  if (iso === addDays(today, 1)) return 'Tomorrow'
+  if (iso === addDays(today, -1)) return 'Yesterday'
+  return dayLabel(iso)
+}
+
+/** Mail list time: "08:12" today, otherwise "Yesterday" or "11 Dec". */
+export function mailTime(at: string, today: string): string {
+  const day = at.slice(0, 10)
+  if (day === today) return at.slice(11, 16)
+  if (day === addDays(today, -1)) return 'Yesterday'
+  const d = toDate(day)
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`
+}
+
+/** 754 → "12:34" */
+export function clock(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** 754 → "12 min", 40 → "40 sec" */
+export function durationLabel(seconds: number): string {
+  if (seconds <= 0) return 'No answer'
+  return seconds < 60 ? `${seconds} sec` : `${Math.round(seconds / 60)} min`
+}
+
+// ---------------------------------------------------------------------------
+// Inbox, calendar, interviews and calls
+
+export function linkLabel(state: RecruitmentState, link: LinkRef): string {
+  if (link.kind === 'candidate') return state.candidates.find((c) => c.id === link.id)?.name ?? 'Candidate'
+  const job = state.jobs.find((j) => j.id === link.id)
+  return job ? `${job.title} · ${job.client}` : 'Job'
+}
+
+export const MAIL_FILTERS = ['All', 'Unread', 'Drafts ready', 'Flagged', 'Sent', 'Archive'] as const
+export type MailFilter = (typeof MAIL_FILTERS)[number]
+
+export function filterMessages(messages: MailMessage[], filter: MailFilter, query = ''): MailMessage[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  return messages
+    .filter((m) => {
+      if (filter === 'Sent') return m.folder === 'sent'
+      if (filter === 'Archive') return m.folder === 'archive'
+      if (m.folder !== 'inbox') return false
+      if (filter === 'Unread') return m.unread
+      if (filter === 'Drafts ready') return !!m.draft
+      if (filter === 'Flagged') return m.flagged
+      return true
+    })
+    .filter((m) => {
+      const text = [m.from, m.to, m.subject, m.body].join(' ').toLowerCase()
+      return words.every((w) => text.includes(w))
+    })
+    .sort((a, b) => b.at.localeCompare(a.at))
+}
+
+export function unreadCount(state: RecruitmentState): number {
+  return state.messages.filter((m) => m.folder === 'inbox' && m.unread).length
+}
+
+export const CATEGORY_TONE: Record<MailMessage['category'], 'blue' | 'teal' | 'neutral'> = {
+  Client: 'blue',
+  Candidate: 'teal',
+  Internal: 'neutral',
+}
+
+export const EVENT_COLOURS: Record<CalendarEvent['kind'], string> = {
+  call: '#0F766E',
+  interview: '#B45309',
+  review: '#6D28D9',
+  client: '#1D4ED8',
+  admin: '#8A877F',
+}
+
+export function eventsOn(state: RecruitmentState, date: string): CalendarEvent[] {
+  return state.events.filter((e) => e.date === date).sort((a, b) => a.start.localeCompare(b.start))
+}
+
+export function taskGroups(tasks: Task[], today: string) {
+  const open = tasks.filter((t) => !t.done).sort((a, b) => a.due.localeCompare(b.due) || (a.priority === 'High' ? -1 : 1))
+  return [
+    { label: 'Overdue', tasks: open.filter((t) => t.due < today) },
+    { label: 'Today', tasks: open.filter((t) => t.due === today) },
+    { label: 'Coming up', tasks: open.filter((t) => t.due > today) },
+    { label: 'Done', tasks: tasks.filter((t) => t.done) },
+  ].filter((g) => g.tasks.length > 0)
+}
+
+export function interviewParts(state: RecruitmentState, iv: Interview) {
+  return {
+    candidate: state.candidates.find((c) => c.id === iv.candidateId)!,
+    job: state.jobs.find((j) => j.id === iv.jobId)!,
+  }
+}
+
+/** Upcoming first (soonest first), then past (latest first). */
+export function splitInterviews(state: RecruitmentState, today: string) {
+  const key = (i: Interview) => `${i.date} ${i.start}`
+  return {
+    upcoming: state.interviews.filter((i) => i.status === 'Scheduled' && i.date >= today).sort((a, b) => key(a).localeCompare(key(b))),
+    toScore: state.interviews.filter((i) => i.status === 'Scheduled' && i.date < today),
+    past: state.interviews.filter((i) => i.status !== 'Scheduled').sort((a, b) => key(b).localeCompare(key(a))),
+  }
+}
+
+export function averageScore(scorecard: ScoreItem[]): number | null {
+  const scored = scorecard.filter((s) => s.score > 0)
+  if (scored.length === 0) return null
+  return Math.round((scored.reduce((n, s) => n + s.score, 0) / scored.length) * 10) / 10
+}
+
+/** Applications that can be booked for an interview (not yet placed). */
+export function bookableApplications(state: RecruitmentState) {
+  return state.applications
+    .filter((a) => a.stage !== 'placed')
+    .map((a) => ({
+      application: a,
+      candidate: state.candidates.find((c) => c.id === a.candidateId)!,
+      job: state.jobs.find((j) => j.id === a.jobId)!,
+    }))
+    .filter((x) => x.candidate && x.job && x.job.status === 'Open')
+}
+
+export const RECOMMENDATIONS: Recommendation[] = ['Advance', 'Hold', 'Decline']
+export const INTERVIEW_MODES: InterviewMode[] = ['Teams', 'On site', 'Phone']
+
+/** The current transcript line for a playback position. */
+export function lineAt(transcript: { at: number }[], seconds: number): number {
+  let index = -1
+  transcript.forEach((l, i) => { if (l.at <= seconds) index = i })
+  return index
+}
+
+/** Inbox messages with a drafted reply, as the dashboard card shows them. */
+export function replyDrafts(state: RecruitmentState, today: string): (ReplyDraft & { messageId: string })[] {
+  return state.messages
+    .filter((m) => m.folder === 'inbox' && m.draft)
+    .sort((a, b) => b.at.localeCompare(a.at))
+    .map((m) => ({
+      id: m.id, messageId: m.id, from: m.from.split(' · ').pop()!, subject: m.subject,
+      received: mailTime(m.at, today), preview: m.body.split('\n').filter(Boolean)[1] ?? m.body, draft: m.draft!,
+    }))
 }

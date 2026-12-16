@@ -5,10 +5,13 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
   RECRUITER, daySummary, firstName, getAgenda, getJobs, getKpis, getLeaderboard, getNextUp, getPipeline,
-  getReplyDrafts, greeting, longDate, searchTalent,
+  greeting, longDate, searchTalent,
 } from '@shared/recruiter-dashboard'
 import { colors, tones } from '@shared/theme'
-import type { AgendaKind, ReplyDraft } from '@shared/types'
+import type { AgendaKind } from '@shared/types'
+import { replyDrafts } from '@shared/recruitment'
+import { TODAY } from '@shared/comms-data'
+import { useRecruitment } from '../../state/recruitment'
 import { Avatar, Button, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
 import { Toast } from '../../components/Toast'
 import { KpiCards } from './KpiCards'
@@ -41,13 +44,14 @@ export function DashboardScreen() {
   }
 
   // Replies
-  const [replies, setReplies] = useState(getReplyDrafts())
-  const [open, setOpen] = useState<ReplyDraft | null>(null)
+  const { state, dispatch } = useRecruitment()
+  const replies = replyDrafts(state, TODAY)
+  const [open, setOpen] = useState<(typeof replies)[number] | null>(null)
   const [draft, setDraft] = useState('')
 
   function sendReply() {
     if (!open) return
-    setReplies(replies.filter((r) => r.id !== open.id))
+    dispatch({ type: 'sendReply', messageId: open.messageId, body: draft, id: `m-${Date.now()}`, at: `${TODAY}T${new Date().toTimeString().slice(0, 5)}` })
     setToast(`Reply sent to ${open.from}`)
     setOpen(null)
   }
