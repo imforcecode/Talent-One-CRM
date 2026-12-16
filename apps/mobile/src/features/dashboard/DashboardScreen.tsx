@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router'
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
-  RECRUITER, daySummary, firstName, getAgenda, getJobs, getKpis, getLeaderboard, getNextUp, getPipeline,
+  daySummary, firstName, getAgenda, getJobs, getKpis, getLeaderboard, getNextUp, getPipeline,
   greeting, longDate, searchTalent,
 } from '@shared/recruiter-dashboard'
 import { colors, tones } from '@shared/theme'
@@ -14,6 +14,8 @@ import { TODAY } from '@shared/comms-data'
 import { useRecruitment } from '../../state/recruitment'
 import { Avatar, Button, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
 import { Toast } from '../../components/Toast'
+import { useUser } from '../../auth/session'
+import { unreadCount } from '@shared/notifications'
 import { KpiCards } from './KpiCards'
 
 const AGENDA_ICONS: Record<AgendaKind, React.ComponentProps<typeof Feather>['name']> = {
@@ -22,7 +24,7 @@ const AGENDA_ICONS: Record<AgendaKind, React.ComponentProps<typeof Feather>['nam
 
 export function DashboardScreen() {
   const router = useRouter()
-  const user = RECRUITER
+  const user = useUser()
   const jobs = getJobs()
   const nextUp = getNextUp()
 
@@ -46,6 +48,7 @@ export function DashboardScreen() {
   // Replies
   const { state, dispatch } = useRecruitment()
   const replies = replyDrafts(state, TODAY)
+  const unread = unreadCount(state, TODAY)
   const [open, setOpen] = useState<(typeof replies)[number] | null>(null)
   const [draft, setDraft] = useState('')
 
@@ -67,11 +70,16 @@ export function DashboardScreen() {
           <View style={s.logo}><Feather name="target" size={18} color="#fff" /></View>
           <Text style={s.brand}>Talent One</Text>
           <View style={{ flex: 1 }} />
-          <Pressable style={s.iconButton} accessibilityLabel="Notifications">
-            <Feather name="bell" size={17} color={colors.text} />
-            <View style={s.dot} />
+          <Pressable style={s.iconButton} accessibilityLabel="Search" onPress={() => router.push('/search')}>
+            <Feather name="search" size={17} color={colors.text} />
           </Pressable>
-          <Avatar initials={user.initials} color={user.color} />
+          <Pressable style={s.iconButton} accessibilityLabel={`Notifications, ${unread} new`} onPress={() => router.push('/notifications')}>
+            <Feather name="bell" size={17} color={colors.text} />
+            {unread > 0 && <View style={s.badge}><Text style={s.badgeText}>{unread > 9 ? '9+' : unread}</Text></View>}
+          </Pressable>
+          <Pressable onPress={() => router.push('/account')} accessibilityLabel="My account" hitSlop={4}>
+            <Avatar initials={user.initials} color={user.color} />
+          </Pressable>
         </View>
 
         {/* Greeting */}
@@ -262,6 +270,8 @@ const s = StyleSheet.create({
   brand: { fontSize: 16, fontWeight: '700', color: colors.ink },
   iconButton: { width: 36, height: 36, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 7, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: '#fff' },
+  badge: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#DC2626', borderWidth: 2, borderColor: colors.canvas, alignItems: 'center', justifyContent: 'center' },
+  badgeText: { color: '#fff', fontSize: 9.5, fontWeight: '700' },
   h1: { fontSize: 24, fontWeight: '700', color: colors.ink, letterSpacing: -0.4 },
   muted: { fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
   section: { marginTop: 22 },

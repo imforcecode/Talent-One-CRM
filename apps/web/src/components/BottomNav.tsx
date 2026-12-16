@@ -1,10 +1,11 @@
 import { NavLink } from 'react-router'
 import { Menu } from 'lucide-react'
 import { NAV_BY_ROLE } from '../config/navigation'
-import { currentUser } from '../config/currentUser'
+import { useUser } from '../auth/session'
 
 /** Phone-size tab bar: the first four menu items plus "More", which opens the full menu. */
 export function BottomNav({ onMore }: { onMore: () => void }) {
+  const currentUser = useUser()
   const items = NAV_BY_ROLE[currentUser.role].slice(0, 4)
   const tab = 'flex flex-col items-center justify-center gap-1 text-[10.5px]'
 

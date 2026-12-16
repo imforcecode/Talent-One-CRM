@@ -4,13 +4,16 @@ import { colors } from '@shared/theme'
 import { RecruitmentProvider } from '../state/recruitment'
 import { ToastProvider } from '../components/Toast'
 import { CallProvider } from '../calls/CallProvider'
+import { SessionProvider, SignInGate } from '../auth/session'
 
 export default function RootLayout() {
   return (
+    <SessionProvider>
     <RecruitmentProvider>
       <ToastProvider>
         <CallProvider>
         <StatusBar style="dark" />
+        <SignInGate />
         <Stack
           screenOptions={{
             headerShown: false,
@@ -23,6 +26,10 @@ export default function RootLayout() {
           }}
         >
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="signin" options={{ animation: 'fade' }} />
+          <Stack.Screen name="account" options={{ headerShown: true, title: 'My account' }} />
+          <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Notifications' }} />
+          <Stack.Screen name="search" options={{ headerShown: true, title: 'Search' }} />
           <Stack.Screen name="candidate/[id]" options={{ headerShown: true, title: 'Candidate' }} />
           <Stack.Screen name="jobs" options={{ headerShown: true, title: 'Jobs' }} />
           <Stack.Screen name="job/[id]" options={{ headerShown: true, title: 'Job' }} />
@@ -40,5 +47,6 @@ export default function RootLayout() {
         </CallProvider>
       </ToastProvider>
     </RecruitmentProvider>
+    </SessionProvider>
   )
 }

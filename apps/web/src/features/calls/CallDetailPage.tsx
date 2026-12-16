@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
-import { ListPlus, Pause, Phone, Play, ShieldCheck, Sparkles } from 'lucide-react'
+import { HardDrive, ListPlus, Loader2, Pause, Phone, Play, ShieldCheck, Sparkles } from 'lucide-react'
+import { recordingPath, recordingSize, recordingState } from '@shared/dialler'
 import { TODAY } from '@shared/comms-data'
 import { clock, dayLabel, durationLabel, lineAt } from '@shared/recruitment'
 import type { CallRecord } from '@shared/types'
@@ -45,10 +46,15 @@ function Detail({ call: c }: { call: CallRecord }) {
 
       <div className="grid lg:grid-cols-[1fr_380px] gap-4 items-start">
         <div className="space-y-4 min-w-0">
-          {c.recorded && c.transcript ? <Recording call={c} /> : (
+          {recordingState(c) === 'ready' ? <Recording call={c} /> : recordingState(c) === 'processing' ? (
+            <Card className="p-5 text-[13px] text-[#3D3B37] space-y-2">
+              <div className="flex gap-2 font-semibold"><Loader2 size={16} className="shrink-0 mt-0.5 animate-spin text-[#4F46E5]" /> Recording saved. Transcript and summary are being prepared.</div>
+              <StorageLine call={c} />
+            </Card>
+          ) : (
             <Card className="p-5 text-[13px] text-[#686661] flex gap-2">
               <ShieldCheck size={16} className="shrink-0 mt-0.5" />
-              {c.direction === 'Missed' ? 'Missed call. Nothing was recorded.' : 'Not recorded. The caller did not give consent, so only your notes are kept.'}
+              {recordingState(c) === 'missed' ? 'Missed call. Nothing was recorded.' : 'Not recorded. Recording was stopped during the call, so only your notes are kept.'}
             </Card>
           )}
         </div>
@@ -117,7 +123,8 @@ function Recording({ call: c }: { call: CallRecord }) {
   return (
     <Card>
       <CardHeader title="Recording" icon={<ShieldCheck size={15} className="text-[#15803D]" />}
-        action={<span className="text-[11.5px] text-[#686661]">Recorded with consent</span>} />
+        action={<span className="text-[11.5px] text-[#686661]">Recorded automatically, with notice</span>} />
+      <div className="px-5 -mt-1 pb-3"><StorageLine call={c} /></div>
       <div className="px-5 pb-4 flex items-center gap-3">
         <button type="button" onClick={() => { if (pos >= c.duration) setPos(0); setPlaying(!playing) }} aria-label={playing ? 'Pause' : 'Play'}
           className="w-10 h-10 rounded-full bg-[#141413] text-white grid place-items-center shrink-0">
@@ -145,5 +152,13 @@ function Recording({ call: c }: { call: CallRecord }) {
         </ol>
       </div>
     </Card>
+  )
+}
+
+function StorageLine({ call }: { call: CallRecord }) {
+  return (
+    <p className="flex items-center gap-1.5 text-[11.5px] text-[#8A877F]">
+      <HardDrive size={12} /> Saved to CRM storage · <span className="font-mono">{recordingPath(call)}</span> · {recordingSize(call.duration)}
+    </p>
   )
 }

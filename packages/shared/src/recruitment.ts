@@ -6,7 +6,8 @@
 import { APPLICATIONS, CANDIDATES, JOBS, STAGES } from './recruitment-data'
 import { CALLS, EVENTS, INTERVIEWS, MESSAGES, TASKS, blankScorecard } from './comms-data'
 import { initialHelpersOn, type HelperId } from './insights'
-import { ME, senderName, type DraftInput } from './mail'
+import { ME, SIGNATURE, senderName, type DraftInput } from './mail'
+import type { NotifyKind } from './notifications'
 import { findContact, formatNumber, phoneBook, type CallResult } from './dialler'
 import type {
   Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
@@ -25,6 +26,17 @@ export interface RecruitmentState {
   interviews: Interview[]
   calls: CallRecord[]
   helpersOn: Record<HelperId, boolean>
+  account: AccountSettings
+  /** Notification ids the user has seen. */
+  readNotifications: string[]
+}
+
+/** The signed-in user's own settings (My account). */
+export interface AccountSettings {
+  signature: string
+  notify: Record<NotifyKind, boolean>
+  /** Phone number shown to people you call. */
+  callerId: string
 }
 
 export const initialRecruitmentState: RecruitmentState = {
@@ -37,6 +49,8 @@ export const initialRecruitmentState: RecruitmentState = {
   interviews: INTERVIEWS,
   calls: CALLS,
   helpersOn: initialHelpersOn,
+  account: { signature: SIGNATURE.trim(), notify: { email: true, interviews: true, tasks: true, calls: true }, callerId: '+27 31 555 0100' },
+  readNotifications: [],
 }
 
 export interface NewCandidate {
@@ -73,6 +87,8 @@ export type RecruitmentAction =
   | { type: 'logCall'; call: NewCall; id: string }
   | { type: 'toggleHelper'; helperId: HelperId }
   | { type: 'recordCall'; result: CallResult }
+  | { type: 'updateAccount'; changes: Partial<AccountSettings> }
+  | { type: 'markNotificationsRead'; ids: string[] }
 
 export interface NewTask {
   title: string
@@ -322,6 +338,10 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
     }
     case 'toggleHelper':
       return { ...state, helpersOn: { ...state.helpersOn, [action.helperId]: !state.helpersOn[action.helperId] } }
+    case 'updateAccount':
+      return { ...state, account: { ...state.account, ...action.changes } }
+    case 'markNotificationsRead':
+      return { ...state, readNotifications: [...new Set([...state.readNotifications, ...action.ids])] }
   }
 }
 

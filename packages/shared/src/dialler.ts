@@ -104,3 +104,33 @@ export interface CallResult {
   recorded: boolean
   at: string
 }
+
+// Recording. Every connected call is recorded automatically and the file goes
+// to the CRM's own storage (never the phone or laptop). The caller hears a
+// recording notice when the call connects, as POPIA requires; the recruiter
+// can stop recording if the caller objects.
+
+export const AUTO_RECORD = true
+
+export const RECORDING_NOTICE = 'The caller hears: "This call is recorded for quality and record-keeping."'
+
+/** Where a call's recording lives in CRM storage. */
+export function recordingPath(call: { id: string; date: string }): string {
+  const [y, m] = call.date.split('-')
+  return `recordings/${y}/${m}/${call.id}.m4a`
+}
+
+/** Rough file size at 64 kbps mono. */
+export function recordingSize(seconds: number): string {
+  const bytes = seconds * 8000
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
+/** What the call page says about recording. */
+export function recordingState(call: { direction: string; recorded: boolean; transcript?: unknown[] }):
+  'ready' | 'processing' | 'missed' | 'stopped' {
+  if (call.direction === 'Missed') return 'missed'
+  if (!call.recorded) return 'stopped'
+  return call.transcript?.length ? 'ready' : 'processing'
+}

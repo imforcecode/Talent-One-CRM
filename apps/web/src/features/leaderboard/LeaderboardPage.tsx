@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Trophy } from 'lucide-react'
 import { PERIODS, leaderboard, rand, randShort, teamTotals, type Period, type Ranked } from '@shared/insights'
-import { currentUser } from '../../config/currentUser'
+import { useUser } from '../../auth/session'
 import { PageHeader } from '../../components/PageHeader'
 import { Chips } from '../../components/form'
 import { Avatar, Card } from '../../components/ui'
@@ -9,6 +9,7 @@ import { Avatar, Card } from '../../components/ui'
 const MEDALS = ['#D4A017', '#A8A29E', '#B87333']
 
 export function LeaderboardPage() {
+  const currentUser = useUser()
   const [period, setPeriod] = useState<Period>('December')
   const rows = leaderboard(period)
   const totals = teamTotals(period)

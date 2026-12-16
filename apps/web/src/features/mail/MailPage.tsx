@@ -46,11 +46,11 @@ export function MailPage() {
     const toEmail = params.get('to')
     const to = toEmail ? [contacts(state).find((c) => c.email === toEmail) ?? { name: '', email: toEmail }] : []
     const candidate = state.candidates.find((c) => c.email === toEmail)
-    pane = <Compose key="new" title="New email" initial={emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : [])} onDone={done} />
+    pane = <Compose key="new" title="New email" initial={emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : [], state.account.signature)} onDone={done} />
   } else if (selected && REPLY_MODES.includes(composeParam as ReplyMode)) {
     const mode = composeParam as ReplyMode
     pane = <Compose key={`${mode}-${selected.id}`} title={mode === 'forward' ? 'Forward' : mode === 'replyAll' ? 'Reply all' : 'Reply'}
-      initial={composeFrom(selected, mode)} onDone={done} />
+      initial={composeFrom(selected, mode, state.account.signature)} onDone={done} />
   } else if (editingDraft && selected) {
     pane = <Compose key={`draft-${selected.id}`} title="Draft" draftId={selected.id} initial={draftFromMessage(selected)} onDone={() => setParams({ folder: 'drafts' })} />
   } else if (selected) {

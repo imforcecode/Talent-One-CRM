@@ -30,11 +30,11 @@ export function ComposeScreen() {
     const source = params.source ? state.messages.find((m) => m.id === params.source) : undefined
     const id = `m-${Date.now()}`
     if (source && params.mode) {
-      return { id, draft: composeFrom(source, params.mode), title: params.mode === 'forward' ? 'Forward' : params.mode === 'replyAll' ? 'Reply all' : 'Reply', existing: false }
+      return { id, draft: composeFrom(source, params.mode, state.account.signature), title: params.mode === 'forward' ? 'Forward' : params.mode === 'replyAll' ? 'Reply all' : 'Reply', existing: false }
     }
     const to = params.to ? [contacts.find((c) => c.email === params.to) ?? { name: '', email: params.to }] : []
     const candidate = state.candidates.find((c) => c.email === params.to)
-    return { id, draft: emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : []), title: 'New email', existing: false }
+    return { id, draft: emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : [], state.account.signature), title: 'New email', existing: false }
   })
   const [draft, setDraft] = useState<DraftInput>(setup.draft)
   const [showCc, setShowCc] = useState(setup.draft.cc.length > 0)
@@ -52,7 +52,7 @@ export function ComposeScreen() {
 
   function close() {
     const changed = JSON.stringify(draft) !== JSON.stringify(setup.draft)
-    if (draftHasContent(draft) && (changed || !setup.existing)) {
+    if (draftHasContent(draft, state.account.signature) && (changed || !setup.existing)) {
       dispatch({ type: 'saveDraft', id: setup.id, draft, at: nowStamp() })
       toast('Saved to Drafts')
     }

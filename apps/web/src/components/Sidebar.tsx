@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router'
 import { Lock, Sparkles, Target } from 'lucide-react'
 import { NAV_BY_ROLE, ROLE_LABELS } from '../config/navigation'
-import { currentUser } from '../config/currentUser'
+import { useUser } from '../auth/session'
 
 export function Logo() {
   return (
@@ -19,6 +19,7 @@ export function Logo() {
 
 /** Department menu. Fixed on large screens, a slide-in drawer on smaller ones. */
 export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
+  const currentUser = useUser()
   const items = NAV_BY_ROLE[currentUser.role]
 
   return (

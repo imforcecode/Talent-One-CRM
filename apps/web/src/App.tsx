@@ -18,6 +18,9 @@ import { CallDetailPage } from './features/calls/CallDetailPage'
 import { HelpersPage } from './features/helpers/HelpersPage'
 import { LeaderboardPage } from './features/leaderboard/LeaderboardPage'
 import { CallWindow } from './pages/CallWindow'
+import { SignInPage } from './pages/SignInPage'
+import { AccountPage } from './pages/AccountPage'
+import { RequireAuth, SessionProvider } from './auth/session'
 
 // Pages that are built. Everything else in the menu shows "coming next".
 const BUILT: Record<string, ReactNode> = {
@@ -34,10 +37,12 @@ const BUILT: Record<string, ReactNode> = {
 
 export default function App() {
   return (
+    <SessionProvider>
     <Routes>
+      <Route path="/signin" element={<SignInPage />} />
       {/* A call's own window: no menus, so it stays small beside the CRM. */}
-      <Route path="/call" element={<CallWindow />} />
-      <Route element={<AppLayout />}>
+      <Route path="/call" element={<RequireAuth><CallWindow /></RequireAuth>} />
+      <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
         <Route index element={<Dashboard />} />
         {ALL_PAGES.filter((p) => p.path !== '/').map((p) => (
           <Route key={p.path} path={p.path} element={BUILT[p.path] ?? <ComingSoon title={p.label} />} />
@@ -46,8 +51,10 @@ export default function App() {
         <Route path="/jobs/:id" element={<JobDetailPage />} />
         <Route path="/interviews/:id" element={<InterviewDetailPage />} />
         <Route path="/calls/:id" element={<CallDetailPage />} />
+        <Route path="/account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
+    </SessionProvider>
   )
 }

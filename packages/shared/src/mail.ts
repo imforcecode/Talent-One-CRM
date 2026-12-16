@@ -105,8 +105,10 @@ export function parseRecipients(text: string, all: Recipient[] = []): Recipient[
   })
 }
 
-export function emptyDraft(to: Recipient[] = [], links: LinkRef[] = []): DraftInput {
-  return { to, cc: [], subject: '', body: SIGNATURE, attachments: [], links }
+const sig = (signature: string) => (signature.trim() ? `\n\n${signature.trim()}` : '')
+
+export function emptyDraft(to: Recipient[] = [], links: LinkRef[] = [], signature = SIGNATURE): DraftInput {
+  return { to, cc: [], subject: '', body: sig(signature), attachments: [], links }
 }
 
 export function draftFromMessage(m: MailMessage): DraftInput {
@@ -116,25 +118,25 @@ export function draftFromMessage(m: MailMessage): DraftInput {
 export type ReplyMode = 'reply' | 'replyAll' | 'forward'
 
 /** A new draft that replies to or forwards a message, with the original quoted. */
-export function composeFrom(m: MailMessage, mode: ReplyMode): DraftInput {
+export function composeFrom(m: MailMessage, mode: ReplyMode, signature = SIGNATURE): DraftInput {
   const fromMe = m.fromEmail === ME.email
   const sender: Recipient = { name: senderName(m), email: m.fromEmail }
   const base = m.subject.replace(/^(re|fw|fwd):\s*/i, '')
   const quoted = `\n\n---\nFrom: ${m.from} <${m.fromEmail}>\nSent: ${m.at.slice(0, 10)} ${m.at.slice(11, 16)}\nTo: ${recipientLine(m.to)}\nSubject: ${m.subject}\n\n${m.body}`
   if (mode === 'forward') {
-    return { to: [], cc: [], subject: `Fw: ${base}`, body: `${SIGNATURE}${quoted}`, attachments: m.attachments, links: m.links, replyToId: m.id }
+    return { to: [], cc: [], subject: `Fw: ${base}`, body: `${sig(signature)}${quoted}`, attachments: m.attachments, links: m.links, replyToId: m.id }
   }
   const to = fromMe ? m.to : [sender]
   const cc = mode === 'replyAll'
     ? [...(fromMe ? [] : m.to), ...m.cc].filter((r) => r.email !== ME.email && !to.some((t) => t.email === r.email))
     : []
-  const body = m.draft && mode === 'reply' && !fromMe ? `${m.draft}${quoted}` : `${SIGNATURE}${quoted}`
+  const body = m.draft && mode === 'reply' && !fromMe ? `${m.draft}${quoted}` : `${sig(signature)}${quoted}`
   return { to, cc, subject: `Re: ${base}`, body, attachments: [], links: m.links, replyToId: m.id }
 }
 
-export function draftHasContent(d: DraftInput): boolean {
+export function draftHasContent(d: DraftInput, signature = SIGNATURE): boolean {
   return d.to.length > 0 || d.cc.length > 0 || d.subject.trim() !== '' || d.attachments.length > 0 ||
-    (d.body.trim() !== '' && d.body.trim() !== SIGNATURE.trim())
+    (d.body.trim() !== '' && d.body.trim() !== signature.trim())
 }
 
 /** Why a draft can't be sent yet, or null when it can. */

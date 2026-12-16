@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ScrollView, Text, View } from 'react-native'
 import { PERIODS, leaderboard, randShort, teamTotals, type Period } from '@shared/insights'
-import { RECRUITER } from '@shared/recruiter-dashboard'
+import { useUser } from '../../auth/session'
 import { colors, tones } from '@shared/theme'
 import { Avatar, Card, styles as ui } from '../../components/ui'
 import { ChipRow } from '../../components/kit'
@@ -9,6 +9,7 @@ import { ChipRow } from '../../components/kit'
 const MEDALS = ['#D4A017', '#A8A29E', '#B87333']
 
 export function LeaderboardScreen() {
+  const RECRUITER = useUser()
   const [period, setPeriod] = useState<Period>('December')
   const rows = leaderboard(period)
   const totals = teamTotals(period)

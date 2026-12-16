@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Circle, Grid3x3, Mic, MicOff, Pause, Phone, PhoneOff, Play } from 'lucide-react'
-import { KEYPAD, findContact, formatNumber, parseCallQuery, type CallResult } from '@shared/dialler'
+import { AUTO_RECORD, KEYPAD, RECORDING_NOTICE, findContact, formatNumber, parseCallQuery, type CallResult } from '@shared/dialler'
 import { clock } from '@shared/recruitment'
 import { closeThisWindow, publishResult } from '../calls/callBus'
 import { nowStamp } from '../lib/id'
@@ -19,7 +19,7 @@ export function CallWindow() {
   const [seconds, setSeconds] = useState(0)
   const [muted, setMuted] = useState(false)
   const [held, setHeld] = useState(false)
-  const [recording, setRecording] = useState(false)
+  const [recording, setRecording] = useState(AUTO_RECORD)
   const [keypad, setKeypad] = useState(false)
   const [tones, setTones] = useState('')
   const [notes, setNotes] = useState('')
@@ -74,7 +74,10 @@ export function CallWindow() {
         <p className="text-[13px] text-white/60 text-center">{name.split(' · ')[1] ?? contact?.detail ?? ''}</p>
         {name !== formatNumber(setup.number) && <p className="text-[13px] text-white/60">{formatNumber(setup.number)}</p>}
         <p className="mt-3 text-[15px] font-medium tabular-nums" role="status">{status}</p>
-        {recording && phase === 'connected' && <p className="mt-1 text-[11.5px] text-[#F87171] flex items-center gap-1"><Circle size={8} fill="currentColor" /> Recording with consent</p>}
+        {phase === 'connected' && (recording
+          ? <p className="mt-1 text-[11.5px] text-[#F87171] flex items-center gap-1"><Circle size={8} fill="currentColor" /> Recording to CRM storage</p>
+          : <p className="mt-1 text-[11.5px] text-white/50">Recording stopped</p>)}
+        {phase === 'connected' && recording && seconds < 6 && <p className="mt-1 text-[11px] text-white/45 text-center max-w-64">{RECORDING_NOTICE}</p>}
         {tones && <p className="mt-1 text-[12px] text-white/50 tracking-widest">{tones}</p>}
 
         {phase === 'connected' && (keypad ? (
@@ -89,7 +92,7 @@ export function CallWindow() {
             <Control label={muted ? 'Unmute' : 'Mute'} on={muted} onClick={() => setMuted(!muted)}>{muted ? <MicOff size={20} /> : <Mic size={20} />}</Control>
             <Control label={held ? 'Resume' : 'Hold'} on={held} onClick={() => setHeld(!held)}>{held ? <Play size={20} /> : <Pause size={20} />}</Control>
             <Control label="Keypad" onClick={() => setKeypad(true)}><Grid3x3 size={20} /></Control>
-            <Control label={recording ? 'Stop rec' : 'Record'} on={recording} onClick={() => setRecording(!recording)}><Circle size={18} fill={recording ? 'currentColor' : 'none'} /></Control>
+            <Control label={recording ? 'Stop rec' : 'Resume rec'} on={recording} onClick={() => setRecording(!recording)}><Circle size={18} fill={recording ? 'currentColor' : 'none'} /></Control>
           </div>
         ))}
         {phase === 'connected' && keypad && <button type="button" onClick={() => setKeypad(false)} className="mt-3 text-[12.5px] text-white/70">Hide keypad</button>}

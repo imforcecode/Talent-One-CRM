@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Feather } from '@expo/vector-icons'
 import { TODAY } from '@shared/comms-data'
-import { KEYPAD, findContact, formatNumber, phoneBook, sampleIncoming, type CallResult, type CallSetup } from '@shared/dialler'
+import { AUTO_RECORD, KEYPAD, RECORDING_NOTICE, findContact, formatNumber, phoneBook, sampleIncoming, type CallResult, type CallSetup } from '@shared/dialler'
 import { clock } from '@shared/recruitment'
 import { useRecruitment } from '../state/recruitment'
 import { useToast } from '../components/Toast'
@@ -68,7 +68,7 @@ function CallSheet({ setup, onLogged, onClose }: { setup: CallSetup; onLogged: (
   const [muted, setMuted] = useState(false)
   const [held, setHeld] = useState(false)
   const [speaker, setSpeaker] = useState(false)
-  const [recording, setRecording] = useState(false)
+  const [recording, setRecording] = useState(AUTO_RECORD)
   const [keypad, setKeypad] = useState(false)
   const [tones, setTones] = useState('')
   const [notes, setNotes] = useState('')
@@ -133,7 +133,8 @@ function CallSheet({ setup, onLogged, onClose }: { setup: CallSetup; onLogged: (
         {!!sub && <Text style={s.muted}>{sub}</Text>}
         {full !== formatNumber(setup.number) && <Text style={s.muted}>{formatNumber(setup.number)}</Text>}
         <Text style={s.status} accessibilityLiveRegion="polite">{status}</Text>
-        {recording && phase === 'connected' && <Text style={s.rec}>● Recording with consent</Text>}
+        {phase === 'connected' && <Text style={recording ? s.rec : s.muted}>{recording ? '● Recording to CRM storage' : 'Recording stopped'}</Text>}
+        {phase === 'connected' && recording && seconds < 6 && <Text style={[s.muted, { fontSize: 11, maxWidth: 260 }]}>{RECORDING_NOTICE}</Text>}
         {!!tones && <Text style={[s.muted, { letterSpacing: 3 }]}>{tones}</Text>}
 
         {phase === 'connected' && (keypad ? (
@@ -153,7 +154,7 @@ function CallSheet({ setup, onLogged, onClose }: { setup: CallSetup; onLogged: (
             <Control icon={held ? 'play' : 'pause'} label={held ? 'Resume' : 'Hold'} on={held} onPress={() => setHeld(!held)} />
             <Control icon="volume-2" label="Speaker" on={speaker} onPress={() => setSpeaker(!speaker)} />
             <Control icon="grid" label="Keypad" onPress={() => setKeypad(true)} />
-            <Control icon="disc" label={recording ? 'Stop rec' : 'Record'} on={recording} onPress={() => setRecording(!recording)} />
+            <Control icon="disc" label={recording ? 'Stop rec' : 'Resume rec'} on={recording} onPress={() => setRecording(!recording)} />
             <Control icon="chevron-down" label="Browse" onPress={() => setMinimised(true)} />
           </View>
         ))}

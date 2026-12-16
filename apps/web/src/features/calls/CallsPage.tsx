@@ -26,7 +26,7 @@ export function CallsPage() {
 
   return (
     <div className="max-w-375 mx-auto">
-      <PageHeader title="Calls" subtitle={`Calls open in their own window, so you can keep working · ${recorded} recorded with consent`}
+      <PageHeader title="Calls" subtitle={`Calls open in their own window and are recorded to CRM storage · ${recorded} recorded`}
         actions={<>
           <Button onClick={() => setLogging(true)}><Plus size={15} /> Log a call</Button>
           <Button variant="primary" onClick={() => setDialling(true)}><Grid3x3 size={15} /> Dial a number</Button>

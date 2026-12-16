@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import {
   daySummary, firstName, getAgenda, getKpis, getLeaderboard, getPipeline, greeting, longDate,
 } from '@shared/recruiter-dashboard'
-import { currentUser } from '../config/currentUser'
+import { useUser } from '../auth/session'
 import { Button } from '../components/ui'
 import { KpiCards } from '../features/dashboard/KpiCards'
 import { TalentSearch } from '../features/dashboard/TalentSearch'
@@ -13,6 +13,7 @@ import { PipelineSnapshot } from '../features/dashboard/PipelineSnapshot'
 import { TeamLeaderboard } from '../features/dashboard/TeamLeaderboard'
 
 export function Dashboard() {
+  const currentUser = useUser()
   const navigate = useNavigate()
 
   return (

@@ -25,7 +25,7 @@ export const HELPERS: Helper[] = [
   { id: 'shortlist-builder', name: 'Shortlist builder', icon: 'users', lastRun: 'On demand', description: 'Picks the best people in your talent pool for a job and says why each one fits.' },
   { id: 'cv-screener', name: 'CV screener', icon: 'file', path: '/candidates', lastRun: '12 min ago', description: 'Reads new CVs, pulls out skills and experience, and scores them against every open job.' },
   { id: 'reply-drafter', name: 'Reply drafter', icon: 'mail', path: '/inbox', lastRun: '08:12', description: 'Drafts replies to client and candidate mail. Nothing is sent until you check it.' },
-  { id: 'call-summariser', name: 'Call summariser', icon: 'phone', path: '/calls', lastRun: '09:45', description: 'Turns recorded calls into a summary and follow-ups. Only runs when the caller consented.' },
+  { id: 'call-summariser', name: 'Call summariser', icon: 'phone', path: '/calls', lastRun: '09:45', description: 'Turns every recorded call into a transcript, a summary and follow-ups.' },
   { id: 'scorecard-nudge', name: 'Scorecard reminders', icon: 'star', path: '/interviews', lastRun: 'Daily 17:00', description: 'Reminds interviewers to fill in scorecards on the day of the interview.' },
   { id: 'consent-watcher', name: 'POPIA consent watcher', icon: 'shield', lastRun: 'Daily 06:00', description: 'Asks candidates to renew consent before it expires and blocks sharing anyone without it.' },
 ]
