@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { FlatList, Pressable, Text, View } from 'react-native'
-import { useRouter } from 'expo-router'
+import { Stack, useRouter } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
 import { TODAY } from '@shared/comms-data'
 import { durationLabel, relativeDay } from '@shared/recruitment'
@@ -22,6 +22,14 @@ export function CallsScreen() {
     .sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
 
   return (
+    <>
+    <Stack.Screen options={{ headerRight: () => (
+      <Pressable onPress={() => router.push('/dialler')} hitSlop={8} accessibilityLabel="Open the dialler"
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#16A34A', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 }}>
+        <Feather name="phone" size={14} color="#fff" />
+        <Text style={{ color: '#fff', fontSize: 13, fontWeight: '600' }}>Dial</Text>
+      </Pressable>
+    ) }} />
     <FlatList
       style={{ backgroundColor: colors.canvas }}
       data={list}
@@ -51,5 +59,6 @@ export function CallsScreen() {
         )
       }}
     />
+    </>
   )
 }

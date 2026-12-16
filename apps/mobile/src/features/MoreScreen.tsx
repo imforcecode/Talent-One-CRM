@@ -14,6 +14,7 @@ const ITEMS: Item[] = [
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'video', label: 'Interviews', href: '/interviews' },
   { icon: 'phone', label: 'Calls', href: '/calls' },
+  { icon: 'grid', label: 'Dialler', href: '/dialler' },
   { icon: 'zap', label: 'Smart Helpers', href: '/helpers' },
   { icon: 'award', label: 'Leaderboard', href: '/leaderboard' },
 ]

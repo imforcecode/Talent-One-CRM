@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
@@ -10,6 +10,7 @@ import { colors, tones } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
 import { Avatar, Button, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
+import { useCall } from '../../calls/CallProvider'
 import { ChipRow } from '../../components/kit'
 
 export function CandidateScreen() {
@@ -17,6 +18,7 @@ export function CandidateScreen() {
   const { state, dispatch } = useRecruitment()
   const router = useRouter()
   const toast = useToast()
+  const { dial } = useCall()
   const candidate = state.candidates.find((c) => c.id === id)
   const apps = candidate ? applicationsForCandidate(state, candidate.id) : []
   const [fitJobId, setFitJobId] = useState<string | undefined>(apps[0]?.job.id)
@@ -50,7 +52,7 @@ export function CandidateScreen() {
             onPress={() => router.push({ pathname: '/compose', params: { to: candidate.email } })} />
           {!!candidate.phone && (
             <Button label="Call" icon={<Feather name="phone" size={15} color={colors.ink} />} style={{ flex: 1 }}
-              onPress={() => Linking.openURL(`tel:${candidate.phone.replace(/\s/g, '')}`)} />
+              onPress={() => dial(candidate.phone, candidate.name)} />
           )}
           <Button label="Add to job" variant="primary" style={{ flex: 1.3 }} disabled={otherJobs.length === 0} onPress={() => setPicking(true)} />
         </View>
