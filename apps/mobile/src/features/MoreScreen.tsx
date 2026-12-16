@@ -12,8 +12,8 @@ type Item = { icon: React.ComponentProps<typeof Feather>['name']; label: string;
 const ITEMS: Item[] = [
   { icon: 'briefcase', label: 'Jobs', href: '/jobs' },
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
-  { icon: 'video', label: 'Interviews' },
-  { icon: 'phone', label: 'Calls' },
+  { icon: 'video', label: 'Interviews', href: '/interviews' },
+  { icon: 'phone', label: 'Calls', href: '/calls' },
   { icon: 'star', label: 'Smart Helpers' },
   { icon: 'award', label: 'Leaderboard' },
 ]

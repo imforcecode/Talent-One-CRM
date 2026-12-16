@@ -25,6 +25,11 @@ export default function RootLayout() {
           <Stack.Screen name="jobs" options={{ headerShown: true, title: 'Jobs' }} />
           <Stack.Screen name="job/[id]" options={{ headerShown: true, title: 'Job' }} />
           <Stack.Screen name="calendar" options={{ headerShown: true, title: 'Calendar & Tasks' }} />
+          <Stack.Screen name="message/[id]" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="interviews" options={{ headerShown: true, title: 'Interviews' }} />
+          <Stack.Screen name="interview/[id]" options={{ headerShown: true, title: 'Interview' }} />
+          <Stack.Screen name="calls" options={{ headerShown: true, title: 'Calls' }} />
+          <Stack.Screen name="call/[id]" options={{ headerShown: true, title: 'Call' }} />
         </Stack>
       </ToastProvider>
     </RecruitmentProvider>
