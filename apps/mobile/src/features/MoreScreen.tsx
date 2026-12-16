@@ -2,7 +2,8 @@ import { Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter, type Href } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
-import { RECRUITER } from '@shared/recruiter-dashboard'
+import { useSession, useUser } from '../auth/session'
+import { ROLE_LABELS } from './account/AccountScreen'
 import { colors } from '@shared/theme'
 import { Avatar, Card, Pill, styles as ui } from '../components/ui'
 import { ScreenTitle } from '../components/kit'
@@ -21,18 +22,21 @@ const ITEMS: Item[] = [
 
 export function MoreScreen() {
   const router = useRouter()
+  const user = useUser()
+  const { signOut } = useSession()
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: 16 }}>
         <ScreenTitle title="More" />
         <Card style={{ marginTop: 16 }}>
-          <View style={ui.row}>
-            <Avatar initials={RECRUITER.initials} color={RECRUITER.color} size={44} />
+          <Pressable onPress={() => router.push('/account')} style={ui.row} accessibilityRole="button" accessibilityLabel="My account">
+            <Avatar initials={user.initials} color={user.color} size={44} />
             <View style={{ flex: 1 }}>
-              <Text style={ui.title}>{RECRUITER.name}</Text>
-              <Text style={ui.subtitle}>{RECRUITER.title} · Recruitment</Text>
+              <Text style={ui.title}>{user.name}</Text>
+              <Text style={ui.subtitle}>{user.title} · {ROLE_LABELS[user.role]}</Text>
             </View>
-          </View>
+            <Feather name="chevron-right" size={16} color={colors.placeholder} />
+          </Pressable>
         </Card>
         <Card style={{ marginTop: 14 }}>
           {ITEMS.map((it, i) => (
@@ -43,6 +47,17 @@ export function MoreScreen() {
               {it.href ? <Feather name="chevron-right" size={16} color={colors.placeholder} /> : <Pill label="Coming next" />}
             </Pressable>
           ))}
+        </Card>
+        <Card style={{ marginTop: 14 }}>
+          <Pressable onPress={() => router.push('/notifications')} style={ui.row}>
+            <Feather name="bell" size={18} color={colors.ink} />
+            <Text style={[ui.title, { flex: 1 }]}>Notifications</Text>
+            <Feather name="chevron-right" size={16} color={colors.placeholder} />
+          </Pressable>
+          <Pressable onPress={signOut} style={[ui.row, ui.rowDivider]} accessibilityRole="button">
+            <Feather name="log-out" size={18} color="#B91C1C" />
+            <Text style={[ui.title, { flex: 1, color: '#B91C1C' }]}>Sign out</Text>
+          </Pressable>
         </Card>
       </ScrollView>
     </SafeAreaView>

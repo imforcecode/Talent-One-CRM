@@ -46,7 +46,7 @@ export function Compose({ initial, draftId, title, onDone }: {
   }
 
   function close() {
-    if (draftHasContent(draft) && (changed || !draftId)) save()
+    if (draftHasContent(draft, state.account.signature) && (changed || !draftId)) save()
     else onDone('closed')
   }
 
@@ -107,7 +107,7 @@ export function Compose({ initial, draftId, title, onDone }: {
             set('attachments', [...draft.attachments, ...files.filter((f) => !draft.attachments.some((a) => a.name === f.name))])
             e.target.value = ''
           }} />
-        <Button onClick={() => save()} disabled={!draftHasContent(draft)}>Save draft</Button>
+        <Button onClick={() => save()} disabled={!draftHasContent(draft, state.account.signature)}>Save draft</Button>
         {tried && problem && <span className="text-[12px] text-[#B91C1C]">{problem}</span>}
         <Button variant="ghost" className="ml-auto text-[#B91C1C] hover:bg-[#FEF2F2]" onClick={discard}><Trash2 size={14} /> Discard</Button>
       </div>
