@@ -4,12 +4,14 @@ import { Sidebar } from '../components/Sidebar'
 import { TopBar } from '../components/TopBar'
 import { BottomNav } from '../components/BottomNav'
 import { ToastProvider } from '../components/Toast'
+import { RecruitmentProvider } from '../state/recruitment'
 
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   return (
     <ToastProvider>
+      <RecruitmentProvider>
       <div className="flex h-dvh overflow-hidden">
         {/* Fixed sidebar on large screens */}
         <div className="hidden lg:block">
@@ -35,6 +37,7 @@ export function AppLayout() {
 
         <BottomNav onMore={() => setMenuOpen(true)} />
       </div>
+      </RecruitmentProvider>
     </ToastProvider>
   )
 }
