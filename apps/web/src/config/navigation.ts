@@ -42,13 +42,71 @@ const PAGES = {
 
 const P = PAGES
 
-// Which pages each department sees in its menu.
-export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
-  recruitment: [P.dashboard, P.candidates, P.jobs, P.matches, P.inbox, P.calendar, P.interviews, P.calls, P.helpers, P.leaderboard],
-  sales: [P.dashboard, P.leads, P.clients, P.inbox, P.calls, P.calendar, P.campaigns, P.helpers, P.leaderboard],
-  hr: [P.dashboard, P.leads, P.inbox, P.calls, P.calendar, P.campaigns, P.reports, P.helpers, P.leaderboard],
-  management: [P.dashboard, P.leads, P.inbox, P.calls, P.calendar, P.campaigns, P.reports, P.helpers, P.leaderboard],
-  it_admin: [P.dashboard, P.calls, P.users, P.permissions, P.audit, P.helpers, P.settings],
+export interface NavSection {
+  /** Shown above the group. The first group has none. */
+  title?: string
+  items: NavItem[]
+}
+
+// Each department's menu, grouped the way people think about their work:
+// the records they own, their day-to-day workspace, outreach and insights.
+export const NAV_SECTIONS_BY_ROLE: Record<Role, NavSection[]> = {
+  recruitment: [
+    { items: [P.dashboard] },
+    { title: 'Records', items: [P.candidates, P.jobs, P.matches] },
+    { title: 'Workspace', items: [P.inbox, P.calendar, P.interviews, P.calls] },
+    { title: 'Insights', items: [P.helpers, P.leaderboard] },
+  ],
+  sales: [
+    { items: [P.dashboard] },
+    { title: 'Records', items: [P.leads, P.clients] },
+    { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
+    { title: 'Outreach', items: [P.campaigns] },
+    { title: 'Insights', items: [P.helpers, P.leaderboard] },
+  ],
+  hr: [
+    { items: [P.dashboard] },
+    { title: 'Records', items: [P.leads] },
+    { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
+    { title: 'Outreach', items: [P.campaigns] },
+    { title: 'Insights', items: [P.reports, P.helpers, P.leaderboard] },
+  ],
+  management: [
+    { items: [P.dashboard] },
+    { title: 'Records', items: [P.leads] },
+    { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
+    { title: 'Outreach', items: [P.campaigns] },
+    { title: 'Insights', items: [P.reports, P.helpers, P.leaderboard] },
+  ],
+  it_admin: [
+    { items: [P.dashboard] },
+    { title: 'Administration', items: [P.users, P.permissions, P.audit] },
+    { title: 'Workspace', items: [P.calls] },
+    { title: 'Insights', items: [P.helpers] },
+  ],
+}
+
+/** Pages pinned to the bottom of the menu, when the role has them. */
+export const NAV_FOOTER: NavItem[] = [P.settings]
+
+// Which pages each department can open, in menu order.
+export const NAV_BY_ROLE: Record<Role, NavItem[]> = Object.fromEntries(
+  (Object.keys(NAV_SECTIONS_BY_ROLE) as Role[]).map((role) => [
+    role,
+    [...NAV_SECTIONS_BY_ROLE[role].flatMap((sec) => sec.items), ...(role === 'it_admin' ? [P.settings] : [])],
+  ]),
+) as Record<Role, NavItem[]>
+
+/** Record pages get a coloured icon tile in the menu, like folders. */
+export const NAV_TINT: Partial<Record<string, { bg: string; fg: string }>> = {
+  '/candidates': { bg: '#E8EEFF', fg: '#3B5BDB' },
+  '/jobs': { bg: '#FDEEDC', fg: '#C2610C' },
+  '/matches': { bg: '#FCE7EF', fg: '#C02659' },
+  '/leads': { bg: '#F0EAFE', fg: '#6D3FD6' },
+  '/clients': { bg: '#E3F4EE', fg: '#0F7A5C' },
+  '/admin/users': { bg: '#E8EEFF', fg: '#3B5BDB' },
+  '/admin/permissions': { bg: '#E3F4EE', fg: '#0F7A5C' },
+  '/admin/audit': { bg: '#FDEEDC', fg: '#C2610C' },
 }
 
 export const ALL_PAGES: NavItem[] = Object.values(PAGES)
