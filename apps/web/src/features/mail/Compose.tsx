@@ -1,4 +1,6 @@
+import { accountSignature } from '@shared/recruitment'
 import { useMemo, useRef, useState } from 'react'
+import { SignatureImages } from '../../components/RichText'
 import { Paperclip, Send, Trash2, X } from 'lucide-react'
 import { contacts as allContacts, draftHasContent, fileSize, recipientLine, sendProblem, type DraftInput } from '@shared/mail'
 import { useRecruitment } from '../../state/recruitment'
@@ -46,7 +48,7 @@ export function Compose({ initial, draftId, title, onDone }: {
   }
 
   function close() {
-    if (draftHasContent(draft, state.account.signature) && (changed || !draftId)) save()
+    if (draftHasContent(draft, accountSignature(state.account)) && (changed || !draftId)) save()
     else onDone('closed')
   }
 
@@ -86,6 +88,13 @@ export function Compose({ initial, draftId, title, onDone }: {
         onFocus={(e) => { if (!draft.replyToId && draft.body.startsWith('\n\n')) e.currentTarget.setSelectionRange(0, 0) }}
         className="flex-1 min-h-72 px-5 py-4 text-[13.5px] leading-relaxed outline-none resize-none" placeholder="Write your message" />
 
+      {!!draft.signatureImages?.length && (
+        <div className="px-5 pb-3">
+          <div className="text-[11px] text-[#8A877F] mb-1.5">Signature pictures</div>
+          <SignatureImages images={draft.signatureImages} onRemove={(id) => set('signatureImages', draft.signatureImages!.filter((x) => x.id !== id))} />
+        </div>
+      )}
+
       {draft.attachments.length > 0 && (
         <ul className="px-5 pb-3 flex flex-wrap gap-2">
           {draft.attachments.map((a) => (
@@ -107,7 +116,7 @@ export function Compose({ initial, draftId, title, onDone }: {
             set('attachments', [...draft.attachments, ...files.filter((f) => !draft.attachments.some((a) => a.name === f.name))])
             e.target.value = ''
           }} />
-        <Button onClick={() => save()} disabled={!draftHasContent(draft, state.account.signature)}>Save draft</Button>
+        <Button onClick={() => save()} disabled={!draftHasContent(draft, accountSignature(state.account))}>Save draft</Button>
         {tried && problem && <span className="text-[12px] text-[#B91C1C]">{problem}</span>}
         <Button variant="ghost" className="ml-auto text-[#B91C1C] hover:bg-[#FEF2F2]" onClick={discard}><Trash2 size={14} /> Discard</Button>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Building2, LogOut, Mic, Phone, ShieldCheck } from 'lucide-react'
 import { NOTIFY_KINDS } from '@shared/notifications'
@@ -6,20 +6,17 @@ import { RECORDING_NOTICE } from '@shared/dialler'
 import { ROLE_LABELS } from '../config/navigation'
 import { useRecruitment } from '../state/recruitment'
 import { useSession, useUser } from '../auth/session'
-import { useToast } from '../components/Toast'
 import { PageHeader } from '../components/PageHeader'
 import { Avatar, Button, Card, CardHeader } from '../components/ui'
-import { TextArea } from '../components/TextArea'
+import { SignatureEditor } from '../features/account/SignatureEditor'
 
 /** The signed-in person's own settings. Name, role and email come from Microsoft 365 and IT admin. */
 export function AccountPage() {
   const user = useUser()
   const { signOut } = useSession()
   const { state, dispatch } = useRecruitment()
-  const toast = useToast()
   const navigate = useNavigate()
   const { hash } = useLocation()
-  const [signature, setSignature] = useState(state.account.signature)
 
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -45,15 +42,7 @@ export function AccountPage() {
 
         <Card>
           <CardHeader title="Email signature" />
-          <div className="px-5 pb-5">
-            <p className="text-[12.5px] text-[#686661] mb-2">Added to new emails, replies and forwards.</p>
-            <TextArea value={signature} onChange={(e) => setSignature(e.target.value)} rows={4} aria-label="Email signature" />
-            <div className="mt-3 flex gap-2">
-              <Button variant="primary" disabled={signature === state.account.signature}
-                onClick={() => { dispatch({ type: 'updateAccount', changes: { signature } }); toast('Signature saved') }}>Save signature</Button>
-              {signature !== state.account.signature && <Button onClick={() => setSignature(state.account.signature)}>Undo changes</Button>}
-            </div>
-          </div>
+          <SignatureEditor />
         </Card>
 
         <div id="notifications" className="scroll-mt-20">

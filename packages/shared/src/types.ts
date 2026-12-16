@@ -179,6 +179,23 @@ export interface Attachment {
 
 export type MailFolder = 'inbox' | 'drafts' | 'sent' | 'archive' | 'trash'
 
+/** A picture in an email signature, such as a logo or a photo. */
+export interface SignatureImage {
+  id: string
+  name: string
+  /** Data URL until uploaded to CRM storage, then the stored file's address. */
+  src: string
+  /** Display height in pixels. */
+  height: number
+  /** Where the picture links to, if anywhere. */
+  href?: string
+}
+
+export interface SignatureLink {
+  label: string
+  url: string
+}
+
 export interface MailMessage {
   id: string
   folder: MailFolder
@@ -203,6 +220,8 @@ export interface MailMessage {
   replyToId?: string
   /** Where a deleted message came from, so it can be restored. */
   trashedFrom?: MailFolder
+  /** Pictures from the sender's signature, shown after the text. */
+  signatureImages?: SignatureImage[]
 }
 
 export type EventKind = 'call' | 'interview' | 'review' | 'client' | 'admin'

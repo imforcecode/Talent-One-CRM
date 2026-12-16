@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native'
 import { Feather } from '@expo/vector-icons'
 import { NOTIFY_KINDS } from '@shared/notifications'
@@ -9,7 +8,7 @@ import { useRecruitment } from '../../state/recruitment'
 import { useSession, useUser } from '../../auth/session'
 import { useToast } from '../../components/Toast'
 import { Avatar, Button, Card, SectionHeader, styles as ui } from '../../components/ui'
-import { TextBox } from '../../components/kit'
+import { SignatureEditor } from './SignatureEditor'
 
 export const ROLE_LABELS: Record<Role, string> = { recruitment: 'Recruitment', sales: 'Sales', hr: 'HR', management: 'Management', it_admin: 'IT Admin' }
 
@@ -19,8 +18,6 @@ export function AccountScreen() {
   const { signOut } = useSession()
   const { state, dispatch } = useRecruitment()
   const toast = useToast()
-  const [signature, setSignature] = useState(state.account.signature)
-  const changed = signature !== state.account.signature
 
   return (
     <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 18 }} keyboardShouldPersistTaps="handled">
@@ -36,9 +33,7 @@ export function AccountScreen() {
 
       <View>
         <SectionHeader title="Email signature" />
-        <TextBox value={signature} onChangeText={setSignature} accessibilityLabel="Email signature" style={{ minHeight: 100 }} />
-        <Button label="Save signature" variant="primary" disabled={!changed} style={{ marginTop: 8, opacity: changed ? 1 : 0.4 }}
-          onPress={() => { dispatch({ type: 'updateAccount', changes: { signature } }); toast('Signature saved') }} />
+        <SignatureEditor />
       </View>
 
       <View>

@@ -1,3 +1,4 @@
+import { accountSignature } from '@shared/recruitment'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import {
@@ -15,6 +16,7 @@ import { useToast } from '../../components/Toast'
 import { Chips, SearchInput } from '../../components/form'
 import { Button, Card, Pill } from '../../components/ui'
 import { LinkChips } from '../../components/LinkChips'
+import { LinkifiedText, SignatureImages } from '../../components/RichText'
 import { Compose } from './Compose'
 
 const FOLDER_ICON: Record<MailFolder, typeof Inbox> = { inbox: Inbox, drafts: FileEdit, sent: Send, archive: Archive, trash: Trash2 }
@@ -46,11 +48,11 @@ export function MailPage() {
     const toEmail = params.get('to')
     const to = toEmail ? [contacts(state).find((c) => c.email === toEmail) ?? { name: '', email: toEmail }] : []
     const candidate = state.candidates.find((c) => c.email === toEmail)
-    pane = <Compose key="new" title="New email" initial={emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : [], state.account.signature)} onDone={done} />
+    pane = <Compose key="new" title="New email" initial={emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : [], accountSignature(state.account))} onDone={done} />
   } else if (selected && REPLY_MODES.includes(composeParam as ReplyMode)) {
     const mode = composeParam as ReplyMode
     pane = <Compose key={`${mode}-${selected.id}`} title={mode === 'forward' ? 'Forward' : mode === 'replyAll' ? 'Reply all' : 'Reply'}
-      initial={composeFrom(selected, mode, state.account.signature)} onDone={done} />
+      initial={composeFrom(selected, mode, accountSignature(state.account))} onDone={done} />
   } else if (editingDraft && selected) {
     pane = <Compose key={`draft-${selected.id}`} title="Draft" draftId={selected.id} initial={draftFromMessage(selected)} onDone={() => setParams({ folder: 'drafts' })} />
   } else if (selected) {
@@ -173,7 +175,8 @@ function MessageView({ m, onClose, onCompose }: { m: MailMessage; onClose: () =>
           <div>{dayLabel(m.at)} at {m.at.slice(11, 16)}</div>
         </div>
         <div className="mt-3"><LinkChips links={m.links} /></div>
-        <p className="mt-4 whitespace-pre-line text-[13.5px] leading-relaxed text-[#3D3B37]">{m.body}</p>
+        <LinkifiedText text={m.body} className="mt-4 text-[13.5px] leading-relaxed text-[#3D3B37]" />
+        {!!m.signatureImages?.length && <div className="mt-3"><SignatureImages images={m.signatureImages} /></div>}
         {m.attachments.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-2">
             {m.attachments.map((a) => (
