@@ -16,6 +16,8 @@ export const colors = {
   accentSoft: '#EEF2FF',
   link: '#1D4ED8',
   danger: '#DC2626',
+  success: '#10B981',
+  trend: '#2563EB',
 } as const
 
 export type Tone = 'blue' | 'lime' | 'lavender' | 'teal' | 'amber' | 'green' | 'neutral'

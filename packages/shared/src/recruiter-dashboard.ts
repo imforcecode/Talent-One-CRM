@@ -24,10 +24,10 @@ export const RECRUITER: User = {
 }
 
 const KPIS: Kpi[] = [
-  { id: 'cvs', label: 'New CVs this week', value: '48', note: '+12% vs last week', tone: 'blue' },
-  { id: 'replies', label: 'Awaiting your reply', value: '7', note: '3 drafts ready to send', tone: 'lime' },
-  { id: 'shortlists', label: 'Shortlists with clients', value: '5', note: '2 over 48h without feedback', tone: 'lavender' },
-  { id: 'placements', label: 'Placements · December', value: '5 / 8', note: '62% of monthly goal', tone: 'teal', progress: 62 },
+  { id: 'cvs', label: 'New CVs This Week', value: '48', note: 'Auto-screened by AI', tone: 'blue', badge: '+12%', trend: [22, 30, 27, 38, 35, 48] },
+  { id: 'mail', label: 'Unread Mail', value: '7', note: '3 replies drafted', tone: 'lime', badge: 'Priority' },
+  { id: 'shortlists', label: 'Shortlists', value: '2', note: 'Awaiting feedback', tone: 'lavender', badge: 'Client' },
+  { id: 'placements', label: 'Placements', value: '5', tone: 'teal', badge: 'Goal 8', progress: 62 },
 ]
 
 const JOBS: Job[] = [

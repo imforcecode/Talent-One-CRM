@@ -11,6 +11,7 @@ import { colors, tones } from '@shared/theme'
 import type { AgendaKind, ReplyDraft } from '@shared/types'
 import { Avatar, Button, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
 import { Toast } from '../../components/Toast'
+import { KpiCards } from './KpiCards'
 
 const AGENDA_ICONS: Record<AgendaKind, React.ComponentProps<typeof Feather>['name']> = {
   call: 'phone', interview: 'video', review: 'briefcase', client: 'users',
@@ -77,21 +78,7 @@ export function DashboardScreen() {
         </View>
 
         {/* KPIs */}
-        <View style={s.kpiGrid}>
-          {getKpis().map((k) => {
-            const t = tones[k.tone]
-            return (
-              <View key={k.id} style={[s.kpi, { backgroundColor: t.bg, borderColor: t.border }]}>
-                <Text style={[s.kpiLabel, { color: t.fg }]}>{k.label}</Text>
-                <Text style={s.kpiValue}>{k.value}</Text>
-                <Text style={s.kpiNote}>{k.note}</Text>
-                {k.progress !== undefined && (
-                  <View style={s.progressTrack}><View style={[s.progressFill, { width: `${k.progress}%`, backgroundColor: t.fg }]} /></View>
-                )}
-              </View>
-            )
-          })}
-        </View>
+        <KpiCards kpis={getKpis()} />
 
         {/* Next up */}
         {nextUp && (
@@ -273,13 +260,6 @@ const s = StyleSheet.create({
   dot: { position: 'absolute', top: 7, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: '#fff' },
   h1: { fontSize: 24, fontWeight: '700', color: colors.ink, letterSpacing: -0.4 },
   muted: { fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
-  kpiGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 16 },
-  kpi: { width: '48.5%', flexGrow: 1, borderWidth: 1, borderRadius: 18, padding: 14 },
-  kpiLabel: { fontSize: 11.5, fontWeight: '600' },
-  kpiValue: { fontSize: 26, fontWeight: '700', color: colors.ink, marginTop: 4, letterSpacing: -0.5 },
-  kpiNote: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
-  progressTrack: { height: 6, borderRadius: 3, backgroundColor: '#fff', marginTop: 8 },
-  progressFill: { height: 6, borderRadius: 3 },
   section: { marginTop: 22 },
   time: { width: 42, fontSize: 12.5, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
   agendaIcon: { width: 34, height: 34, borderRadius: 10, backgroundColor: '#F5F3EF', alignItems: 'center', justifyContent: 'center' },
