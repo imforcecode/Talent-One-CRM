@@ -1,0 +1,7 @@
+{
+  "name": "@talent-one/shared",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Plain TypeScript types, sample data and helpers shared by the web, desktop and mobile apps. No dependencies and no platform code.",
+  "type": "module"
+}

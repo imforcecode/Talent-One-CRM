@@ -14,6 +14,9 @@
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,
+
+    /* Shared code in packages/shared, imported as @shared/... */
+    "paths": { "@shared/*": ["../../packages/shared/src/*"] },
     "jsx": "react-jsx",
 
     /* Linting */

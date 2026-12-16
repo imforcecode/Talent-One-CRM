@@ -1,10 +1,19 @@
+import { Navigate, Route, Routes } from 'react-router'
+import { AppLayout } from './layouts/AppLayout'
+import { Dashboard } from './pages/Dashboard'
+import { ComingSoon } from './pages/ComingSoon'
+import { ALL_PAGES } from './config/navigation'
+
 export default function App() {
   return (
-    <div className="min-h-screen grid place-items-center">
-      <div className="rounded-2xl border border-[#ECEAE6] bg-white p-8 text-center">
-        <h1 className="text-2xl font-bold">Talent One</h1>
-        <p className="text-sm text-[#686661] mt-1">Setup works 🎉</p>
-      </div>
-    </div>
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<Dashboard />} />
+        {ALL_PAGES.filter((p) => p.path !== '/').map((p) => (
+          <Route key={p.path} path={p.path} element={<ComingSoon title={p.label} />} />
+        ))}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }
