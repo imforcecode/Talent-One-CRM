@@ -1,5 +1,1 @@
-import { ComingSoon } from '../../components/ComingSoon'
-
-export default function Screen() {
-  return <ComingSoon title="Candidates" />
-}
+export { CandidatesScreen as default } from '../../features/candidates/CandidatesScreen'
