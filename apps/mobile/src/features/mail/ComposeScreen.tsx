@@ -1,3 +1,4 @@
+import { accountSignature } from '@shared/recruitment'
 import { useMemo, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
@@ -12,6 +13,7 @@ import type { Recipient } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
 import { styles as ui } from '../../components/ui'
+import { SignatureImages } from '../../components/RichText'
 import { LinkChips } from '../../components/LinkChips'
 
 const nowStamp = () => `${TODAY}T${new Date().toTimeString().slice(0, 5)}`
@@ -30,11 +32,11 @@ export function ComposeScreen() {
     const source = params.source ? state.messages.find((m) => m.id === params.source) : undefined
     const id = `m-${Date.now()}`
     if (source && params.mode) {
-      return { id, draft: composeFrom(source, params.mode, state.account.signature), title: params.mode === 'forward' ? 'Forward' : params.mode === 'replyAll' ? 'Reply all' : 'Reply', existing: false }
+      return { id, draft: composeFrom(source, params.mode, accountSignature(state.account)), title: params.mode === 'forward' ? 'Forward' : params.mode === 'replyAll' ? 'Reply all' : 'Reply', existing: false }
     }
     const to = params.to ? [contacts.find((c) => c.email === params.to) ?? { name: '', email: params.to }] : []
     const candidate = state.candidates.find((c) => c.email === params.to)
-    return { id, draft: emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : [], state.account.signature), title: 'New email', existing: false }
+    return { id, draft: emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : [], accountSignature(state.account)), title: 'New email', existing: false }
   })
   const [draft, setDraft] = useState<DraftInput>(setup.draft)
   const [showCc, setShowCc] = useState(setup.draft.cc.length > 0)
@@ -52,7 +54,7 @@ export function ComposeScreen() {
 
   function close() {
     const changed = JSON.stringify(draft) !== JSON.stringify(setup.draft)
-    if (draftHasContent(draft, state.account.signature) && (changed || !setup.existing)) {
+    if (draftHasContent(draft, accountSignature(state.account)) && (changed || !setup.existing)) {
       dispatch({ type: 'saveDraft', id: setup.id, draft, at: nowStamp() })
       toast('Saved to Drafts')
     }
@@ -91,6 +93,12 @@ export function ComposeScreen() {
           <TextInput value={draft.body} onChangeText={(v) => set('body', v)} multiline textAlignVertical="top" placeholder="Write your message"
             placeholderTextColor={colors.placeholder} accessibilityLabel="Message"
             style={{ minHeight: 280, padding: 16, fontSize: 15, lineHeight: 22, color: colors.ink }} />
+          {!!draft.signatureImages?.length && (
+            <View style={{ paddingHorizontal: 16, paddingBottom: 12 }}>
+              <Text style={[ui.subtitle, { marginBottom: 6 }]}>Signature pictures</Text>
+              <SignatureImages images={draft.signatureImages} onRemove={(id) => set('signatureImages', draft.signatureImages!.filter((x) => x.id !== id))} />
+            </View>
+          )}
           {draft.attachments.map((a) => (
             <View key={a.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 16, marginBottom: 8, padding: 12, borderRadius: 12, borderWidth: 1, borderColor: colors.borderStrong }}>
               <Feather name="paperclip" size={15} color={colors.textMuted} />

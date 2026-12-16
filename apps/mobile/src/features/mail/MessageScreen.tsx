@@ -8,6 +8,7 @@ import type { MailMessage } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
 import { Button, Card, Pill, styles as ui } from '../../components/ui'
+import { LinkifiedText, SignatureImages } from '../../components/RichText'
 import { LinkChips } from '../../components/LinkChips'
 
 export function MessageScreen() {
@@ -67,7 +68,8 @@ function Message({ m }: { m: MailMessage }) {
           </View>
           <LinkChips links={m.links} />
           <Card style={{ padding: 16 }}>
-            <Text style={{ fontSize: 14.5, lineHeight: 22, color: colors.text }}>{m.body}</Text>
+            <LinkifiedText text={m.body} style={{ fontSize: 14.5, lineHeight: 22, color: colors.text }} />
+            {!!m.signatureImages?.length && <View style={{ marginTop: 12 }}><SignatureImages images={m.signatureImages} /></View>}
           </Card>
           {m.attachments.map((a) => (
             <Pressable key={a.name} onPress={() => toast('Attachments open once Microsoft 365 is connected')}

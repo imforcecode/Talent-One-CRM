@@ -6,12 +6,12 @@
 import { APPLICATIONS, CANDIDATES, JOBS, STAGES } from './recruitment-data'
 import { CALLS, EVENTS, INTERVIEWS, MESSAGES, TASKS, blankScorecard } from './comms-data'
 import { initialHelpersOn, type HelperId } from './insights'
-import { ME, SIGNATURE, senderName, type DraftInput } from './mail'
+import { ME, SIGNATURE, senderName, type DraftInput, type SignatureParts } from './mail'
 import type { NotifyKind } from './notifications'
 import { findContact, formatNumber, phoneBook, type CallResult } from './dialler'
 import type {
   Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
-  MailMessage, Recommendation, ReplyDraft, Requirement, ScoreItem, StageId, Task,
+  MailMessage, Recommendation, SignatureImage, SignatureLink, ReplyDraft, Requirement, ScoreItem, StageId, Task,
 } from './types'
 
 export { STAGES }
@@ -34,6 +34,8 @@ export interface RecruitmentState {
 /** The signed-in user's own settings (My account). */
 export interface AccountSettings {
   signature: string
+  signatureLinks: SignatureLink[]
+  signatureImages: SignatureImage[]
   notify: Record<NotifyKind, boolean>
   /** Phone number shown to people you call. */
   callerId: string
@@ -49,8 +51,13 @@ export const initialRecruitmentState: RecruitmentState = {
   interviews: INTERVIEWS,
   calls: CALLS,
   helpersOn: initialHelpersOn,
-  account: { signature: SIGNATURE.trim(), notify: { email: true, interviews: true, tasks: true, calls: true }, callerId: '+27 31 555 0100' },
+  account: { signature: SIGNATURE.trim(), signatureLinks: [], signatureImages: [], notify: { email: true, interviews: true, tasks: true, calls: true }, callerId: '+27 31 555 0100' },
   readNotifications: [],
+}
+
+/** The signed-in person's signature, ready for compose. */
+export function accountSignature(a: AccountSettings): SignatureParts {
+  return { text: a.signature, links: a.signatureLinks, images: a.signatureImages }
 }
 
 export interface NewCandidate {
@@ -224,6 +231,7 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
         category: original?.category ?? (d.to.some((r) => state.candidates.some((c) => c.email === r.email)) ? 'Candidate' : 'Client'),
         links: d.links,
         replyToId: d.replyToId,
+        signatureImages: d.signatureImages?.length ? d.signatureImages : undefined,
       }
       let messages = [msg, ...state.messages.filter((x) => x.id !== action.id)]
       if (sending && original && !/^fw/i.test(d.subject)) {

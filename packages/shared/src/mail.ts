@@ -4,7 +4,7 @@
 
 import { ME } from './comms-data'
 import type { RecruitmentState } from './recruitment'
-import type { Attachment, LinkRef, MailFolder, MailMessage, Recipient } from './types'
+import type { Attachment, LinkRef, MailFolder, MailMessage, Recipient, SignatureImage, SignatureLink } from './types'
 
 export { ME }
 
@@ -17,6 +17,7 @@ export interface DraftInput {
   attachments: Attachment[]
   links: LinkRef[]
   replyToId?: string
+  signatureImages?: SignatureImage[]
 }
 
 export const FOLDERS: { id: MailFolder; label: string }[] = [
@@ -31,6 +32,51 @@ export const INBOX_VIEWS = ['All', 'Unread', 'Flagged', 'Replies drafted'] as co
 export type InboxView = (typeof INBOX_VIEWS)[number]
 
 export const SIGNATURE = '\n\nKind regards,\nSne Magubane\nSenior Recruiter · Talent One'
+
+/** Everything in a signature: text, links (added after the text) and pictures. */
+export interface SignatureParts {
+  text: string
+  links: SignatureLink[]
+  images: SignatureImage[]
+}
+
+export const DEFAULT_SIGNATURE: SignatureParts = { text: SIGNATURE.trim(), links: [], images: [] }
+
+/** The signature as plain text: the text, then one line per link. */
+export function signatureText(p: SignatureParts): string {
+  const lines = p.links.filter((l) => l.url.trim()).map((l) => (l.label.trim() ? `${l.label.trim()}: ${l.url.trim()}` : l.url.trim()))
+  return [p.text.trim(), ...lines].filter(Boolean).join('\n')
+}
+
+/** Adds https:// to a pasted address like "www.talentone.example". */
+export function normalizeUrl(raw: string): string {
+  const u = raw.trim()
+  if (!u) return ''
+  if (/^(https?:|mailto:|tel:)/i.test(u)) return u
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)) return `mailto:${u}`
+  return `https://${u}`
+}
+
+export function isUrl(raw: string): boolean {
+  return /^(https?:\/\/|www\.)[^\s]+\.[^\s]+/i.test(raw.trim()) || /^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s]*)?$/i.test(raw.trim())
+}
+
+/** Splits text so web addresses and emails can be shown as links. */
+export function linkify(text: string): { text: string; href?: string }[] {
+  const out: { text: string; href?: string }[] = []
+  const re = /(https?:\/\/[^\s<>()]+[^\s<>().,;:!?'"]|www\.[^\s<>()]+[^\s<>().,;:!?'"]|[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,})/gi
+  let last = 0
+  for (const m of text.matchAll(re)) {
+    if (m.index! > last) out.push({ text: text.slice(last, m.index) })
+    out.push({ text: m[0], href: normalizeUrl(m[0]) })
+    last = m.index! + m[0].length
+  }
+  if (last < text.length) out.push({ text: text.slice(last) })
+  return out
+}
+
+/** Pictures larger than this are refused, so emails stay small. */
+export const MAX_SIGNATURE_IMAGE_BYTES = 1024 * 1024
 
 export function messagesIn(messages: MailMessage[], folder: MailFolder, view: InboxView = 'All', query = ''): MailMessage[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
@@ -105,38 +151,38 @@ export function parseRecipients(text: string, all: Recipient[] = []): Recipient[
   })
 }
 
-const sig = (signature: string) => (signature.trim() ? `\n\n${signature.trim()}` : '')
+const sig = (p: SignatureParts) => { const t = signatureText(p); return t ? `\n\n${t}` : '' }
 
-export function emptyDraft(to: Recipient[] = [], links: LinkRef[] = [], signature = SIGNATURE): DraftInput {
-  return { to, cc: [], subject: '', body: sig(signature), attachments: [], links }
+export function emptyDraft(to: Recipient[] = [], links: LinkRef[] = [], signature = DEFAULT_SIGNATURE): DraftInput {
+  return { to, cc: [], subject: '', body: sig(signature), attachments: [], links, signatureImages: signature.images }
 }
 
 export function draftFromMessage(m: MailMessage): DraftInput {
-  return { to: m.to, cc: m.cc, subject: m.subject, body: m.body, attachments: m.attachments, links: m.links, replyToId: m.replyToId }
+  return { to: m.to, cc: m.cc, subject: m.subject, body: m.body, attachments: m.attachments, links: m.links, replyToId: m.replyToId, signatureImages: m.signatureImages }
 }
 
 export type ReplyMode = 'reply' | 'replyAll' | 'forward'
 
 /** A new draft that replies to or forwards a message, with the original quoted. */
-export function composeFrom(m: MailMessage, mode: ReplyMode, signature = SIGNATURE): DraftInput {
+export function composeFrom(m: MailMessage, mode: ReplyMode, signature = DEFAULT_SIGNATURE): DraftInput {
   const fromMe = m.fromEmail === ME.email
   const sender: Recipient = { name: senderName(m), email: m.fromEmail }
   const base = m.subject.replace(/^(re|fw|fwd):\s*/i, '')
   const quoted = `\n\n---\nFrom: ${m.from} <${m.fromEmail}>\nSent: ${m.at.slice(0, 10)} ${m.at.slice(11, 16)}\nTo: ${recipientLine(m.to)}\nSubject: ${m.subject}\n\n${m.body}`
   if (mode === 'forward') {
-    return { to: [], cc: [], subject: `Fw: ${base}`, body: `${sig(signature)}${quoted}`, attachments: m.attachments, links: m.links, replyToId: m.id }
+    return { to: [], cc: [], subject: `Fw: ${base}`, body: `${sig(signature)}${quoted}`, attachments: m.attachments, links: m.links, replyToId: m.id, signatureImages: signature.images }
   }
   const to = fromMe ? m.to : [sender]
   const cc = mode === 'replyAll'
     ? [...(fromMe ? [] : m.to), ...m.cc].filter((r) => r.email !== ME.email && !to.some((t) => t.email === r.email))
     : []
   const body = m.draft && mode === 'reply' && !fromMe ? `${m.draft}${quoted}` : `${sig(signature)}${quoted}`
-  return { to, cc, subject: `Re: ${base}`, body, attachments: [], links: m.links, replyToId: m.id }
+  return { to, cc, subject: `Re: ${base}`, body, attachments: [], links: m.links, replyToId: m.id, signatureImages: signature.images }
 }
 
-export function draftHasContent(d: DraftInput, signature = SIGNATURE): boolean {
+export function draftHasContent(d: DraftInput, signature = DEFAULT_SIGNATURE): boolean {
   return d.to.length > 0 || d.cc.length > 0 || d.subject.trim() !== '' || d.attachments.length > 0 ||
-    (d.body.trim() !== '' && d.body.trim() !== signature.trim())
+    (d.body.trim() !== '' && d.body.trim() !== signatureText(signature).trim())
 }
 
 /** Why a draft can't be sent yet, or null when it can. */
