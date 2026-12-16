@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Linking, Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { Stack, useLocalSearchParams } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
 import { TODAY } from '@shared/comms-data'
@@ -12,6 +12,7 @@ import { Button, Card, SectionHeader, styles as ui } from '../../components/ui'
 import { TextBox } from '../../components/kit'
 import { LinkChips } from '../../components/LinkChips'
 import { DIRECTION_ICON } from './CallsScreen'
+import { useCall } from '../../calls/CallProvider'
 
 export function CallScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -24,6 +25,7 @@ export function CallScreen() {
 function Detail({ c }: { c: CallRecord }) {
   const { dispatch } = useRecruitment()
   const toast = useToast()
+  const { dial } = useCall()
   const [notes, setNotes] = useState(c.notes)
   const [added, setAdded] = useState<string[]>([])
 
@@ -40,7 +42,7 @@ function Detail({ c }: { c: CallRecord }) {
         </View>
         <LinkChips links={c.links} />
         {!!c.number && <Button label="Call back" variant="primary" icon={<Feather name="phone" size={15} color="#fff" />}
-          onPress={() => Linking.openURL(`tel:${c.number.replace(/\s/g, '')}`)} />}
+          onPress={() => dial(c.number, c.contact)} />}
 
         {c.recorded && c.transcript ? <Player c={c} /> : (
           <Card style={{ padding: 16, flexDirection: 'row', gap: 10 }}>

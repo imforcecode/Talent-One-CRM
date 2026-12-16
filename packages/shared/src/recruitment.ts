@@ -6,6 +6,8 @@
 import { APPLICATIONS, CANDIDATES, JOBS, STAGES } from './recruitment-data'
 import { CALLS, EVENTS, INTERVIEWS, MESSAGES, TASKS, blankScorecard } from './comms-data'
 import { initialHelpersOn, type HelperId } from './insights'
+import { ME, senderName, type DraftInput } from './mail'
+import { findContact, formatNumber, phoneBook, type CallResult } from './dialler'
 import type {
   Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
   MailMessage, Recommendation, ReplyDraft, Requirement, ScoreItem, StageId, Task,
@@ -58,6 +60,10 @@ export type RecruitmentAction =
   | { type: 'archiveMessage'; messageId: string }
   | { type: 'discardDraft'; messageId: string }
   | { type: 'sendReply'; messageId: string; body: string; id: string; at: string }
+  | { type: 'saveDraft'; id: string; draft: DraftInput; at: string }
+  | { type: 'sendMessage'; id: string; draft: DraftInput; at: string }
+  | { type: 'deleteMessage'; messageId: string }
+  | { type: 'restoreMessage'; messageId: string }
   | { type: 'toggleTask'; taskId: string }
   | { type: 'addTask'; task: NewTask; id: string }
   | { type: 'scheduleInterview'; interview: NewInterview; id: string }
@@ -66,6 +72,7 @@ export type RecruitmentAction =
   | { type: 'saveCallNotes'; callId: string; notes: string }
   | { type: 'logCall'; call: NewCall; id: string }
   | { type: 'toggleHelper'; helperId: HelperId }
+  | { type: 'recordCall'; result: CallResult }
 
 export interface NewTask {
   title: string
@@ -174,24 +181,50 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
     case 'sendReply': {
       const m = state.messages.find((x) => x.id === action.messageId)
       if (!m) return state
-      const reply: MailMessage = {
+      const draft: DraftInput = {
+        to: [{ name: senderName(m), email: m.fromEmail }], cc: [], attachments: [], links: m.links, replyToId: m.id,
+        subject: /^re:/i.test(m.subject) ? m.subject : `Re: ${m.subject}`, body: action.body,
+      }
+      return recruitmentReducer(state, { type: 'sendMessage', id: action.id, draft, at: action.at })
+    }
+    case 'saveDraft':
+    case 'sendMessage': {
+      const d = action.draft
+      const original = d.replyToId ? state.messages.find((x) => x.id === d.replyToId) : undefined
+      const sending = action.type === 'sendMessage'
+      const msg: MailMessage = {
         id: action.id,
-        folder: 'sent',
-        from: 'Sne Magubane',
-        fromEmail: 'sne.magubane@talentone.example',
-        to: m.from,
-        subject: m.subject.startsWith('Re:') ? m.subject : `Re: ${m.subject}`,
+        folder: sending ? 'sent' : 'drafts',
+        from: ME.name,
+        fromEmail: ME.email,
+        to: d.to,
+        cc: d.cc,
+        attachments: d.attachments,
+        subject: d.subject.trim(),
         at: action.at,
-        body: action.body.trim(),
+        body: d.body,
         unread: false,
         flagged: false,
-        category: m.category,
-        links: m.links,
+        category: original?.category ?? (d.to.some((r) => state.candidates.some((c) => c.email === r.email)) ? 'Candidate' : 'Client'),
+        links: d.links,
+        replyToId: d.replyToId,
       }
-      return {
-        ...state,
-        messages: [reply, ...patch(state.messages, m.id, { draft: undefined, unread: false, repliedAt: action.at })],
+      let messages = [msg, ...state.messages.filter((x) => x.id !== action.id)]
+      if (sending && original && !/^fw/i.test(d.subject)) {
+        messages = patch(messages, original.id, { draft: undefined, unread: false, repliedAt: action.at })
       }
+      return { ...state, messages }
+    }
+    case 'deleteMessage': {
+      const m = state.messages.find((x) => x.id === action.messageId)
+      if (!m) return state
+      if (m.folder === 'trash') return { ...state, messages: state.messages.filter((x) => x.id !== m.id) }
+      return { ...state, messages: patch(state.messages, m.id, { folder: 'trash', trashedFrom: m.folder, unread: false }) }
+    }
+    case 'restoreMessage': {
+      const m = state.messages.find((x) => x.id === action.messageId)
+      if (!m || m.folder !== 'trash') return state
+      return { ...state, messages: patch(state.messages, m.id, { folder: m.trashedFrom ?? 'inbox', trashedFrom: undefined }) }
     }
     case 'toggleTask': {
       const t = state.tasks.find((x) => x.id === action.taskId)
@@ -266,6 +299,24 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
         id: action.id, direction: c.direction, contact: c.contact.trim(), number: c.number.trim(),
         date: c.date, time: c.time, duration: Math.max(0, Math.round(c.minutes * 60)),
         links: c.candidateId ? [{ kind: 'candidate', id: c.candidateId }] : [], recorded: false, notes: c.notes.trim(),
+      }
+      return { ...state, calls: [call, ...state.calls] }
+    }
+    case 'recordCall': {
+      const r = action.result
+      if (state.calls.some((c) => c.id === r.setup.id)) return state
+      const contact = findContact(r.setup.number, phoneBook(state.candidates))
+      const call: CallRecord = {
+        id: r.setup.id,
+        direction: !r.answered && r.setup.direction === 'Incoming' ? 'Missed' : r.setup.direction,
+        contact: r.setup.name || contact?.name || formatNumber(r.setup.number),
+        number: r.setup.number,
+        date: r.at.slice(0, 10),
+        time: r.at.slice(11, 16),
+        duration: r.answered ? r.duration : 0,
+        links: contact?.links ?? [],
+        recorded: r.answered && r.recorded,
+        notes: r.notes.trim() || (r.answered ? '' : r.setup.direction === 'Outgoing' ? 'No answer.' : ''),
       }
       return { ...state, calls: [call, ...state.calls] }
     }
@@ -437,28 +488,6 @@ export function linkLabel(state: RecruitmentState, link: LinkRef): string {
   if (link.kind === 'candidate') return state.candidates.find((c) => c.id === link.id)?.name ?? 'Candidate'
   const job = state.jobs.find((j) => j.id === link.id)
   return job ? `${job.title} · ${job.client}` : 'Job'
-}
-
-export const MAIL_FILTERS = ['All', 'Unread', 'Drafts ready', 'Flagged', 'Sent', 'Archive'] as const
-export type MailFilter = (typeof MAIL_FILTERS)[number]
-
-export function filterMessages(messages: MailMessage[], filter: MailFilter, query = ''): MailMessage[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  return messages
-    .filter((m) => {
-      if (filter === 'Sent') return m.folder === 'sent'
-      if (filter === 'Archive') return m.folder === 'archive'
-      if (m.folder !== 'inbox') return false
-      if (filter === 'Unread') return m.unread
-      if (filter === 'Drafts ready') return !!m.draft
-      if (filter === 'Flagged') return m.flagged
-      return true
-    })
-    .filter((m) => {
-      const text = [m.from, m.to, m.subject, m.body].join(' ').toLowerCase()
-      return words.every((w) => text.includes(w))
-    })
-    .sort((a, b) => b.at.localeCompare(a.at))
 }
 
 export function unreadCount(state: RecruitmentState): number {

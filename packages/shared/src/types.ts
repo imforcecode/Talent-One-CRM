@@ -166,12 +166,27 @@ export interface LinkRef {
 
 export type MessageCategory = 'Client' | 'Candidate' | 'Internal'
 
+export interface Recipient {
+  name: string
+  email: string
+}
+
+export interface Attachment {
+  name: string
+  /** Bytes */
+  size: number
+}
+
+export type MailFolder = 'inbox' | 'drafts' | 'sent' | 'archive' | 'trash'
+
 export interface MailMessage {
   id: string
-  folder: 'inbox' | 'sent' | 'archive'
+  folder: MailFolder
   from: string
   fromEmail: string
-  to: string
+  to: Recipient[]
+  cc: Recipient[]
+  attachments: Attachment[]
   subject: string
   /** ISO date-time, used for sorting and grouping. */
   at: string
@@ -184,6 +199,10 @@ export interface MailMessage {
   draft?: string
   /** Set once the recruiter has replied. */
   repliedAt?: string
+  /** The message this one answers or forwards. */
+  replyToId?: string
+  /** Where a deleted message came from, so it can be restored. */
+  trashedFrom?: MailFolder
 }
 
 export type EventKind = 'call' | 'interview' | 'review' | 'client' | 'admin'

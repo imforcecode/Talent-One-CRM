@@ -1,1 +1,1 @@
-export { MessageScreen as default } from '../../features/inbox/MessageScreen'
+export { MessageScreen as default } from '../../features/mail/MessageScreen'

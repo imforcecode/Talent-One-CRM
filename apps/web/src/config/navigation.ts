@@ -46,9 +46,9 @@ const P = PAGES
 export const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   recruitment: [P.dashboard, P.candidates, P.jobs, P.matches, P.inbox, P.calendar, P.interviews, P.calls, P.helpers, P.leaderboard],
   sales: [P.dashboard, P.leads, P.clients, P.inbox, P.calls, P.calendar, P.campaigns, P.helpers, P.leaderboard],
-  hr: [P.dashboard, P.leads, P.inbox, P.calendar, P.campaigns, P.reports, P.helpers, P.leaderboard],
-  management: [P.dashboard, P.leads, P.inbox, P.calendar, P.campaigns, P.reports, P.helpers, P.leaderboard],
-  it_admin: [P.dashboard, P.users, P.permissions, P.audit, P.helpers, P.settings],
+  hr: [P.dashboard, P.leads, P.inbox, P.calls, P.calendar, P.campaigns, P.reports, P.helpers, P.leaderboard],
+  management: [P.dashboard, P.leads, P.inbox, P.calls, P.calendar, P.campaigns, P.reports, P.helpers, P.leaderboard],
+  it_admin: [P.dashboard, P.calls, P.users, P.permissions, P.audit, P.helpers, P.settings],
 }
 
 export const ALL_PAGES: NavItem[] = Object.values(PAGES)

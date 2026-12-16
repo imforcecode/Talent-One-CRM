@@ -1,0 +1,106 @@
+// Dialler rules shared by the web, desktop and phone apps. Audio comes from
+// the phone system (for example Microsoft Teams Phone) once it's connected;
+// until then a call runs as a simulation so the screens and the call log work.
+
+import { CALLS } from './comms-data'
+import { CANDIDATES } from './recruitment-data'
+import type { LinkRef } from './types'
+
+export const KEYPAD: { key: string; letters: string }[] = [
+  { key: '1', letters: '' }, { key: '2', letters: 'ABC' }, { key: '3', letters: 'DEF' },
+  { key: '4', letters: 'GHI' }, { key: '5', letters: 'JKL' }, { key: '6', letters: 'MNO' },
+  { key: '7', letters: 'PQRS' }, { key: '8', letters: 'TUV' }, { key: '9', letters: 'WXYZ' },
+  { key: '*', letters: '' }, { key: '0', letters: '+' }, { key: '#', letters: '' },
+]
+
+export interface PhoneContact {
+  name: string
+  number: string
+  /** e.g. "Candidate" or "Midlands Dairy Co." */
+  detail: string
+  links: LinkRef[]
+}
+
+/** Keeps only what can be dialled: digits, and + * # . */
+export function cleanNumber(raw: string): string {
+  return raw.replace(/[^\d+*#]/g, '').replace(/(?!^)\+/g, '')
+}
+
+/** "0825550101" → "082 555 0101", "+27825550101" → "+27 82 555 0101" */
+export function formatNumber(raw: string): string {
+  const n = cleanNumber(raw)
+  if (/^\+27\d{9}$/.test(n)) return `+27 ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}`
+  if (/^0\d{9}$/.test(n)) return `${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6)}`
+  return n
+}
+
+/** Same number whether typed as 082… or +27 82… */
+export function sameNumber(a: string, b: string): boolean {
+  const norm = (x: string) => cleanNumber(x).replace(/^\+27/, '0')
+  return norm(a) !== '' && norm(a) === norm(b)
+}
+
+/** People with a phone number: candidates, plus clients you've called. */
+export function phoneBook(candidates = CANDIDATES): PhoneContact[] {
+  const book: PhoneContact[] = candidates
+    .filter((c) => c.phone)
+    .map((c) => ({ name: c.name, number: c.phone, detail: c.headline, links: [{ kind: 'candidate', id: c.id }] }))
+  for (const call of CALLS) {
+    if (!book.some((b) => sameNumber(b.number, call.number))) {
+      const [name, company] = call.contact.split(' · ')
+      book.push({ name: name!, number: call.number, detail: company ?? 'Contact', links: call.links })
+    }
+  }
+  return book
+}
+
+export function findContact(number: string, book = phoneBook()): PhoneContact | undefined {
+  return book.find((c) => sameNumber(c.number, number))
+}
+
+/** Contacts whose name or number matches what was typed. */
+export function searchPhoneBook(query: string, book = phoneBook()): PhoneContact[] {
+  const q = query.trim().toLowerCase()
+  if (!q) return []
+  const digits = cleanNumber(q).replace(/^\+27/, '0')
+  return book.filter((c) =>
+    c.name.toLowerCase().includes(q) ||
+    (digits.length >= 3 && cleanNumber(c.number).replace(/^\+27/, '0').includes(digits)),
+  ).slice(0, 5)
+}
+
+/** What a call window needs to know. Passed in the window's address. */
+export interface CallSetup {
+  id: string
+  direction: 'Outgoing' | 'Incoming'
+  name: string
+  number: string
+}
+
+export function callQuery(c: CallSetup): string {
+  return new URLSearchParams({ id: c.id, dir: c.direction, name: c.name, number: c.number }).toString()
+}
+
+export function parseCallQuery(search: string): CallSetup | null {
+  const p = new URLSearchParams(search)
+  const id = p.get('id')
+  const number = p.get('number')
+  if (!id || !number) return null
+  return { id, direction: p.get('dir') === 'Incoming' ? 'Incoming' : 'Outgoing', name: p.get('name') ?? '', number }
+}
+
+/** A sample incoming call, until the phone system sends real ones. */
+export function sampleIncoming(): CallSetup {
+  return { id: `call-${Date.now()}`, direction: 'Incoming', name: 'Thandi Dlamini · Midlands Dairy Co.', number: '+27 33 555 0144' }
+}
+
+/** Sent from a call window back to the CRM when the call ends. */
+export interface CallResult {
+  setup: CallSetup
+  answered: boolean
+  /** Seconds connected */
+  duration: number
+  notes: string
+  recorded: boolean
+  at: string
+}

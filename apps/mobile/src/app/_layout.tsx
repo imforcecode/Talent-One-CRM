@@ -3,11 +3,13 @@ import { StatusBar } from 'expo-status-bar'
 import { colors } from '@shared/theme'
 import { RecruitmentProvider } from '../state/recruitment'
 import { ToastProvider } from '../components/Toast'
+import { CallProvider } from '../calls/CallProvider'
 
 export default function RootLayout() {
   return (
     <RecruitmentProvider>
       <ToastProvider>
+        <CallProvider>
         <StatusBar style="dark" />
         <Stack
           screenOptions={{
@@ -26,13 +28,16 @@ export default function RootLayout() {
           <Stack.Screen name="job/[id]" options={{ headerShown: true, title: 'Job' }} />
           <Stack.Screen name="calendar" options={{ headerShown: true, title: 'Calendar & Tasks' }} />
           <Stack.Screen name="message/[id]" options={{ headerShown: true, title: '' }} />
+          <Stack.Screen name="compose" options={{ headerShown: true, title: 'New email', presentation: 'modal' }} />
           <Stack.Screen name="interviews" options={{ headerShown: true, title: 'Interviews' }} />
           <Stack.Screen name="interview/[id]" options={{ headerShown: true, title: 'Interview' }} />
           <Stack.Screen name="calls" options={{ headerShown: true, title: 'Calls' }} />
+          <Stack.Screen name="dialler" options={{ headerShown: true, title: 'Dialler' }} />
           <Stack.Screen name="call/[id]" options={{ headerShown: true, title: 'Call' }} />
           <Stack.Screen name="helpers" options={{ headerShown: true, title: 'Smart Helpers' }} />
           <Stack.Screen name="leaderboard" options={{ headerShown: true, title: 'Leaderboard' }} />
         </Stack>
+        </CallProvider>
       </ToastProvider>
     </RecruitmentProvider>
   )
