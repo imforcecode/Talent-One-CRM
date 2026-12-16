@@ -5,6 +5,7 @@
 
 import { APPLICATIONS, CANDIDATES, JOBS, STAGES } from './recruitment-data'
 import { CALLS, EVENTS, INTERVIEWS, MESSAGES, TASKS, blankScorecard } from './comms-data'
+import { initialHelpersOn, type HelperId } from './insights'
 import type {
   Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
   MailMessage, Recommendation, ReplyDraft, Requirement, ScoreItem, StageId, Task,
@@ -21,6 +22,7 @@ export interface RecruitmentState {
   tasks: Task[]
   interviews: Interview[]
   calls: CallRecord[]
+  helpersOn: Record<HelperId, boolean>
 }
 
 export const initialRecruitmentState: RecruitmentState = {
@@ -32,6 +34,7 @@ export const initialRecruitmentState: RecruitmentState = {
   tasks: TASKS,
   interviews: INTERVIEWS,
   calls: CALLS,
+  helpersOn: initialHelpersOn,
 }
 
 export interface NewCandidate {
@@ -62,6 +65,7 @@ export type RecruitmentAction =
   | { type: 'cancelInterview'; interviewId: string }
   | { type: 'saveCallNotes'; callId: string; notes: string }
   | { type: 'logCall'; call: NewCall; id: string }
+  | { type: 'toggleHelper'; helperId: HelperId }
 
 export interface NewTask {
   title: string
@@ -265,6 +269,8 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
       }
       return { ...state, calls: [call, ...state.calls] }
     }
+    case 'toggleHelper':
+      return { ...state, helpersOn: { ...state.helpersOn, [action.helperId]: !state.helpersOn[action.helperId] } }
   }
 }
 

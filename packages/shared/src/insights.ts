@@ -1,0 +1,168 @@
+// Smart Helpers and the team leaderboard. Sample numbers; nothing here is real.
+// When the API exists, the helper stats come from the job queue and the
+// leaderboard from placements and invoices.
+
+import type { RecruitmentState } from './recruitment'
+import type { Candidate } from './types'
+
+// ---------------------------------------------------------------------------
+// Smart Helpers
+
+export type HelperId = 'cv-screener' | 'reply-drafter' | 'shortlist-builder' | 'call-summariser' | 'scorecard-nudge' | 'consent-watcher'
+
+export interface Helper {
+  id: HelperId
+  name: string
+  /** Icon name, mapped to an icon set by each app. */
+  icon: 'file' | 'mail' | 'users' | 'phone' | 'star' | 'shield'
+  description: string
+  /** Where "Open" goes, if anywhere. */
+  path?: '/inbox' | '/calls' | '/interviews' | '/candidates'
+  lastRun: string
+}
+
+export const HELPERS: Helper[] = [
+  { id: 'shortlist-builder', name: 'Shortlist builder', icon: 'users', lastRun: 'On demand', description: 'Picks the best people in your talent pool for a job and says why each one fits.' },
+  { id: 'cv-screener', name: 'CV screener', icon: 'file', path: '/candidates', lastRun: '12 min ago', description: 'Reads new CVs, pulls out skills and experience, and scores them against every open job.' },
+  { id: 'reply-drafter', name: 'Reply drafter', icon: 'mail', path: '/inbox', lastRun: '08:12', description: 'Drafts replies to client and candidate mail. Nothing is sent until you check it.' },
+  { id: 'call-summariser', name: 'Call summariser', icon: 'phone', path: '/calls', lastRun: '09:45', description: 'Turns recorded calls into a summary and follow-ups. Only runs when the caller consented.' },
+  { id: 'scorecard-nudge', name: 'Scorecard reminders', icon: 'star', path: '/interviews', lastRun: 'Daily 17:00', description: 'Reminds interviewers to fill in scorecards on the day of the interview.' },
+  { id: 'consent-watcher', name: 'POPIA consent watcher', icon: 'shield', lastRun: 'Daily 06:00', description: 'Asks candidates to renew consent before it expires and blocks sharing anyone without it.' },
+]
+
+export const initialHelpersOn: Record<HelperId, boolean> = {
+  'shortlist-builder': true,
+  'cv-screener': true,
+  'reply-drafter': true,
+  'call-summariser': true,
+  'scorecard-nudge': true,
+  'consent-watcher': true,
+}
+
+/** One line of live numbers for each helper card. */
+export function helperStat(state: RecruitmentState, id: HelperId): string {
+  switch (id) {
+    case 'shortlist-builder': return `${state.jobs.filter((j) => j.status === 'Open').length} open jobs to build for`
+    case 'cv-screener': return '48 CVs screened this week'
+    case 'reply-drafter': {
+      const n = state.messages.filter((m) => m.folder === 'inbox' && m.draft).length
+      return n === 0 ? 'No drafts waiting' : `${n} ${n === 1 ? 'draft' : 'drafts'} waiting for you`
+    }
+    case 'call-summariser': return `${state.calls.filter((c) => c.summary).length} calls summarised`
+    case 'scorecard-nudge': {
+      const n = state.interviews.filter((i) => i.status === 'Scheduled').length
+      return `${n} upcoming ${n === 1 ? 'interview' : 'interviews'} to follow up`
+    }
+    case 'consent-watcher': return `${state.candidates.length} candidates, none expiring this month`
+  }
+}
+
+export const HELPER_LOG = [
+  { id: 'h1', helper: 'CV screener', text: 'Screened 6 new CVs. 2 scored over 80% for JOB-0421.', when: '12 min ago' },
+  { id: 'h2', helper: 'Call summariser', text: 'Summarised your call with Sipho Mthembu.', when: '09:45' },
+  { id: 'h3', helper: 'Reply drafter', text: 'Drafted a reply to Thandi Dlamini at Midlands Dairy Co.', when: '08:12' },
+  { id: 'h4', helper: 'POPIA consent watcher', text: 'Sent a consent request to Ayanda Phiri.', when: 'Yesterday' },
+  { id: 'h5', helper: 'Scorecard reminders', text: 'Reminded you to score Bongani Khumalo.', when: '8 Dec' },
+]
+
+export interface ShortlistPick {
+  candidate: Candidate
+  fit: number
+  why: string
+}
+
+/** Best people for a job who aren't already on it, strongest first. */
+export function buildShortlist(state: RecruitmentState, jobId: string, size = 3): ShortlistPick[] {
+  const onJob = new Set(state.applications.filter((a) => a.jobId === jobId).map((a) => a.candidateId))
+  return state.candidates
+    .filter((c) => !onJob.has(c.id) && c.status !== 'Placed' && c.status !== 'Not looking')
+    .map((c) => ({ candidate: c, fit: c.fit[jobId] ?? 0, why: c.why[jobId] ?? c.skills.slice(0, 3).join(' · ') }))
+    .filter((p) => p.fit >= 60)
+    .sort((a, b) => b.fit - a.fit)
+    .slice(0, size)
+}
+
+// ---------------------------------------------------------------------------
+// Leaderboard
+
+export const PERIODS = ['December', 'This quarter', '2026'] as const
+export type Period = (typeof PERIODS)[number]
+
+interface PeriodStats {
+  placements: number
+  interviews: number
+  submissions: number
+  /** Rand, before VAT */
+  revenue: number
+  goal: number
+}
+
+export interface TeamMember {
+  id: string
+  name: string
+  initials: string
+  color: string
+  stats: Record<Period, PeriodStats>
+}
+
+const TEAM: TeamMember[] = [
+  { id: 'u-sne', name: 'Sne Magubane', initials: 'SM', color: '#1D4ED8', stats: {
+    December: { placements: 5, interviews: 14, submissions: 9, revenue: 84500, goal: 8 },
+    'This quarter': { placements: 13, interviews: 41, submissions: 27, revenue: 219800, goal: 20 },
+    2026: { placements: 46, interviews: 152, submissions: 98, revenue: 781300, goal: 70 },
+  } },
+  { id: 'u-sibu', name: 'Sibusiso Mkhize', initials: 'SM', color: '#0F766E', stats: {
+    December: { placements: 4, interviews: 11, submissions: 8, revenue: 61900, goal: 8 },
+    'This quarter': { placements: 14, interviews: 38, submissions: 25, revenue: 228400, goal: 20 },
+    2026: { placements: 49, interviews: 160, submissions: 104, revenue: 812600, goal: 70 },
+  } },
+  { id: 'u-grace', name: 'Grace Zulu', initials: 'GZ', color: '#7C3AED', stats: {
+    December: { placements: 3, interviews: 9, submissions: 6, revenue: 48200, goal: 6 },
+    'This quarter': { placements: 9, interviews: 30, submissions: 19, revenue: 151700, goal: 16 },
+    2026: { placements: 35, interviews: 121, submissions: 80, revenue: 598900, goal: 55 },
+  } },
+  { id: 'u-ayanda', name: 'Ayanda Khoza', initials: 'AK', color: '#B45309', stats: {
+    December: { placements: 2, interviews: 8, submissions: 5, revenue: 31700, goal: 6 },
+    'This quarter': { placements: 8, interviews: 27, submissions: 17, revenue: 129300, goal: 16 },
+    2026: { placements: 29, interviews: 109, submissions: 71, revenue: 466200, goal: 55 },
+  } },
+  { id: 'u-lindiwe', name: 'Lindiwe Ndlovu', initials: 'LN', color: '#BE185D', stats: {
+    December: { placements: 1, interviews: 6, submissions: 4, revenue: 18900, goal: 4 },
+    'This quarter': { placements: 5, interviews: 19, submissions: 12, revenue: 82600, goal: 12 },
+    2026: { placements: 12, interviews: 58, submissions: 37, revenue: 201400, goal: 30 },
+  } },
+]
+
+export interface Ranked extends PeriodStats {
+  rank: number
+  member: TeamMember
+  /** 0–100 of goal reached */
+  goalPct: number
+}
+
+/** The team for a period, highest revenue first. */
+export function leaderboard(period: Period): Ranked[] {
+  return TEAM
+    .map((member) => ({ member, ...member.stats[period] }))
+    .sort((a, b) => b.revenue - a.revenue || b.placements - a.placements)
+    .map((r, i) => ({ ...r, rank: i + 1, goalPct: Math.min(100, Math.round((r.placements / r.goal) * 100)) }))
+}
+
+export function teamTotals(period: Period) {
+  const rows = leaderboard(period)
+  return {
+    placements: rows.reduce((n, r) => n + r.placements, 0),
+    interviews: rows.reduce((n, r) => n + r.interviews, 0),
+    revenue: rows.reduce((n, r) => n + r.revenue, 0),
+  }
+}
+
+/** 84500 → "R 84,500" */
+export function rand(n: number): string {
+  return `R ${Math.round(n).toLocaleString('en-US')}`
+}
+
+/** 84500 → "R 84.5k" */
+export function randShort(n: number): string {
+  return n >= 1_000_000 ? `R ${(n / 1_000_000).toFixed(2)}m` : `R ${(n / 1000).toFixed(1)}k`
+}

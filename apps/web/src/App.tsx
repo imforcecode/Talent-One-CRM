@@ -15,6 +15,8 @@ import { InterviewsPage } from './features/interviews/InterviewsPage'
 import { InterviewDetailPage } from './features/interviews/InterviewDetailPage'
 import { CallsPage } from './features/calls/CallsPage'
 import { CallDetailPage } from './features/calls/CallDetailPage'
+import { HelpersPage } from './features/helpers/HelpersPage'
+import { LeaderboardPage } from './features/leaderboard/LeaderboardPage'
 
 // Pages that are built. Everything else in the menu shows "coming next".
 const BUILT: Record<string, ReactNode> = {
@@ -25,6 +27,8 @@ const BUILT: Record<string, ReactNode> = {
   '/calendar': <CalendarPage />,
   '/interviews': <InterviewsPage />,
   '/calls': <CallsPage />,
+  '/helpers': <HelpersPage />,
+  '/leaderboard': <LeaderboardPage />,
 }
 
 export default function App() {
