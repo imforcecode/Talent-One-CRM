@@ -1,12 +1,16 @@
 import { useMemo, useState } from 'react'
-import { Link } from 'react-router'
-import { MapPin, Users } from 'lucide-react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { MapPin, Plus, Share2, Users } from 'lucide-react'
+import { can } from '@shared/permissions'
+import { shareSummary } from '@shared/jobs'
+import { useUser } from '../../auth/session'
+import { JobFormDialog } from './JobFormDialog'
 import { STAGES, stageCounts } from '@shared/recruitment'
 import { JOB_TONE } from './jobTone'
 import { useRecruitment } from '../../state/recruitment'
 import { PageHeader } from '../../components/PageHeader'
 import { Chips, SearchInput } from '../../components/form'
-import { Card, Pill } from '../../components/ui'
+import { Button, Card, Pill } from '../../components/ui'
 
 const FILTERS = ['All', 'Open', 'On hold', 'Filled'] as const
 
@@ -14,6 +18,10 @@ export function JobsPage() {
   const { state } = useRecruitment()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<(typeof FILTERS)[number]>('All')
+  const [params, setParams] = useSearchParams()
+  const navigate = useNavigate()
+  const canManage = can(useUser().role, 'jobs.manage')
+  const adding = canManage && params.get('new') === '1'
 
   const jobs = useMemo(() => {
     const q = query.toLowerCase()
@@ -26,7 +34,8 @@ export function JobsPage() {
 
   return (
     <div className="max-w-375 mx-auto">
-      <PageHeader title="Jobs" subtitle={`${open} open · ${state.jobs.reduce((n, j) => n + (j.status === 'Open' ? j.openings : 0), 0)} positions to fill`} />
+      <PageHeader title="Jobs" subtitle={`${open} open · ${state.jobs.reduce((n, j) => n + (j.status === 'Open' ? j.openings : 0), 0)} positions to fill`}
+        actions={canManage ? <Button variant="primary" onClick={() => setParams({ new: '1' })}><Plus size={15} /> New job</Button> : undefined} />
 
       <div className="flex flex-col lg:flex-row gap-3 lg:items-center mb-4">
         <div className="lg:w-96"><SearchInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search job, client or place" /></div>
@@ -66,13 +75,17 @@ export function JobsPage() {
                 </div>
                 <div className="flex items-center justify-between mt-4 pt-3 border-t border-[#F3F1ED] text-[12px] text-[#686661]">
                   <span className="inline-flex items-center gap-1.5"><Users size={13} />{total} candidates · {j.openings} opening{j.openings === 1 ? '' : 's'}</span>
-                  <span>Posted {j.posted}</span>
+                  <span className="inline-flex items-center gap-3">
+                    {(j.shares?.length ?? 0) > 0 && <span className="inline-flex items-center gap-1" title={shareSummary(j)}><Share2 size={12} />{j.shares!.length}</span>}
+                    Posted {j.posted}
+                  </span>
                 </div>
               </Card>
             </Link>
           )
         })}
       </div>
+      {adding && <JobFormDialog onClose={() => setParams({})} onSaved={(id) => navigate(`/jobs/${id}`)} />}
     </div>
   )
 }

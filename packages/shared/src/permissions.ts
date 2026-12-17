@@ -4,11 +4,13 @@
 
 import type { Role } from './types'
 
-export type Permission = 'candidates.add' | 'leads.add' | 'campaigns.send'
+export type Permission = 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send'
 
 const MATRIX: Record<Permission, Role[]> = {
   /** Only recruiters bring new people into the talent pool. */
   'candidates.add': ['recruitment'],
+  /** Only recruiters create, edit, delete and share job posts. */
+  'jobs.manage': ['recruitment'],
   /** Sales finds leads; HR and managers hand leads over too. */
   'leads.add': ['sales', 'hr', 'management'],
   /** Bulk email goes out under Sales's or a manager's name only. */
@@ -21,6 +23,7 @@ export function can(role: Role | undefined, permission: Permission): boolean {
 
 export const PERMISSION_DENIED: Record<Permission, string> = {
   'candidates.add': 'Only recruiters can add candidates.',
+  'jobs.manage': 'Only recruiters can change or share job posts.',
   'leads.add': 'Only Sales, HR and managers can add leads.',
   'campaigns.send': 'Only Sales and managers can send campaigns.',
 }

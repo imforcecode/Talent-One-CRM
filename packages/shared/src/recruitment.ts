@@ -11,6 +11,7 @@ import type { NotifyKind } from './notifications'
 import { findContact, formatNumber, phoneBook, type CallResult } from './dialler'
 import { can } from './permissions'
 import { CAMPAIGNS, CLIENTS, LEADS, SALES_CALLS, SALES_EVENTS, SALES_ME, SALES_MESSAGES, SALES_SIGNATURE, SALES_TASKS } from './sales-data'
+import { isJobAction, jobsReducer, type JobAction } from './jobs'
 import { isSalesAction, logToLinks, salesLinkLabel, salesReducer, type SalesAction } from './sales'
 import type {
   Campaign, Client, Lead, Recipient, User,
@@ -134,6 +135,7 @@ export type RecruitmentAction =
   | { type: 'updateAccount'; changes: Partial<AccountSettings> }
   | { type: 'markNotificationsRead'; ids: string[] }
   | SalesAction
+  | JobAction
 
 export interface NewTask {
   title: string
@@ -173,6 +175,7 @@ export function initialsOf(name: string): string {
 
 export function recruitmentReducer(state: RecruitmentState, action: RecruitmentAction): RecruitmentState {
   if (isSalesAction(action)) return salesReducer(state, action)
+  if (isJobAction(action)) return jobsReducer(state, action)
   switch (action.type) {
     case 'moveApplication':
       return {
