@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
-import { BOARD_FIELDS, boardErrors, newBoardEntry } from '@shared/leaderboard'
+import { BOARD_FIELDS, boardErrors, boardMin, newBoardEntry } from '@shared/leaderboard'
 import { SALES_PERIODS, type BoardEntry, type SalesPeriod } from '@shared/sales'
 import { useUser } from '../../auth/session'
 import { useRecruitment } from '../../state/recruitment'
@@ -60,8 +60,9 @@ export function BoardEditor({ entry, onClose }: { entry?: BoardEntry; onClose: (
         <div className="grid grid-cols-2 gap-3">
           {BOARD_FIELDS.map((f) => (
             <Field key={f.key} label={f.label}>
-              <TextInput type="number" min={0} step={f.rand ? 1000 : 1} inputMode="numeric" aria-label={`${f.label}, ${period}`}
+              <TextInput type="number" min={boardMin(state.board, draft.rep.id, period, f.key)} step={f.rand ? 1000 : 1} inputMode="numeric" aria-label={`${f.label}, ${period}`}
                 value={String(draft.stats[period][f.key])} onChange={(e) => setStat(f.key, e.target.value)} />
+              {f.neverDown && entry && <span className="block text-[11.5px] text-[#8A877F] mt-1">Can't go below {boardMin(state.board, draft.rep.id, period, f.key)}</span>}
             </Field>
           ))}
         </div>

@@ -20,6 +20,12 @@ export function blankStats(): Record<SalesPeriod, SalesStats> {
   return Object.fromEntries(SALES_PERIODS.map((p) => [p, { ...EMPTY_STATS }])) as Record<SalesPeriod, SalesStats>
 }
 
+/** The lowest a field can be set to: deals won never drop below what's on the board. */
+export function boardMin(board: BoardEntry[], id: string, period: SalesPeriod, key: keyof SalesStats): number {
+  if (key !== 'won') return 0
+  return board.find((x) => x.rep.id === id)?.stats[period].won ?? 0
+}
+
 /** What's wrong with an entry before it can be saved; empty when it's fine. */
 export function boardErrors(e: BoardEntry, board: BoardEntry[]): string[] {
   const out: string[] = []
@@ -28,6 +34,13 @@ export function boardErrors(e: BoardEntry, board: BoardEntry[]): string[] {
   for (const p of SALES_PERIODS) {
     const s = e.stats[p]
     if (Object.values(s).some((n) => !Number.isFinite(n) || n < 0)) { out.push(`${p}: numbers can't be negative.`); break }
+  }
+  // Deals won only ever go up: a won deal stays won.
+  const before = board.find((x) => x.rep.id === e.rep.id)
+  if (before) {
+    for (const p of SALES_PERIODS) {
+      if (e.stats[p].won < before.stats[p].won) out.push(`${p}: deals won can't go below ${before.stats[p].won}.`)
+    }
   }
   return out
 }
@@ -56,9 +69,9 @@ export function newBoardEntry(id: string, name: string, team: string, index: num
 }
 
 /** The fields a manager edits for each period, with their labels. */
-export const BOARD_FIELDS: { key: keyof SalesStats; label: string; rand?: boolean }[] = [
+export const BOARD_FIELDS: { key: keyof SalesStats; label: string; rand?: boolean; neverDown?: boolean }[] = [
   { key: 'wonValue', label: 'Value won (R)', rand: true },
-  { key: 'won', label: 'Deals won' },
+  { key: 'won', label: 'Deals won', neverDown: true },
   { key: 'calls', label: 'Calls' },
   { key: 'meetings', label: 'Meetings' },
   { key: 'goal', label: 'Goal (R)', rand: true },

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Feather } from '@expo/vector-icons'
-import { BOARD_FIELDS, boardErrors, newBoardEntry } from '@shared/leaderboard'
+import { BOARD_FIELDS, boardErrors, boardMin, newBoardEntry } from '@shared/leaderboard'
 import { SALES_PERIODS, type BoardEntry, type SalesPeriod } from '@shared/sales'
 import { colors } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
@@ -69,6 +69,7 @@ export function BoardSheet({ entry, onClose }: { entry?: BoardEntry; onClose: ()
                 <Text style={fields.label}>{f.label}</Text>
                 <TextInput value={String(draft.stats[period][f.key])} onChangeText={(v) => setStat(f.key, v)} keyboardType="number-pad"
                   accessibilityLabel={`${f.label}, ${period}`} style={fields.input} />
+                {f.neverDown && entry && <Text style={[ui.subtitle, { fontSize: 12 }]}>Can't go below {boardMin(state.board, draft.rep.id, period, f.key)}</Text>}
               </View>
             ))}
             {errors.length > 0 && <Text style={{ color: '#B91C1C', fontSize: 12.5 }}>{errors.join(' ')}</Text>}
