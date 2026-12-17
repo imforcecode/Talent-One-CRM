@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { colors } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
+import { useUser } from '../../auth/session'
 import { styles as ui } from '../../components/ui'
 
 const EMPTY = { name: '', headline: '', location: '', email: '', phone: '', skills: '' }
@@ -18,6 +19,7 @@ const FIELDS: { key: keyof typeof EMPTY; label: string; placeholder: string; key
 
 export function AddCandidateSheet({ visible, onClose, onAdded }: { visible: boolean; onClose: () => void; onAdded: (id: string) => void }) {
   const { dispatch } = useRecruitment()
+  const user = useUser()
   const toast = useToast()
   const [form, setForm] = useState(EMPTY)
   const emailOk = /^\S+@\S+\.\S+$/.test(form.email)
@@ -31,7 +33,7 @@ export function AddCandidateSheet({ visible, onClose, onAdded }: { visible: bool
   function save() {
     if (!valid) return
     const id = `c-${Date.now()}`
-    dispatch({ type: 'addCandidate', id, candidate: { ...form, skills: form.skills.split(',').map((x) => x.trim()).filter(Boolean) } })
+    dispatch({ type: 'addCandidate', id, by: user.role, candidate: { ...form, skills: form.skills.split(',').map((x) => x.trim()).filter(Boolean) } })
     toast(`${form.name.trim()} added. Consent request sent.`)
     close()
     onAdded(id)

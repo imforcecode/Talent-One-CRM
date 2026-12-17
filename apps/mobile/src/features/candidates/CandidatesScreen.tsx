@@ -8,6 +8,8 @@ import type { CandidateStatus } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
 import { Avatar, Pill, styles as ui } from '../../components/ui'
 import { ChipRow, IconButton, ScreenTitle, SearchField } from '../../components/kit'
+import { can } from '@shared/permissions'
+import { useUser } from '../../auth/session'
 import { AddCandidateSheet } from './AddCandidateSheet'
 
 const FILTERS = ['All', ...CANDIDATE_STATUSES] as const
@@ -18,6 +20,7 @@ export function CandidatesScreen() {
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<CandidateStatus | 'All'>('All')
   const [adding, setAdding] = useState(false)
+  const canAdd = can(useUser().role, 'candidates.add')
   const list = useMemo(() => filterCandidates(state.candidates, { query, status }), [state.candidates, query, status])
 
   return (
@@ -30,7 +33,7 @@ export function CandidatesScreen() {
         ListHeaderComponent={
           <View>
             <ScreenTitle title="Candidates" subtitle={`${state.candidates.length} in your talent pool`}
-              right={<IconButton icon="user-plus" label="Add candidate" onPress={() => setAdding(true)} />} />
+              right={canAdd ? <IconButton icon="user-plus" label="Add candidate" onPress={() => setAdding(true)} /> : undefined} />
             <SearchField value={query} onChangeText={setQuery} placeholder="Search name, skill or place" />
             <ChipRow options={FILTERS} value={status} onChange={setStatus} />
           </View>
@@ -48,7 +51,7 @@ export function CandidatesScreen() {
           </Pressable>
         )}
       />
-      <AddCandidateSheet visible={adding} onClose={() => setAdding(false)} onAdded={(id) => router.push(`/candidate/${id}`)} />
+      {canAdd && <AddCandidateSheet visible={adding} onClose={() => setAdding(false)} onAdded={(id) => router.push(`/candidate/${id}`)} />}
     </SafeAreaView>
   )
 }

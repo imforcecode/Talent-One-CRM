@@ -10,6 +10,7 @@ import { TalentSearch } from '../features/dashboard/TalentSearch'
 import { TodayAgenda } from '../features/dashboard/TodayAgenda'
 import { RepliesToReview } from '../features/dashboard/RepliesToReview'
 import { PipelineSnapshot } from '../features/dashboard/PipelineSnapshot'
+import { can } from '@shared/permissions'
 import { TeamLeaderboard } from '../features/dashboard/TeamLeaderboard'
 
 export function Dashboard() {
@@ -28,7 +29,7 @@ export function Dashboard() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button className="flex-1 sm:flex-none" onClick={() => navigate('/candidates')}><Plus size={15} /> Add candidate</Button>
+          {can(currentUser.role, 'candidates.add') && <Button className="flex-1 sm:flex-none" onClick={() => navigate('/candidates?add=1')}><Plus size={15} /> Add candidate</Button>}
           <Button variant="primary" className="flex-1 sm:flex-none" onClick={() => navigate('/matches')}><Sparkles size={15} /> Find talent for a job</Button>
         </div>
       </div>

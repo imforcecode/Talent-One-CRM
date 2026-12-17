@@ -9,9 +9,10 @@ import { initialHelpersOn, type HelperId } from './insights'
 import { ME, SIGNATURE, senderName, type DraftInput, type SignatureParts } from './mail'
 import type { NotifyKind } from './notifications'
 import { findContact, formatNumber, phoneBook, type CallResult } from './dialler'
+import { can } from './permissions'
 import type {
   Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
-  MailMessage, Recommendation, SignatureImage, SignatureLink, ReplyDraft, Requirement, ScoreItem, StageId, Task,
+  MailMessage, Recommendation, Role, SignatureImage, SignatureLink, ReplyDraft, Requirement, ScoreItem, StageId, Task,
 } from './types'
 
 export { STAGES }
@@ -74,7 +75,7 @@ export type RecruitmentAction =
   | { type: 'toggleFavourite'; applicationId: string }
   | { type: 'addToJob'; candidateId: string; jobId: string }
   | { type: 'removeApplication'; applicationId: string }
-  | { type: 'addCandidate'; candidate: NewCandidate; id: string }
+  | { type: 'addCandidate'; candidate: NewCandidate; id: string; by: Role }
   | { type: 'setCandidateStatus'; candidateId: string; status: CandidateStatus }
   | { type: 'setUnread'; messageId: string; unread: boolean }
   | { type: 'toggleFlag'; messageId: string }
@@ -161,6 +162,7 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
     case 'removeApplication':
       return { ...state, applications: state.applications.filter((a) => a.id !== action.applicationId) }
     case 'addCandidate': {
+      if (!can(action.by, 'candidates.add')) return state
       const c = action.candidate
       const candidate: Candidate = {
         id: action.id,
