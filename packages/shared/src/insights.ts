@@ -11,7 +11,7 @@ import type { Candidate, Lead, Role } from './types'
 
 export type HelperId =
   | 'cv-screener' | 'reply-drafter' | 'shortlist-builder' | 'call-summariser' | 'scorecard-nudge' | 'consent-watcher'
-  | 'lead-spotter' | 'follow-up-nudge' | 'proposal-drafter' | 'optout-watcher'
+  | 'lead-spotter' | 'follow-up-nudge' | 'proposal-drafter' | 'optout-watcher' | 'job-scout'
 
 export interface Helper {
   id: HelperId
@@ -20,7 +20,7 @@ export interface Helper {
   icon: 'file' | 'mail' | 'users' | 'phone' | 'star' | 'shield' | 'target' | 'clock'
   description: string
   /** Where "Open" goes, if anywhere. */
-  path?: '/inbox' | '/calls' | '/interviews' | '/candidates' | '/leads' | '/campaigns'
+  path?: '/inbox' | '/calls' | '/interviews' | '/candidates' | '/leads' | '/campaigns' | '/hiring'
   lastRun: string
 }
 
@@ -33,7 +33,11 @@ export const HELPERS: Helper[] = [
   { id: 'consent-watcher', name: 'POPIA consent watcher', icon: 'shield', lastRun: 'Daily 06:00', description: 'Asks candidates to renew consent before it expires and blocks sharing anyone without it.' },
 ]
 
+/** Watches the web and social media for companies posting jobs. HR and Sales. */
+export const JOB_SCOUT: Helper = { id: 'job-scout', name: 'Job post scout', icon: 'target', path: '/hiring', lastRun: 'Every 10 min', description: 'Watches job boards, careers pages, news, LinkedIn, Facebook and X for companies hiring, and tells you at once: who to contact and what to say.' }
+
 export const SALES_HELPERS: Helper[] = [
+  JOB_SCOUT,
   { id: 'lead-spotter', name: 'Lead spotter', icon: 'target', path: '/leads', lastRun: '07:50', description: 'Searches new leads and the ones HR and managers hand over. Shows the phone number first, and drafts an email when there is none.' },
   { id: 'reply-drafter', name: 'Reply drafter', icon: 'mail', path: '/inbox', lastRun: '08:40', description: 'Drafts replies to client and lead mail. Nothing is sent until you check it.' },
   { id: 'call-summariser', name: 'Call summariser', icon: 'phone', path: '/calls', lastRun: '10:58', description: 'Turns every recorded call into a transcript, a summary and follow-ups, and adds it to the lead.' },
@@ -43,14 +47,23 @@ export const SALES_HELPERS: Helper[] = [
 ]
 
 /** The helpers each department sees. */
+export const HR_HELPERS: Helper[] = [
+  JOB_SCOUT,
+  { id: 'reply-drafter', name: 'Reply drafter', icon: 'mail', path: '/inbox', lastRun: '07:45', description: 'Drafts replies to companies that answer your outreach. Nothing is sent until you check it.' },
+  { id: 'follow-up-nudge', name: 'Follow-up reminders', icon: 'clock', path: '/hiring', lastRun: 'Daily 07:00', description: 'Reminds you about companies you contacted but haven’t handed to Sales.' },
+  { id: 'optout-watcher', name: 'POPIA opt-out watcher', icon: 'shield', lastRun: 'Daily 06:00', description: 'Removes anyone who asked not to be contacted, and keeps only public business contact details.' },
+]
+
 export function helpersFor(role: Role): Helper[] {
-  return role === 'sales' ? SALES_HELPERS : HELPERS
+  if (role === 'hr') return HR_HELPERS
+  return role === 'recruitment' || role === 'it_admin' ? HELPERS : SALES_HELPERS
 }
 
-export const ALL_HELPERS: Helper[] = [...HELPERS, ...SALES_HELPERS.filter((h) => !HELPERS.some((x) => x.id === h.id))]
+export const ALL_HELPERS: Helper[] = [...HELPERS, ...SALES_HELPERS, ...HR_HELPERS].filter((h, i, all) => all.findIndex((x) => x.id === h.id) === i)
 
 export const initialHelpersOn: Record<HelperId, boolean> = {
   'lead-spotter': true,
+  'job-scout': true,
   'follow-up-nudge': true,
   'proposal-drafter': true,
   'optout-watcher': true,
@@ -90,6 +103,10 @@ export function helperStat(state: RecruitmentState, id: HelperId): string {
       return `${n} qualified ${n === 1 ? 'lead' : 'leads'} ready for a proposal`
     }
     case 'optout-watcher': return '2 contacts opted out, left out of campaigns'
+    case 'job-scout': {
+      const n = state.signals.filter((x) => x.status === 'new').length
+      return n === 0 ? 'Nothing new' : `${n} ${n === 1 ? 'company' : 'companies'} hiring to contact`
+    }
   }
 }
 
@@ -109,8 +126,16 @@ export const SALES_HELPER_LOG = [
   { id: 's5', helper: 'POPIA opt-out watcher', text: 'Left 2 opted-out contacts out of "Q1 artisan availability".', when: '8 Dec' },
 ]
 
+export const HR_HELPER_LOG = [
+  { id: 'r1', helper: 'Job post scout', text: 'Ladysmith Rail Engineering reposted 5 diesel mechanic roles. Marked urgent.', when: '06:25' },
+  { id: 'r2', helper: 'Job post scout', text: 'Found Bluff Marine Fabrication in the news: new dry-dock contract.', when: '06:02' },
+  { id: 'r3', helper: 'Reply drafter', text: 'Drafted a reply to Grant Williams at Hibiscus Coast Resorts.', when: '07:45' },
+  { id: 'r4', helper: 'POPIA opt-out watcher', text: 'Removed 1 contact who asked not to be contacted again.', when: 'Yesterday' },
+]
+
 export function helperLogFor(role: Role) {
-  return role === 'sales' ? SALES_HELPER_LOG : HELPER_LOG
+  if (role === 'hr') return HR_HELPER_LOG
+  return role === 'recruitment' || role === 'it_admin' ? HELPER_LOG : SALES_HELPER_LOG
 }
 
 /**

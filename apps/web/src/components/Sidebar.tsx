@@ -26,10 +26,13 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const sections = NAV_SECTIONS_BY_ROLE[currentUser.role]
   const unread = state.messages.filter((m) => m.folder === 'inbox' && m.unread).length
   const followUps = state.leads.filter((l) => l.ownerId === state.userId && l.stage !== 'won' && l.stage !== 'lost' && l.nextDue && l.nextDue <= TODAY).length
-  const badges: Record<string, number> = { '/inbox': unread, ...(currentUser.role === 'sales' ? { '/leads': followUps } : {}) }
+  const newSignals = state.signals.filter((s) => s.status === 'new').length
+  const badges: Record<string, number> = { '/inbox': unread, '/hiring': newSignals, ...(currentUser.role === 'sales' ? { '/leads': followUps } : {}) }
   const queue = currentUser.role === 'sales'
     ? { label: 'Lead enrichment', left: state.leads.filter((l) => l.ownerId === state.userId && l.stage === 'new').length, pct: 64 }
-    : { label: 'CV parsing queue', left: 3, pct: 78 }
+    : currentUser.role === 'recruitment'
+      ? { label: 'CV parsing queue', left: 3, pct: 78 }
+      : { label: 'Job post scout', left: newSignals, pct: 100 }
   const footer = NAV_FOOTER.filter((p) => NAV_BY_ROLE[currentUser.role].includes(p))
 
   return (

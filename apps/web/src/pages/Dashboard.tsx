@@ -13,10 +13,12 @@ import { PipelineSnapshot } from '../features/dashboard/PipelineSnapshot'
 import { can } from '@shared/permissions'
 import { TeamLeaderboard } from '../features/dashboard/TeamLeaderboard'
 import { SalesDashboard } from '../features/sales/SalesDashboard'
+import { HrDashboard } from '../features/hiring/HrDashboard'
 
 export function Dashboard() {
   const currentUser = useUser()
   if (currentUser.role === 'sales') return <SalesDashboard />
+  if (currentUser.role === 'hr') return <HrDashboard />
   return <RecruiterDashboard />
 }
 

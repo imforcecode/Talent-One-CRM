@@ -5,10 +5,11 @@ import { TODAY } from '@shared/comms-data'
 import { notificationsFor, type AppNotification, type NotifyKind } from '@shared/notifications'
 import { colors } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
+import { useUser } from '../../auth/session'
 import { styles as ui } from '../../components/ui'
 import { listItem } from '../candidates/CandidatesScreen'
 
-const ICON: Record<NotifyKind, React.ComponentProps<typeof Feather>['name']> = { email: 'mail', interviews: 'video', tasks: 'check-square', calls: 'phone' }
+const ICON: Record<NotifyKind, React.ComponentProps<typeof Feather>['name']> = { email: 'mail', interviews: 'video', tasks: 'check-square', calls: 'phone', signals: 'radio' }
 
 function href(n: AppNotification): Href {
   const t = n.target
@@ -16,13 +17,14 @@ function href(n: AppNotification): Href {
   if (t.kind === 'interview') return `/interview/${t.id}`
   if (t.kind === 'call') return `/call/${t.id}`
   if (t.kind === 'lead') return `/lead/${t.id}`
+  if (t.kind === 'signal') return `/signal/${t.id}`
   return '/calendar'
 }
 
 export function NotificationsScreen() {
   const { state, dispatch } = useRecruitment()
   const router = useRouter()
-  const list = notificationsFor(state, TODAY)
+  const list = notificationsFor(state, TODAY, useUser().role)
   const unread = list.filter((n) => !state.readNotifications.includes(n.id))
 
   return (

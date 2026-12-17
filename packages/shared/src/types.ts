@@ -439,3 +439,45 @@ export interface Campaign {
   replied: number
   ownerId: string
 }
+
+// ---------------------------------------------------------------------------
+// Job post scout: companies found hiring online, for HR and Sales to approach
+
+export type SignalSource = 'LinkedIn' | 'Facebook' | 'X' | 'Company website' | 'Job board' | 'News'
+
+export type SignalStatus = 'new' | 'contacted' | 'handed' | 'dismissed'
+
+export interface JobSignal {
+  id: string
+  company: string
+  sector: string
+  city: string
+  /** What they're hiring, as posted, e.g. "3 diesel mechanics" */
+  roles: string
+  /** How many people the posts ask for, all roles together */
+  headcount: number
+  source: SignalSource
+  /** e.g. "LinkedIn post by the company page" */
+  sourceDetail: string
+  /** Link to the post, so anyone can check it */
+  url: string
+  /** ISO date-time the company posted it */
+  postedAt: string
+  /** ISO date-time the scout found it */
+  foundAt: string
+  /** Who to approach. Public business contact details only (POPIA). */
+  contact: Contact & { foundOn: string }
+  /** Why this is worth a call, in one line */
+  angle: string
+  /** People in our talent pool who fit, counted on the server. HR sees the number only, never the CVs. */
+  poolMatches: number
+  /** Posted more than once, or reposted: a sign they're struggling to fill it */
+  urgent: boolean
+  status: SignalStatus
+  /** Set when handed to Sales */
+  leadId?: string
+  /** Who acted on it, and how */
+  actedBy?: string
+  actedAt?: string
+  dismissReason?: string
+}

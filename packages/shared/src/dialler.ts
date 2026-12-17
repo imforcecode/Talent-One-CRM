@@ -5,7 +5,8 @@
 import { CALLS } from './comms-data'
 import { CANDIDATES } from './recruitment-data'
 import { CLIENTS, LEADS, SALES_CALLS } from './sales-data'
-import type { Client, Lead, LinkRef } from './types'
+import type { CallRecord, Client, Lead, LinkRef, Role } from './types'
+import { can } from './permissions'
 
 export const KEYPAD: { key: string; letters: string }[] = [
   { key: '1', letters: '' }, { key: '2', letters: 'ABC' }, { key: '3', letters: 'DEF' },
@@ -42,14 +43,14 @@ export function sameNumber(a: string, b: string): boolean {
 }
 
 /** People with a phone number: candidates, lead and client contacts, plus anyone you've called. */
-export function phoneBook(candidates = CANDIDATES, leads: Lead[] = LEADS, clients: Client[] = CLIENTS): PhoneContact[] {
+export function phoneBook(candidates = CANDIDATES, leads: Lead[] = LEADS, clients: Client[] = CLIENTS, calls: CallRecord[] = [...CALLS, ...SALES_CALLS]): PhoneContact[] {
   const book: PhoneContact[] = candidates
     .filter((c) => c.phone)
     .map((c) => ({ name: c.name, number: c.phone, detail: c.headline, links: [{ kind: 'candidate', id: c.id }] }))
   const add = (p: PhoneContact) => { if (p.number && !book.some((b) => sameNumber(b.number, p.number))) book.push(p) }
   for (const l of leads) add({ name: l.contact.name, number: l.contact.phone, detail: l.company, links: [{ kind: 'lead', id: l.id }] })
   for (const c of clients) for (const p of c.contacts) add({ name: p.name, number: p.phone, detail: c.company, links: [{ kind: 'client', id: c.id }] })
-  for (const call of [...CALLS, ...SALES_CALLS]) {
+  for (const call of calls) {
     const [name, company] = call.contact.split(' · ')
     add({ name: name!, number: call.number, detail: company ?? 'Contact', links: call.links })
   }
@@ -135,4 +136,9 @@ export function recordingState(call: { direction: string; recorded: boolean; tra
   if (call.direction === 'Missed') return 'missed'
   if (!call.recorded) return 'stopped'
   return call.transcript?.length ? 'ready' : 'processing'
+}
+
+/** The phone book for a role with no store at hand (e.g. the call window). Only Recruitment sees candidates. */
+export function phoneBookForRole(role: Role): PhoneContact[] {
+  return can(role, 'candidates.view') ? phoneBook() : phoneBook([], LEADS, CLIENTS, SALES_CALLS)
 }

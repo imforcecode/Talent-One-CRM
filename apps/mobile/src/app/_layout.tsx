@@ -5,6 +5,7 @@ import { RecruitmentProvider } from '../state/recruitment'
 import { ToastProvider } from '../components/Toast'
 import { CallProvider } from '../calls/CallProvider'
 import { SessionProvider, SignInGate } from '../auth/session'
+import { LiveSignals } from '../features/hiring/LiveSignals'
 
 export default function RootLayout() {
   return (
@@ -14,6 +15,7 @@ export default function RootLayout() {
         <CallProvider>
         <StatusBar style="dark" />
         <SignInGate />
+        <LiveSignals />
         <Stack
           screenOptions={{
             headerShown: false,
@@ -45,6 +47,7 @@ export default function RootLayout() {
           <Stack.Screen name="leaderboard" options={{ headerShown: true, title: 'Leaderboard' }} />
           <Stack.Screen name="lead/[id]" options={{ headerShown: true, title: 'Lead' }} />
           <Stack.Screen name="client/[id]" options={{ headerShown: true, title: 'Client' }} />
+          <Stack.Screen name="signal/[id]" options={{ headerShown: true, title: 'Company hiring' }} />
           <Stack.Screen name="campaigns" options={{ headerShown: true, title: 'Campaigns' }} />
         </Stack>
         </CallProvider>

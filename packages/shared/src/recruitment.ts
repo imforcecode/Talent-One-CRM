@@ -12,9 +12,11 @@ import { findContact, formatNumber, phoneBook, type CallResult } from './dialler
 import { can } from './permissions'
 import { CAMPAIGNS, CLIENTS, LEADS, SALES_CALLS, SALES_EVENTS, SALES_ME, SALES_MESSAGES, SALES_SIGNATURE, SALES_TASKS } from './sales-data'
 import { isJobAction, jobsReducer, type JobAction } from './jobs'
+import { isScoutAction, scoutReducer, type ScoutAction } from './scout'
+import { HR_EVENTS, HR_ME, HR_MESSAGES, HR_SIGNATURE, HR_TASKS, JOB_SIGNALS } from './scout-data'
 import { isSalesAction, logToLinks, salesLinkLabel, salesReducer, type SalesAction } from './sales'
 import type {
-  Campaign, Client, Lead, Recipient, User,
+  Campaign, Client, JobSignal, Lead, Recipient, User,
   Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
   MailMessage, Recommendation, Role, SignatureImage, SignatureLink, ReplyDraft, Requirement, ScoreItem, StageId, Task,
 } from './types'
@@ -33,6 +35,8 @@ export interface RecruitmentState {
   leads: Lead[]
   clients: Client[]
   campaigns: Campaign[]
+  /** Companies the job post scout found hiring. HR, Sales and managers only. */
+  signals: JobSignal[]
   /** The signed-in person's mailbox address and user id. */
   me: Recipient
   userId: string
@@ -64,10 +68,11 @@ export const initialRecruitmentState: RecruitmentState = {
   leads: LEADS,
   clients: CLIENTS,
   campaigns: CAMPAIGNS,
+  signals: JOB_SIGNALS,
   me: ME,
   userId: 'u-sne',
   helpersOn: initialHelpersOn,
-  account: { signature: SIGNATURE.trim(), signatureLinks: [], signatureImages: [], notify: { email: true, interviews: true, tasks: true, calls: true }, callerId: '+27 31 555 0100' },
+  account: { signature: SIGNATURE.trim(), signatureLinks: [], signatureImages: [], notify: { email: true, interviews: true, tasks: true, calls: true, signals: true }, callerId: '+27 31 555 0100' },
   readNotifications: [],
 }
 
@@ -77,10 +82,24 @@ export const initialRecruitmentState: RecruitmentState = {
  * campaigns. When the API exists, this is loaded from the server instead.
  */
 export function initialStateFor(user: Pick<User, 'id' | 'name' | 'role' | 'title'> & { email: string }): RecruitmentState {
-  if (user.role !== 'sales') return initialRecruitmentState
+  const base = can(user.role, 'candidates.view') ? initialRecruitmentState : withoutCandidates(initialRecruitmentState)
+  if (user.role === 'hr') {
+    const signature = user.email === HR_ME.email ? HR_SIGNATURE : `Kind regards,\n${user.name}\n${user.title} · Talent One`
+    return {
+      ...base,
+      me: { name: user.name, email: user.email },
+      userId: user.id,
+      messages: HR_MESSAGES,
+      events: HR_EVENTS,
+      tasks: HR_TASKS,
+      calls: [],
+      account: { ...base.account, signature, callerId: '+27 31 555 0130' },
+    }
+  }
+  if (user.role !== 'sales') return base
   const signature = user.email === SALES_ME.email ? SALES_SIGNATURE : `Kind regards,\n${user.name}\n${user.title} · Talent One`
   return {
-    ...initialRecruitmentState,
+    ...base,
     me: { name: user.name, email: user.email },
     userId: user.id,
     messages: SALES_MESSAGES,
@@ -88,7 +107,27 @@ export function initialStateFor(user: Pick<User, 'id' | 'name' | 'role' | 'title
     tasks: SALES_TASKS,
     calls: SALES_CALLS,
     interviews: [],
-    account: { ...initialRecruitmentState.account, signature, callerId: '+27 31 555 0120' },
+    account: { ...base.account, signature, callerId: '+27 31 555 0120' },
+  }
+}
+
+/**
+ * The state with every candidate, CV and recruitment record taken out, for
+ * roles that may not see them (HR, Sales). The server does the same before
+ * it sends anything, so a changed app still can't get at them.
+ */
+export function withoutCandidates(state: RecruitmentState): RecruitmentState {
+  const noCandidateLinks = <T extends { links: LinkRef[] }>(xs: T[]) => xs.filter((x) => !x.links.some((l) => l.kind === 'candidate' || l.kind === 'job'))
+  return {
+    ...state,
+    candidates: [],
+    applications: [],
+    interviews: [],
+    jobs: [],
+    messages: noCandidateLinks(state.messages),
+    events: noCandidateLinks(state.events).filter((e) => !e.interviewId),
+    tasks: noCandidateLinks(state.tasks),
+    calls: noCandidateLinks(state.calls),
   }
 }
 
@@ -136,6 +175,7 @@ export type RecruitmentAction =
   | { type: 'markNotificationsRead'; ids: string[] }
   | SalesAction
   | JobAction
+  | ScoutAction
 
 export interface NewTask {
   title: string
@@ -176,6 +216,7 @@ export function initialsOf(name: string): string {
 export function recruitmentReducer(state: RecruitmentState, action: RecruitmentAction): RecruitmentState {
   if (isSalesAction(action)) return salesReducer(state, action)
   if (isJobAction(action)) return jobsReducer(state, action)
+  if (isScoutAction(action)) return scoutReducer(state, action)
   switch (action.type) {
     case 'moveApplication':
       return {
@@ -665,5 +706,5 @@ export function replyDrafts(state: RecruitmentState, today: string): (ReplyDraft
 
 /** Everyone you can call: candidates, plus the contacts of leads and clients. */
 export function phoneBookFor(state: RecruitmentState) {
-  return phoneBook(state.candidates, state.leads, state.clients)
+  return phoneBook(state.candidates, state.leads, state.clients, state.calls)
 }
