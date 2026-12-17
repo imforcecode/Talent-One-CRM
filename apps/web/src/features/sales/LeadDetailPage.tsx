@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { CalendarPlus, Check, Flame, Mail, Phone, Trophy, X } from 'lucide-react'
+import { CalendarPlus, Check, Flame, Lock, Mail, Phone, Trophy, X } from 'lucide-react'
 import { TODAY } from '@shared/comms-data'
 import { LEAD_STAGES, OPEN_STAGES, isOpen, repOf, stageInfo } from '@shared/sales'
 import { SALES_TEAM } from '@shared/sales-data'
 import { rand } from '@shared/insights'
+import { PERMISSION_DENIED, can } from '@shared/permissions'
 import { durationLabel, relativeDay } from '@shared/recruitment'
 import type { Lead, LeadStage } from '@shared/types'
 import { useUser } from '../../auth/session'
@@ -39,6 +40,7 @@ function LeadView({ lead }: { lead: Lead }) {
   const navigate = useNavigate()
   const [losing, setLosing] = useState(false)
   const [booking, setBooking] = useState(false)
+  const canEdit = can(user.role, 'leads.edit')
   const client = state.clients.find((c) => c.leadId === lead.id || c.company === lead.company)
   const emails = state.messages.filter((m) => m.folder !== 'trash' && m.links.some((l) => l.kind === 'lead' && l.id === lead.id))
   const calls = state.calls.filter((c) => c.links.some((l) => l.kind === 'lead' && l.id === lead.id))
@@ -67,7 +69,7 @@ function LeadView({ lead }: { lead: Lead }) {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          {isOpen(lead) && (
+          {canEdit && isOpen(lead) && (
             <Button onClick={() => dispatch({ type: 'toggleHot', leadId: lead.id })} aria-pressed={lead.hot}
               className={lead.hot ? 'border-[#FDBA74]! bg-[#FFF7ED]! text-[#C2410C]!' : ''}>
               <Flame size={15} /> {lead.hot ? 'Hot' : 'Mark hot'}
@@ -75,16 +77,21 @@ function LeadView({ lead }: { lead: Lead }) {
           )}
           {lead.contact.phone && <Button onClick={() => dial(lead.contact.phone, `${lead.contact.name} · ${lead.company}`)}><Phone size={15} /> Call</Button>}
           {lead.contact.email && <Button onClick={email}><Mail size={15} /> Email</Button>}
-          {isOpen(lead) && <Button onClick={() => setBooking(true)}><CalendarPlus size={15} /> Book meeting</Button>}
-          {isOpen(lead) && <Button variant="primary" onClick={() => move('won')}><Trophy size={15} /> Mark won</Button>}
+          {canEdit && isOpen(lead) && <Button onClick={() => setBooking(true)}><CalendarPlus size={15} /> Book meeting</Button>}
+          {canEdit && isOpen(lead) && <Button variant="primary" onClick={() => move('won')}><Trophy size={15} /> Mark won</Button>}
         </div>
       </div>
 
-      <StageBar lead={lead} onMove={move} />
+      {!canEdit && (
+        <div role="note" className="mb-3 flex items-center gap-2.5 rounded-xl bg-[#EEF4FF] text-[#1E3A8A] px-4 py-2.5 text-[13px]">
+          <Lock size={14} /> {PERMISSION_DENIED['leads.edit']} {repOf(lead.ownerId) ? `${repOf(lead.ownerId)!.name} is looking after it.` : ''}
+        </div>
+      )}
+      <StageBar lead={lead} onMove={canEdit ? move : undefined} />
 
       <div className="grid xl:grid-cols-[1fr_360px] gap-4 items-start mt-4">
         <div className="space-y-4 min-w-0">
-          {isOpen(lead) && <NextStepCard lead={lead} />}
+          {isOpen(lead) && <NextStepCard lead={lead} readOnly={!canEdit} />}
           {lead.stage === 'won' && (
             <Card className="p-5 flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl bg-[#F0FDF4] text-[#15803D] grid place-items-center"><Trophy size={17} /></span>
@@ -94,7 +101,7 @@ function LeadView({ lead }: { lead: Lead }) {
           )}
           {lead.stage === 'lost' && (
             <Card className="p-5 text-[13px]">
-              <b>Lost</b>{lead.lostReason ? `: ${lead.lostReason}` : ''}. <button type="button" className="text-[#1D4ED8] font-medium" onClick={() => move('contacted')}>Reopen</button>
+              <b>Lost</b>{lead.lostReason ? `: ${lead.lostReason}` : ''}.{canEdit && <> <button type="button" className="text-[#1D4ED8] font-medium" onClick={() => move('contacted')}>Reopen</button></>}
             </Card>
           )}
           <Timeline target={{ kind: 'lead', id: lead.id }} activity={lead.activity} />
@@ -119,10 +126,10 @@ function LeadView({ lead }: { lead: Lead }) {
               <Row label="Source">{lead.source}{lead.handedOverBy ? ` · ${lead.handedOverBy}` : ''}</Row>
               <Row label="Created">{relativeDay(lead.createdAt, TODAY)}</Row>
               <Row label="Owner">
-                <Select value={lead.ownerId} aria-label="Owner" className="h-8 w-full"
+                {!canEdit ? (repOf(lead.ownerId)?.name ?? 'Unassigned') : <Select value={lead.ownerId} aria-label="Owner" className="h-8 w-full"
                   onChange={(e) => { dispatch({ type: 'assignLead', leadId: lead.id, ownerId: e.target.value, at: nowStamp(), byName: user.name }); toast(`Assigned to ${repOf(e.target.value)?.name}`) }}>
                   {SALES_TEAM.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-                </Select>
+                </Select>}
               </Row>
             </div>
           </Card>
@@ -147,7 +154,7 @@ function LeadView({ lead }: { lead: Lead }) {
               </ul>
             </Card>
           )}
-          {isOpen(lead) && <button type="button" onClick={() => setLosing(true)} className="text-[12.5px] text-[#B91C1C] font-medium px-1">Mark as lost…</button>}
+          {canEdit && isOpen(lead) && <button type="button" onClick={() => setLosing(true)} className="text-[12.5px] text-[#B91C1C] font-medium px-1">Mark as lost…</button>}
         </div>
       </div>
 
@@ -162,7 +169,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 }
 
 /** New → … → Won. Click a step to move the lead there. */
-function StageBar({ lead, onMove }: { lead: Lead; onMove: (s: LeadStage) => void }) {
+function StageBar({ lead, onMove }: { lead: Lead; onMove?: (s: LeadStage) => void }) {
   const steps = LEAD_STAGES.filter((s) => (OPEN_STAGES as string[]).includes(s.id) || s.id === 'won')
   const at = steps.findIndex((s) => s.id === lead.stage)
   return (
@@ -173,7 +180,7 @@ function StageBar({ lead, onMove }: { lead: Lead; onMove: (s: LeadStage) => void
           const current = s.id === lead.stage
           return (
             <li key={s.id} className="flex-1 min-w-24">
-              <button type="button" onClick={() => onMove(s.id)} aria-current={current ? 'step' : undefined}
+              <button type="button" disabled={!onMove} onClick={() => onMove?.(s.id)} aria-current={current ? 'step' : undefined}
                 className={`w-full h-9 rounded-lg text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
                   current ? 'bg-[#141413] text-white' : done ? 'bg-[#EEF2FF] text-[#3730A3]' : 'text-[#8A877F] hover:bg-[#F5F4F1]'}`}>
                 {done && !current && <Check size={13} />}{s.label}
@@ -186,11 +193,11 @@ function StageBar({ lead, onMove }: { lead: Lead; onMove: (s: LeadStage) => void
   )
 }
 
-function NextStepCard({ lead }: { lead: Lead }) {
+function NextStepCard({ lead, readOnly }: { lead: Lead; readOnly?: boolean }) {
   const user = useUser()
   const { dispatch } = useRecruitment()
   const toast = useToast()
-  const [editing, setEditing] = useState(!lead.nextStep)
+  const [editing, setEditing] = useState(!lead.nextStep && !readOnly)
   const [text, setText] = useState(lead.nextStep)
   const [due, setDue] = useState(lead.nextDue || TODAY)
   const [time, setTime] = useState(lead.nextTime ?? '')
@@ -212,7 +219,12 @@ function NextStepCard({ lead }: { lead: Lead }) {
     <Card>
       <CardHeader title="Next step" />
       <div className="px-5 pb-5">
-        {!editing && lead.nextStep ? (
+        {readOnly ? (
+          <div>
+            <div className="text-[14px] font-semibold">{lead.nextStep || 'No next step set yet'}</div>
+            {lead.nextDue && <div className={`text-[12.5px] ${dueTone(lead)}`}>{dueText(lead)}</div>}
+          </div>
+        ) : !editing && lead.nextStep ? (
           <div className="flex items-center gap-3">
             <div className="flex-1 min-w-0">
               <div className="text-[14px] font-semibold">{lead.nextStep}</div>

@@ -1,12 +1,13 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Download, Flame, LayoutGrid, Plus, Rows3, Upload } from 'lucide-react'
 import { TODAY } from '@shared/comms-data'
 import {
-  LEAD_STAGES, LEAD_VIEWS, OPEN_STAGES, filterLeads, leadsToCsv, pipelineSummary, randCompact, type LeadView,
+  LEAD_STAGES, OPEN_STAGES, filterLeads, leadViewsFor, leadsToCsv, pipelineSummary, randCompact, type LeadView,
 } from '@shared/sales'
 import { rand } from '@shared/insights'
 import { can } from '@shared/permissions'
+import { scoutReport } from '@shared/scout-report'
 import type { Lead, LeadStage } from '@shared/types'
 import { useUser } from '../../auth/session'
 import { useRecruitment } from '../../state/recruitment'
@@ -27,17 +28,19 @@ export function LeadsPage() {
   const toast = useToast()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
-  const view = (LEAD_VIEWS.find((v) => v === params.get('view')) ?? 'My leads') as LeadView
+  const views = leadViewsFor(user.role)
+  const view: LeadView = views.find((v) => v === params.get('view')) ?? views[0]!
+  const canEdit = can(user.role, 'leads.edit')
   const [query, setQuery] = useState('')
   const [layout, setLayout] = useState<Layout>('table')
   const [importing, setImporting] = useState(false)
   const canAdd = can(user.role, 'leads.add')
   const adding = canAdd && params.get('add') === '1'
 
-  const list = useMemo(() => filterLeads(state.leads, { view, query, me: state.userId, today: TODAY }), [state.leads, view, query, state.userId])
+  const list = filterLeads(state.leads, { view, query, me: state.userId, meName: user.name, today: TODAY })
   const s = pipelineSummary(state, state.userId, TODAY)
 
-  const setView = (v: LeadView) => setParams(v === 'My leads' ? {} : { view: v })
+  const setView = (v: LeadView) => setParams(v === views[0] ? {} : { view: v })
 
   function exportCsv() {
     const blob = new Blob([leadsToCsv(list)], { type: 'text/csv' })
@@ -57,24 +60,26 @@ export function LeadsPage() {
 
   return (
     <div className="max-w-375 mx-auto">
-      <PageHeader title="Leads" subtitle={`${s.openCount} open · ${randCompact(s.weighted)} weighted pipeline this quarter`}
+      <PageHeader title="Leads" subtitle={canEdit ? `${s.openCount} open · ${randCompact(s.weighted)} weighted pipeline this quarter` : 'Companies you handed to Sales, and how they are doing. Sales owns them now.'}
         actions={<>
           {canAdd && <Button onClick={() => setImporting(true)}><Upload size={15} /> Import</Button>}
           <Button onClick={exportCsv} disabled={list.length === 0}><Download size={15} /> Export</Button>
           {canAdd && <Button variant="primary" onClick={() => setParams({ ...Object.fromEntries(params), add: '1' })}><Plus size={15} /> New lead</Button>}
         </>} />
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-        <Stat label="Open pipeline" value={randCompact(s.openValue)} note={`${s.openCount} leads`} />
-        <Stat label="Weighted forecast" value={randCompact(s.weighted)} note="Value × stage likelihood" />
-        <Stat label="Won this month" value={randCompact(s.wonValue)} note={`${s.wonCount} ${s.wonCount === 1 ? 'client' : 'clients'}`} />
-        <Stat label="Avg. days to close" value={String(s.avgDays)} note="Won leads, this year" />
-      </div>
+      {canEdit ? (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+          <Stat label="Open pipeline" value={randCompact(s.openValue)} note={`${s.openCount} leads`} />
+          <Stat label="Weighted forecast" value={randCompact(s.weighted)} note="Value × stage likelihood" />
+          <Stat label="Won this month" value={randCompact(s.wonValue)} note={`${s.wonCount} ${s.wonCount === 1 ? 'client' : 'clients'}`} />
+          <Stat label="Avg. days to close" value={String(s.avgDays)} note="Won leads, this year" />
+        </div>
+      ) : <HandoffStats />}
 
       <Card>
         <div className="flex flex-col lg:flex-row lg:items-center gap-3 px-4 py-3 border-b border-[#ECEAE6]">
           <div className="flex gap-1 overflow-x-auto" role="tablist">
-            {LEAD_VIEWS.map((v) => (
+            {views.map((v) => (
               <button key={v} type="button" role="tab" aria-selected={v === view} onClick={() => setView(v)}
                 className={`h-8 px-3 rounded-lg text-[13px] whitespace-nowrap ${v === view ? 'bg-[#141413] text-white font-semibold' : 'text-[#57554F] hover:bg-[#F5F4F1]'}`}>
                 {v}
@@ -95,12 +100,25 @@ export function LeadsPage() {
         ) : layout === 'table' ? (
           <LeadTable leads={list} onOpen={(l) => navigate(`/leads/${l.id}`)} />
         ) : (
-          <LeadBoard leads={list} onMove={move} closed={view === 'Won' || view === 'Lost'} />
+          <LeadBoard leads={list} onMove={canEdit ? move : undefined} closed={view === 'Won' || view === 'Lost'} />
         )}
       </Card>
 
-      {adding && <NewLeadDialog onClose={() => setParams(view === 'My leads' ? {} : { view })} onAdded={(id) => navigate(`/leads/${id}`)} />}
+      {adding && <NewLeadDialog onClose={() => setParams(view === views[0] ? {} : { view })} onAdded={(id) => navigate(`/leads/${id}`)} />}
       {importing && <ImportLeadsDialog onClose={() => setImporting(false)} />}
+    </div>
+  )
+}
+
+function HandoffStats() {
+  const { state } = useRecruitment()
+  const r = scoutReport(state)
+  return (
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+      <Stat label="Handed to Sales" value={String(r.handoffs.length)} note="Leads that came from HR" />
+      <Stat label="Still open" value={randCompact(r.openValue)} note={`${r.openCount} with Sales`} />
+      <Stat label="Became clients" value={String(r.totals.won)} note={`${randCompact(r.feesWon)} in fees, last 8 weeks`} />
+      <Stat label="Hand rate" value={`${r.handRate}%`} note="Of posts the scout found" />
     </div>
   )
 }
@@ -180,7 +198,8 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen: (l: Lead) => void
 }
 
 /** Columns per stage. Drag a card to move it; the lead page also has a stage picker. */
-function LeadBoard({ leads, onMove, closed }: { leads: Lead[]; onMove: (l: Lead, s: LeadStage) => void; closed: boolean }) {
+/** Drag a card to another column to move it. Without onMove (HR), the board is read-only. */
+function LeadBoard({ leads, onMove, closed }: { leads: Lead[]; onMove?: (l: Lead, s: LeadStage) => void; closed: boolean }) {
   const [over, setOver] = useState<LeadStage | null>(null)
   const stages = closed ? LEAD_STAGES.filter((s) => leads.some((l) => l.stage === s.id)) : LEAD_STAGES.filter((s) => (OPEN_STAGES as string[]).includes(s.id) || s.id === 'won')
   return (
@@ -191,12 +210,12 @@ function LeadBoard({ leads, onMove, closed }: { leads: Lead[]; onMove: (l: Lead,
           const total = col.reduce((n, l) => n + l.value, 0)
           return (
             <div key={stage.id}
-              onDragOver={(e) => { e.preventDefault(); setOver(stage.id) }}
+              onDragOver={(e) => { if (!onMove) return; e.preventDefault(); setOver(stage.id) }}
               onDragLeave={() => setOver(null)}
               onDrop={(e) => {
                 e.preventDefault(); setOver(null)
                 const lead = leads.find((l) => l.id === e.dataTransfer.getData('text/plain'))
-                if (lead) onMove(lead, stage.id)
+                if (lead && onMove) onMove(lead, stage.id)
               }}
               className={`w-64 shrink-0 rounded-2xl p-2.5 ${over === stage.id ? 'bg-[#EEF2FF]' : 'bg-[#F7F6F3]'}`}>
               <div className="flex items-center justify-between px-1.5 pb-2">
@@ -205,7 +224,7 @@ function LeadBoard({ leads, onMove, closed }: { leads: Lead[]; onMove: (l: Lead,
               </div>
               <div className="space-y-2 min-h-16">
                 {col.map((l) => (
-                  <Link key={l.id} to={`/leads/${l.id}`} draggable onDragStart={(e) => e.dataTransfer.setData('text/plain', l.id)}
+                  <Link key={l.id} to={`/leads/${l.id}`} draggable={!!onMove} onDragStart={(e) => e.dataTransfer.setData('text/plain', l.id)}
                     className="block bg-white rounded-xl border border-[#ECEAE6] p-3 hover:shadow-sm">
                     <div className="flex items-start justify-between gap-2">
                       <span className="text-[13px] font-semibold leading-snug">{l.company}</span>

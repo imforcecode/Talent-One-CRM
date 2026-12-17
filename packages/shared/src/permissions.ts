@@ -4,7 +4,7 @@
 
 import type { Role } from './types'
 
-export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view'
+export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view' | 'leads.edit'
 
 const MATRIX: Record<Permission, Role[]> = {
   /** Candidates and CVs: Recruitment, and managers who oversee it. Never HR or Sales. */
@@ -19,6 +19,8 @@ const MATRIX: Record<Permission, Role[]> = {
   'campaigns.send': ['sales', 'management'],
   /** Companies found hiring online, for HR and Sales to approach. */
   'signals.view': ['hr', 'sales', 'management'],
+  /** Sales owns a lead once it exists: only Sales and managers move, assign or close it. HR follows it read-only. */
+  'leads.edit': ['sales', 'management'],
 }
 
 export function can(role: Role | undefined, permission: Permission): boolean {
@@ -32,4 +34,5 @@ export const PERMISSION_DENIED: Record<Permission, string> = {
   'leads.add': 'Only Sales, HR and managers can add leads.',
   'campaigns.send': 'Only Sales and managers can send campaigns.',
   'signals.view': 'Only HR, Sales and managers see companies hiring.',
+  'leads.edit': 'Sales owns this lead. You can call, email and add notes.',
 }

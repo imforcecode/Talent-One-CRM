@@ -31,13 +31,14 @@ const RECRUITMENT_ITEMS: Item[] = [
 ]
 
 const HR_ITEMS: Item[] = [
+  { icon: 'bar-chart-2', label: 'Reports', href: '/reports' },
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'phone', label: 'Calls', href: '/calls' },
   { icon: 'grid', label: 'Dialler', href: '/dialler' },
   { icon: 'zap', label: 'Smart Helpers', href: '/helpers' },
 ]
 
-const MANAGEMENT_ITEMS: Item[] = [{ icon: 'radio', label: 'Companies hiring', href: '/hiring' }, ...RECRUITMENT_ITEMS]
+const MANAGEMENT_ITEMS: Item[] = [{ icon: 'radio', label: 'Companies hiring', href: '/hiring' }, { icon: 'bar-chart-2', label: 'Reports', href: '/reports' }, ...RECRUITMENT_ITEMS]
 
 export function MoreScreen() {
   const router = useRouter()
