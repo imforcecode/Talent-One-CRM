@@ -10,6 +10,7 @@ import { useToast } from '../../components/Toast'
 import { styles as ui } from '../../components/ui'
 import { ChipRow, TextBox, fields } from '../../components/kit'
 import { newId, nowStamp } from '../sales/ids'
+import { LIMITS, digitsOnly } from '@shared/limits'
 
 /** Create a job post, or edit one when `job` is given. */
 export function JobFormSheet({ job, visible, onClose, onSaved }: { job?: Job; visible: boolean; onClose: () => void; onSaved?: (id: string) => void }) {
@@ -42,7 +43,7 @@ export function JobFormSheet({ job, visible, onClose, onSaved }: { job?: Job; vi
   const text = (k: 'title' | 'client' | 'location' | 'salary', label: string, placeholder: string) => (
     <View>
       <Text style={fields.label}>{label}</Text>
-      <TextInput value={f[k]} onChangeText={(v) => set(k, v)} placeholder={placeholder} placeholderTextColor={colors.placeholder} style={fields.input} />
+      <TextInput maxLength={LIMITS.short} value={f[k]} onChangeText={(v) => set(k, v)} placeholder={placeholder} placeholderTextColor={colors.placeholder} style={fields.input} />
     </View>
   )
 
@@ -62,7 +63,7 @@ export function JobFormSheet({ job, visible, onClose, onSaved }: { job?: Job; vi
             {text('salary', 'Salary', 'e.g. R32k–R38k pm')}
             <View>
               <Text style={fields.label}>Openings</Text>
-              <TextInput value={openings} onChangeText={setOpenings} keyboardType="number-pad" style={fields.input} />
+              <TextInput maxLength={3} value={openings} onChangeText={(v) => setOpenings(digitsOnly(v, 3))} keyboardType="number-pad" style={fields.input} />
             </View>
             <View>
               <Text style={fields.label}>Status</Text>
@@ -79,7 +80,7 @@ export function JobFormSheet({ job, visible, onClose, onSaved }: { job?: Job; vi
             </View>
             <View>
               <Text style={fields.label}>Applications close (YYYY-MM-DD, optional)</Text>
-              <TextInput value={f.closes} onChangeText={(v) => set('closes', v)} placeholder="2027-01-15" placeholderTextColor={colors.placeholder} keyboardType="numbers-and-punctuation" style={fields.input} />
+              <TextInput maxLength={10} value={f.closes} onChangeText={(v) => set('closes', v.replace(/[^\d-]/g, ''))} placeholder="2027-01-15" placeholderTextColor={colors.placeholder} keyboardType="numbers-and-punctuation" style={fields.input} />
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Text style={[ui.title, { flex: 1, fontWeight: '500' }]}>Hide the client's name when shared</Text>

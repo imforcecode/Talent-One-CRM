@@ -15,6 +15,7 @@ import { Dialog } from '../../components/Dialog'
 import { Button, Card, CardHeader, Pill } from '../../components/ui'
 import { newId, nowStamp } from '../../lib/id'
 import { SlaEditor } from './SlaEditor'
+import { LIMITS } from '@shared/limits'
 
 /** The lead's SLA proposal: draft, approval, sending and the client's answer, all in one card. */
 export function SlaCard({ lead }: { lead: Lead }) {
@@ -127,7 +128,7 @@ function ReviewDialog({ p, decision, onClose }: { p: SlaProposal; decision: 'app
         ? `${p.createdBy} can then email it to the client. ${p.terms.feePct}% fee, ${p.terms.guaranteeDays}-day guarantee, about ${randCompact(estimatedFees(p.terms))} in fees.`
         : `Tell ${p.createdBy} what to change. They'll fix it and send it again.`}</p>
       <label className="block mt-3 text-[12.5px] font-semibold text-[#3D3B37]">{approve ? 'Note (optional)' : 'What needs to change'}
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} autoFocus={!approve}
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={LIMITS.note} autoFocus={!approve}
           className="mt-1.5 w-full rounded-xl border border-[#E3E0DA] px-3 py-2 text-[13px] font-normal outline-none focus:border-[#141413]" />
       </label>
     </Dialog>

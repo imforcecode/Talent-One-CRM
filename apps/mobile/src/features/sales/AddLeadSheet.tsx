@@ -11,6 +11,7 @@ import { useUser } from '../../auth/session'
 import { styles as ui } from '../../components/ui'
 import { ChipRow, fields } from '../../components/kit'
 import { newId, nowStamp } from './ids'
+import { LIMITS, digitsOnly, phoneChars } from '@shared/limits'
 
 const EMPTY = { company: '', sector: '', city: '', name: '', title: '', email: '', phone: '', value: '', roles: '', nextStep: 'First call' }
 type Key = keyof typeof EMPTY
@@ -72,7 +73,7 @@ export function AddLeadSheet({ visible, onClose, onAdded }: { visible: boolean; 
             {FIELDS.map((f) => (
               <View key={f.key}>
                 <Text style={fields.label}>{f.label}</Text>
-                <TextInput value={form[f.key]} onChangeText={(v) => setForm({ ...form, [f.key]: v })} placeholder={f.placeholder}
+                <TextInput maxLength={f.keyboard === 'email-address' ? LIMITS.email : f.keyboard === 'phone-pad' ? LIMITS.phone : f.keyboard === 'number-pad' ? LIMITS.money : LIMITS.short} value={form[f.key]} onChangeText={(v) => setForm({ ...form, [f.key]: f.keyboard === 'number-pad' ? digitsOnly(v) : f.keyboard === 'phone-pad' ? phoneChars(v) : v })} placeholder={f.placeholder}
                   placeholderTextColor={colors.placeholder} keyboardType={f.keyboard} autoCapitalize={f.keyboard ? 'none' : 'words'}
                   style={fields.input} />
               </View>

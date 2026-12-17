@@ -10,6 +10,7 @@ import { Dialog } from '../../components/Dialog'
 import { Field, Select, TextInput } from '../../components/form'
 import { Button } from '../../components/ui'
 import { newId, nowStamp } from '../../lib/id'
+import { LIMITS } from '@shared/limits'
 
 const SOURCES = LEAD_SOURCES.filter((s) => s !== 'Import')
 
@@ -53,14 +54,14 @@ export function NewLeadDialog({ onClose, onAdded }: { onClose: () => void; onAdd
     <Dialog title="New lead" onClose={onClose}
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={save}>Add lead</Button></>}>
       <div className="space-y-3">
-        <Field label="Company"><TextInput value={f.company} onChange={set('company')} placeholder="e.g. Umvoti Water Services" autoFocus /></Field>
+        <Field label="Company"><TextInput maxLength={LIMITS.company} value={f.company} onChange={set('company')} placeholder="e.g. Umvoti Water Services" autoFocus /></Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Sector"><TextInput value={f.sector} onChange={set('sector')} placeholder="e.g. Utilities" /></Field>
           <Field label="City"><TextInput value={f.city} onChange={set('city')} placeholder="e.g. Durban" /></Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Contact person"><TextInput value={f.name} onChange={set('name')} /></Field>
-          <Field label="Their job title"><TextInput value={f.title} onChange={set('title')} /></Field>
+          <Field label="Contact person"><TextInput maxLength={LIMITS.name} value={f.name} onChange={set('name')} /></Field>
+          <Field label="Their job title"><TextInput maxLength={LIMITS.title} value={f.title} onChange={set('title')} /></Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Email"><TextInput type="email" value={f.email} onChange={set('email')} /></Field>
@@ -68,7 +69,7 @@ export function NewLeadDialog({ onClose, onAdded }: { onClose: () => void; onAdd
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Roles they need"><TextInput value={f.roles} onChange={set('roles')} placeholder="e.g. 3 C&I technicians" /></Field>
-          <Field label="Expected fee (R)"><TextInput inputMode="numeric" value={f.value} onChange={set('value')} placeholder="e.g. 250000" /></Field>
+          <Field label="Expected fee (R)"><TextInput type="number" value={f.value} onChange={set('value')} placeholder="e.g. 250000" /></Field>
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Source">

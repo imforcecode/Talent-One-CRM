@@ -53,3 +53,20 @@ export function approvalNumber(seed: string): number {
 
 export const SIGN_IN_FINE_PRINT =
   'There is no sign-up. Sign-in uses your Microsoft 365 work account with two-step verification, and only people IT admin has added can get in. Every sign-in is logged.'
+
+/** Failed tries allowed before sign-in pauses, and for how long. The server keeps its own count. */
+export const SIGN_IN_MAX_TRIES = 5
+export const SIGN_IN_PAUSE_SECONDS = 60
+
+/** Seconds until another try is allowed, given the times (ms) of recent failed tries. 0 when it's allowed now. */
+export function signInWait(failures: number[], now: number): number {
+  const recent = failures.filter((t) => now - t < SIGN_IN_PAUSE_SECONDS * 1000)
+  if (recent.length < SIGN_IN_MAX_TRIES) return 0
+  return Math.ceil((recent[recent.length - SIGN_IN_MAX_TRIES]! + SIGN_IN_PAUSE_SECONDS * 1000 - now) / 1000)
+}
+
+/** Where to go after sign-in: only a page inside the CRM, never another site (no //host or \ tricks). */
+export function safeNext(next: string | null | undefined): string {
+  const n = (next ?? '').trim()
+  return n.startsWith('/') && !n.startsWith('//') && !n.includes('\\') && !/^\/+[a-z]+:/i.test(n) ? n : '/'
+}

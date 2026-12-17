@@ -5,6 +5,7 @@ import { useUser } from '../auth/session'
 import { clock } from '@shared/recruitment'
 import { closeThisWindow, publishResult } from '../calls/callBus'
 import { nowStamp } from '../lib/id'
+import { LIMITS } from '@shared/limits'
 
 type Phase = 'ringing' | 'dialling' | 'connected' | 'ended'
 
@@ -100,7 +101,7 @@ export function CallWindow() {
         {phase === 'connected' && keypad && <button type="button" onClick={() => setKeypad(false)} className="mt-3 text-[12.5px] text-white/70">Hide keypad</button>}
 
         {(phase === 'connected' || phase === 'ended') && (
-          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} disabled={phase === 'ended'} aria-label="Call notes"
+          <textarea value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={LIMITS.note} disabled={phase === 'ended'} aria-label="Call notes"
             placeholder="Notes for the call log" rows={3}
             className="mt-6 w-full rounded-xl bg-white/10 placeholder:text-white/40 p-3 text-[13px] outline-none focus:bg-white/15 resize-none" />
         )}

@@ -12,6 +12,7 @@ import { LinkChips } from '../../components/LinkChips'
 import { useUser } from '../../auth/session'
 import { can } from '@shared/permissions'
 import type { Role } from '@shared/types'
+import { LIMITS } from '@shared/limits'
 
 /** Where tapping an event goes: its interview, or the lead or client it's about. */
 function openEvent(e: CalendarEvent, role: Role): string | null {
@@ -83,7 +84,7 @@ export function CalendarScreen() {
       <View style={{ marginTop: 22 }}>
         <SectionHeader title={`Tasks · ${state.tasks.filter((t) => !t.done).length} open`} {...(isSales ? {} : { action: 'Schedule interview', onAction: () => router.push('/interviews?schedule=1') })} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          <TextInput value={title} onChangeText={setTitle} onSubmitEditing={addTask} placeholder="Add a task" returnKeyType="done"
+          <TextInput maxLength={LIMITS.title} value={title} onChangeText={setTitle} onSubmitEditing={addTask} placeholder="Add a task" returnKeyType="done"
             placeholderTextColor={colors.placeholder} style={s.input} accessibilityLabel="New task" />
           <Pressable onPress={addTask} disabled={!title.trim()} accessibilityLabel="Add task" style={[s.add, !title.trim() && { opacity: 0.4 }]}>
             <Feather name="plus" size={18} color="#fff" />

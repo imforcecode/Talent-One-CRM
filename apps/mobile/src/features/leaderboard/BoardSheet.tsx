@@ -11,6 +11,7 @@ import { useUser } from '../../auth/session'
 import { Button, styles as ui } from '../../components/ui'
 import { ChipRow, fields } from '../../components/kit'
 import { newId } from '../sales/ids'
+import { LIMITS } from '@shared/limits'
 
 /** Managers add someone to the Sales leaderboard, or change or remove them. Mounted only while open. */
 export function BoardSheet({ entry, onClose }: { entry?: BoardEntry; onClose: () => void }) {
@@ -54,11 +55,11 @@ export function BoardSheet({ entry, onClose }: { entry?: BoardEntry; onClose: ()
           <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
             <View>
               <Text style={fields.label}>Name</Text>
-              <TextInput value={draft.rep.name} onChangeText={setName} placeholder="e.g. Lerato Mokoena" placeholderTextColor={colors.placeholder} style={fields.input} />
+              <TextInput maxLength={LIMITS.name} value={draft.rep.name} onChangeText={setName} placeholder="e.g. Lerato Mokoena" placeholderTextColor={colors.placeholder} style={fields.input} />
             </View>
             <View>
               <Text style={fields.label}>Team</Text>
-              <TextInput value={draft.rep.team} onChangeText={(team) => setDraft((d) => ({ ...d, rep: { ...d.rep, team } }))} placeholder="Sales Team A" placeholderTextColor={colors.placeholder} style={fields.input} />
+              <TextInput maxLength={LIMITS.short} value={draft.rep.team} onChangeText={(team) => setDraft((d) => ({ ...d, rep: { ...d.rep, team } }))} placeholder="Sales Team A" placeholderTextColor={colors.placeholder} style={fields.input} />
             </View>
             <View>
               <Text style={fields.label}>Numbers for</Text>
@@ -67,7 +68,7 @@ export function BoardSheet({ entry, onClose }: { entry?: BoardEntry; onClose: ()
             {BOARD_FIELDS.map((f) => (
               <View key={f.key}>
                 <Text style={fields.label}>{f.label}</Text>
-                <TextInput value={String(draft.stats[period][f.key])} onChangeText={(v) => setStat(f.key, v)} keyboardType="number-pad"
+                <TextInput maxLength={LIMITS.money} value={String(draft.stats[period][f.key])} onChangeText={(v) => setStat(f.key, v)} keyboardType="number-pad"
                   accessibilityLabel={`${f.label}, ${period}`} style={fields.input} />
                 {f.neverDown && entry && <Text style={[ui.subtitle, { fontSize: 12 }]}>Can't go below {boardMin(state.board, draft.rep.id, period, f.key)}</Text>}
               </View>

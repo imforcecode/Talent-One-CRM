@@ -18,6 +18,7 @@ import { useUser } from '../../auth/session'
 import { unreadCount } from '@shared/notifications'
 import { KpiCards } from './KpiCards'
 import { PipelineChart } from './PipelineChart'
+import { LIMITS } from '@shared/limits'
 
 const AGENDA_ICONS: Record<AgendaKind, React.ComponentProps<typeof Feather>['name']> = {
   call: 'phone', interview: 'video', review: 'briefcase', client: 'users',
@@ -147,7 +148,7 @@ export function DashboardScreen() {
           </ScrollView>
           <View style={s.search}>
             <Feather name="search" size={16} color={colors.placeholder} />
-            <TextInput value={query} onChangeText={setQuery} placeholder="Narrow by skill, place or name"
+            <TextInput maxLength={LIMITS.short} value={query} onChangeText={setQuery} placeholder="Narrow by skill, place or name"
               placeholderTextColor={colors.placeholder} style={s.searchInput} autoCorrect={false} />
           </View>
           <Card style={{ marginTop: 10 }}>
@@ -242,7 +243,7 @@ export function DashboardScreen() {
                 <Text style={{ fontSize: 13.5, color: colors.text, marginTop: 4 }}>{open.preview}</Text>
               </View>
               <Text style={[s.muted, { marginTop: 16, marginBottom: 6 }]}>Drafted for you. Edit before sending.</Text>
-              <TextInput value={draft} onChangeText={setDraft} multiline style={s.draft} textAlignVertical="top" />
+              <TextInput maxLength={LIMITS.message} value={draft} onChangeText={setDraft} multiline style={s.draft} textAlignVertical="top" />
             </ScrollView>
           </SafeAreaView>
         )}

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native'
 import { Feather } from '@expo/vector-icons'
 import { colors } from '@shared/theme'
+import { LIMITS } from '@shared/limits'
 
 export function ScreenTitle({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
   return (
@@ -20,7 +21,7 @@ export function SearchField(props: TextInputProps) {
   return (
     <View style={s.search}>
       <Feather name="search" size={16} color={colors.placeholder} />
-      <TextInput placeholderTextColor={colors.placeholder} autoCorrect={false} style={s.searchInput} {...props} />
+      <TextInput placeholderTextColor={colors.placeholder} autoCorrect={false} maxLength={LIMITS.search} style={s.searchInput} {...props} />
     </View>
   )
 }
@@ -65,7 +66,7 @@ export const s = StyleSheet.create({
 
 /** Multi-line text box used for replies and notes. */
 export function TextBox(props: TextInputProps) {
-  return <TextInput multiline textAlignVertical="top" placeholderTextColor={colors.placeholder} {...props} style={[s.textBox, props.style]} />
+  return <TextInput multiline textAlignVertical="top" placeholderTextColor={colors.placeholder} maxLength={LIMITS.message} {...props} style={[s.textBox, props.style]} />
 }
 
 export const fields = StyleSheet.create({

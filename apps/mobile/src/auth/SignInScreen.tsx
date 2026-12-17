@@ -3,9 +3,10 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollVie
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Feather } from '@expo/vector-icons'
 import Svg, { Rect } from 'react-native-svg'
-import { SIGN_IN_FINE_PRINT, approvalNumber, checkWorkAccount, type DirectoryUser } from '@shared/auth'
+import { SIGN_IN_FINE_PRINT, approvalNumber, checkWorkAccount, signInWait, type DirectoryUser } from '@shared/auth'
 import { colors } from '@shared/theme'
 import { useSession } from './session'
+import { LIMITS } from '@shared/limits'
 
 type Step = { kind: 'email' } | { kind: 'microsoft'; user: DirectoryUser } | { kind: 'approve'; user: DirectoryUser }
 
@@ -18,6 +19,7 @@ export function SignInScreen() {
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [step, setStep] = useState<Step>({ kind: 'email' })
+  const [failures, setFailures] = useState<number[]>([])
 
   useEffect(() => {
     if (step.kind !== 'microsoft') return
@@ -26,8 +28,10 @@ export function SignInScreen() {
   }, [step])
 
   function submit() {
+    const wait = signInWait(failures, Date.now())
+    if (wait > 0) { setError(`Too many tries. Wait ${wait} seconds and try again.`); return }
     const check = checkWorkAccount(email)
-    if (!check.ok) { setError(check.message); return }
+    if (!check.ok) { setFailures((f) => [...f, Date.now()]); setError(check.message); return }
     setError('')
     setStep({ kind: 'microsoft', user: check.user })
   }
@@ -50,7 +54,7 @@ export function SignInScreen() {
                 <Text style={s.h1}>Sign in</Text>
                 <Text style={s.muted}>Use your Talent One work account.</Text>
                 <Text style={s.label}>Work email</Text>
-                <TextInput value={email} onChangeText={(t) => { setEmail(t); setError('') }} placeholder="name@talentone.example"
+                <TextInput maxLength={LIMITS.email} value={email} onChangeText={(t) => { setEmail(t); setError('') }} placeholder="name@talentone.example"
                   placeholderTextColor={colors.placeholder} autoCapitalize="none" autoCorrect={false} keyboardType="email-address"
                   autoComplete="email" textContentType="username" returnKeyType="go" onSubmitEditing={submit}
                   style={[s.input, !!error && { borderColor: '#DC2626' }]} accessibilityLabel="Work email" />

@@ -12,6 +12,7 @@ import { useToast } from '../../components/Toast'
 import { Button, Card, Pill, styles as ui } from '../../components/ui'
 import { TextBox, fields } from '../../components/kit'
 import { activityWhen, newId, nowStamp } from './ids'
+import { LIMITS } from '@shared/limits'
 
 const STATUS_TONE: Record<CampaignStatus, Tone> = { Draft: 'neutral', Scheduled: 'amber', Sent: 'green' }
 const AUDIENCE_STAGES: LeadStage[] = [...OPEN_STAGES, 'won', 'lost']
@@ -117,7 +118,7 @@ function CampaignSheet({ id, initial, isNew, onClose }: { id: string; initial: C
           <ScrollView contentContainerStyle={{ padding: 16, gap: 14 }} keyboardShouldPersistTaps="handled">
             <View>
               <Text style={fields.label}>Name (only you see this)</Text>
-              <TextInput value={c.name} onChangeText={(name) => setC({ ...c, name })} placeholder="e.g. January staffing check-in" placeholderTextColor={colors.placeholder} style={fields.input} />
+              <TextInput maxLength={LIMITS.name} value={c.name} onChangeText={(name) => setC({ ...c, name })} placeholder="e.g. January staffing check-in" placeholderTextColor={colors.placeholder} style={fields.input} />
             </View>
             <View>
               <Text style={fields.label}>Goes to leads in these stages</Text>
@@ -139,7 +140,7 @@ function CampaignSheet({ id, initial, isNew, onClose }: { id: string; initial: C
             </View>
             <View>
               <Text style={fields.label}>Only this sector (optional)</Text>
-              <TextInput value={c.audience.sector} onChangeText={(sector) => { setC({ ...c, audience: { ...c.audience, sector } }); setConfirming(false) }} placeholder="e.g. Logistics" placeholderTextColor={colors.placeholder} style={fields.input} />
+              <TextInput maxLength={LIMITS.short} value={c.audience.sector} onChangeText={(sector) => { setC({ ...c, audience: { ...c.audience, sector } }); setConfirming(false) }} placeholder="e.g. Logistics" placeholderTextColor={colors.placeholder} style={fields.input} />
             </View>
             <View style={[s.count, { backgroundColor: people.length ? tones.blue.bg : tones.amber.bg }]}>
               <Feather name="users" size={15} color={people.length ? tones.blue.fg : tones.amber.fg} />
@@ -149,7 +150,7 @@ function CampaignSheet({ id, initial, isNew, onClose }: { id: string; initial: C
             </View>
             <View>
               <Text style={fields.label}>Subject</Text>
-              <TextInput value={c.subject} onChangeText={(subject) => setC({ ...c, subject })} placeholder="e.g. Staffing for the new year, {{company}}" placeholderTextColor={colors.placeholder} style={fields.input} />
+              <TextInput maxLength={LIMITS.subject} value={c.subject} onChangeText={(subject) => setC({ ...c, subject })} placeholder="e.g. Staffing for the new year, {{company}}" placeholderTextColor={colors.placeholder} style={fields.input} />
             </View>
             <View>
               <Text style={fields.label}>Message</Text>

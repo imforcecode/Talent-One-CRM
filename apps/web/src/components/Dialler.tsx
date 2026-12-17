@@ -7,6 +7,7 @@ import { relativeDay } from '@shared/recruitment'
 import { useRecruitment } from '../state/recruitment'
 import { useDial } from '../calls/useDial'
 import { openCallWindow } from '../calls/callBus'
+import { LIMITS } from '@shared/limits'
 
 /** On-screen keypad. Calls open in their own window, so the CRM stays usable. */
 export function Dialler({ onClose }: { onClose: () => void }) {
@@ -31,7 +32,7 @@ export function Dialler({ onClose }: { onClose: () => void }) {
         <button type="button" onClick={onClose} aria-label="Close dialler" className="w-7 h-7 grid place-items-center rounded-lg text-[#686661] hover:bg-[#F1EFEB]"><X size={15} /></button>
       </div>
       <div className="flex items-center gap-1 border-b border-[#ECEAE6] pb-2">
-        <input value={text} onChange={(e) => setText(e.target.value)} autoFocus aria-label="Number or name"
+        <input value={text} onChange={(e) => setText(e.target.value)} maxLength={LIMITS.name} autoFocus aria-label="Number or name"
           onKeyDown={(e) => { if (e.key === 'Enter' && canCall) call(number) }}
           placeholder="Number or name" className="flex-1 min-w-0 h-10 text-[20px] font-semibold tracking-wide outline-none text-center placeholder:text-[15px] placeholder:font-normal placeholder:text-[#9C9991]" />
         {text && <button type="button" aria-label="Delete" onClick={() => setText(text.slice(0, -1))} className="w-9 h-9 grid place-items-center rounded-lg text-[#686661] hover:bg-[#F1EFEB]"><Delete size={18} /></button>}

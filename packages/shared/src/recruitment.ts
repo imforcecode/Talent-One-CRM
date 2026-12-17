@@ -10,6 +10,7 @@ import { ME, SIGNATURE, senderName, type DraftInput, type SignatureParts } from 
 import type { NotifyKind } from './notifications'
 import { findContact, formatNumber, phoneBook, type CallResult } from './dialler'
 import { can } from './permissions'
+import { LIMITS, cleanText, isEmail, phoneChars } from './limits'
 import { CAMPAIGNS, CLIENTS, LEADS, SALES_CALLS, SALES_EVENTS, SALES_ME, SALES_MESSAGES, SALES_SIGNATURE, SALES_TASKS } from './sales-data'
 import { isJobAction, jobsReducer, type JobAction } from './jobs'
 import { isScoutAction, scoutReducer, type ScoutAction } from './scout'
@@ -304,7 +305,13 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
       return { ...state, applications: state.applications.filter((a) => a.id !== action.applicationId) }
     case 'addCandidate': {
       if (!can(action.by, 'candidates.add')) return state
-      const c = action.candidate
+      const raw = action.candidate
+      const c: NewCandidate = {
+        name: cleanText(raw.name, LIMITS.name), headline: cleanText(raw.headline, LIMITS.short), location: cleanText(raw.location, LIMITS.short),
+        email: isEmail(raw.email.trim()) ? raw.email.trim() : '', phone: phoneChars(raw.phone),
+        skills: raw.skills.slice(0, 30).map((s) => cleanText(s, 40).trim()).filter(Boolean),
+      }
+      if (!c.name.trim()) return state
       const candidate: Candidate = {
         id: action.id,
         name: c.name.trim(),

@@ -10,6 +10,7 @@ import { Dialog } from '../../components/Dialog'
 import { Select } from '../../components/form'
 import { Avatar, Button } from '../../components/ui'
 import { newId, nowStamp } from '../../lib/id'
+import { LIMITS } from '@shared/limits'
 
 /** Hand several companies to Sales at once: one rep, or shared fairly across the team. Each rep gets one email with all the details. */
 export function BulkHandDialog({ signals, onClose, onDone }: { signals: JobSignal[]; onClose: () => void; onDone: () => void }) {
@@ -78,7 +79,7 @@ export function BulkHandDialog({ signals, onClose, onDone }: { signals: JobSigna
       </div>
 
       <label className="block mt-4 text-[12.5px] font-semibold text-[#3D3B37]">Note to the reps (optional)
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="e.g. Ladysmith and Bluff Marine are urgent: please call before 12:00."
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={LIMITS.note} placeholder="e.g. Ladysmith and Bluff Marine are urgent: please call before 12:00."
           className="mt-1.5 w-full rounded-xl border border-[#E3E0DA] px-3 py-2 text-[13px] font-normal outline-none focus:border-[#141413]" />
       </label>
       <p className="text-[12px] text-[#8A877F] mt-2">Each rep gets the leads in their list and one email with every company's contact, phone, link and why now. A copy stays in your Sent folder.</p>

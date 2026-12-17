@@ -4,6 +4,7 @@ import { getJobs, searchTalent } from '@shared/recruiter-dashboard'
 import type { MatchResult } from '@shared/types'
 import { Avatar, Button, Card, CardHeader, Pill } from '../../components/ui'
 import { useToast } from '../../components/Toast'
+import { LIMITS } from '@shared/limits'
 
 const PREVIEW_COUNT = 4
 
@@ -70,7 +71,7 @@ export function TalentSearch() {
         </select>
         <label className="sm:flex-1 h-10 shrink-0 rounded-xl border border-[#E3E0DA] bg-[#FBFAF8] flex items-center gap-2 px-3 text-[13px] focus-within:border-[#4F46E5]">
           <Search size={16} className="text-[#9C9991] shrink-0" />
-          <input value={query} onChange={(e) => setQuery(e.target.value)}
+          <input value={query} maxLength={LIMITS.search} onChange={(e) => setQuery(e.target.value)}
             placeholder="Narrow by skill, place or name, e.g. SCADA Durban"
             className="flex-1 min-w-0 bg-transparent outline-none placeholder:text-[#9C9991]" />
         </label>

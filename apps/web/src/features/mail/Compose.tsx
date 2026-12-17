@@ -9,6 +9,7 @@ import { Button, Card } from '../../components/ui'
 import { LinkChips } from '../../components/LinkChips'
 import { newId, nowStamp } from '../../lib/id'
 import { RecipientInput } from './RecipientInput'
+import { LIMITS } from '@shared/limits'
 
 /**
  * New mail, reply, forward or an opened draft. Closing keeps your work in
@@ -77,14 +78,14 @@ export function Compose({ initial, draftId, title, onDone }: {
         {showCc && <RecipientInput label="Cc" value={draft.cc} onChange={(v) => set('cc', v)} contacts={contacts} />}
         <div className="flex items-center gap-2 border-b border-[#ECEAE6] py-1.5">
           <span className="text-[12.5px] text-[#8A877F] w-10 shrink-0">Subject</span>
-          <input value={draft.subject} onChange={(e) => set('subject', e.target.value)} aria-label="Subject" autoFocus={draft.to.length > 0 && !draft.subject}
+          <input value={draft.subject} maxLength={LIMITS.subject} onChange={(e) => set('subject', e.target.value)} aria-label="Subject" autoFocus={draft.to.length > 0 && !draft.subject}
             className="flex-1 h-8 outline-none text-[13.5px] font-medium bg-transparent" />
         </div>
       </div>
 
       {draft.links.length > 0 && <div className="px-5 pt-3"><LinkChips links={draft.links} /></div>}
 
-      <textarea value={draft.body} onChange={(e) => set('body', e.target.value)} aria-label="Message" autoFocus={draft.to.length > 0 && !!draft.subject}
+      <textarea value={draft.body} maxLength={LIMITS.message * 4} onChange={(e) => set('body', e.target.value)} aria-label="Message" autoFocus={draft.to.length > 0 && !!draft.subject}
         onFocus={(e) => { if (!draft.replyToId && draft.body.startsWith('\n\n')) e.currentTarget.setSelectionRange(0, 0) }}
         className="flex-1 min-h-72 px-5 py-4 text-[13.5px] leading-relaxed outline-none resize-none" placeholder="Write your message" />
 

@@ -6,6 +6,7 @@ import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
 import { useUser } from '../../auth/session'
 import { styles as ui } from '../../components/ui'
+import { LIMITS, phoneChars } from '@shared/limits'
 
 const EMPTY = { name: '', headline: '', location: '', email: '', phone: '', skills: '' }
 const FIELDS: { key: keyof typeof EMPTY; label: string; placeholder: string; keyboard?: 'email-address' | 'phone-pad' }[] = [
@@ -54,7 +55,7 @@ export function AddCandidateSheet({ visible, onClose, onAdded }: { visible: bool
             {FIELDS.map((f) => (
               <View key={f.key}>
                 <Text style={s.label}>{f.label}</Text>
-                <TextInput value={form[f.key]} onChangeText={(v) => setForm({ ...form, [f.key]: v })} placeholder={f.placeholder}
+                <TextInput maxLength={f.keyboard === 'email-address' ? LIMITS.email : f.keyboard === 'phone-pad' ? LIMITS.phone : LIMITS.short} value={form[f.key]} onChangeText={(v) => setForm({ ...form, [f.key]: f.keyboard === 'phone-pad' ? phoneChars(v) : v })} placeholder={f.placeholder}
                   placeholderTextColor={colors.placeholder} keyboardType={f.keyboard} autoCapitalize={f.keyboard ? 'none' : 'words'}
                   style={s.input} />
               </View>

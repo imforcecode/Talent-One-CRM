@@ -11,6 +11,7 @@ import { useToast } from '../../components/Toast'
 import { Avatar, Card, styles as ui } from '../../components/ui'
 import { ChipRow, fields } from '../../components/kit'
 import { newId, nowStamp } from '../sales/ids'
+import { LIMITS } from '@shared/limits'
 
 const MODES = ['Share across the team', 'All to one rep'] as const
 
@@ -86,7 +87,7 @@ export function BulkHandSheet({ signals, visible, onClose, onDone }: { signals: 
           </Card>
           <View>
             <Text style={fields.label}>Note to the reps (optional)</Text>
-            <TextInput value={note} onChangeText={setNote} multiline placeholder="e.g. Call the urgent ones before 12:00" placeholderTextColor={colors.placeholder} style={[fields.input, { minHeight: 70, textAlignVertical: 'top' }]} />
+            <TextInput maxLength={LIMITS.message} value={note} onChangeText={setNote} multiline placeholder="e.g. Call the urgent ones before 12:00" placeholderTextColor={colors.placeholder} style={[fields.input, { minHeight: 70, textAlignVertical: 'top' }]} />
           </View>
           <Text style={ui.subtitle}>Each rep gets the leads in their list and one email with every company's contact, phone, link and why now.</Text>
         </ScrollView>

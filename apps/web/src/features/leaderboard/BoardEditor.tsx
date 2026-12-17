@@ -9,6 +9,7 @@ import { Dialog } from '../../components/Dialog'
 import { Chips, Field, TextInput } from '../../components/form'
 import { Button } from '../../components/ui'
 import { newId } from '../../lib/id'
+import { LIMITS } from '@shared/limits'
 
 /** Managers add someone to the Sales leaderboard, or change or remove them. */
 export function BoardEditor({ entry, onClose }: { entry?: BoardEntry; onClose: () => void }) {
@@ -50,7 +51,7 @@ export function BoardEditor({ entry, onClose }: { entry?: BoardEntry; onClose: (
       }>
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Name"><TextInput value={draft.rep.name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Lerato Mokoena" autoFocus /></Field>
+          <Field label="Name"><TextInput maxLength={LIMITS.name} value={draft.rep.name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Lerato Mokoena" autoFocus /></Field>
           <Field label="Team"><TextInput value={draft.rep.team} onChange={(e) => setDraft((d) => ({ ...d, rep: { ...d.rep, team: e.target.value } }))} placeholder="Sales Team A" /></Field>
         </div>
         <div>
