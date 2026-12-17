@@ -13,10 +13,11 @@ import { can } from './permissions'
 import { CAMPAIGNS, CLIENTS, LEADS, SALES_CALLS, SALES_EVENTS, SALES_ME, SALES_MESSAGES, SALES_SIGNATURE, SALES_TASKS } from './sales-data'
 import { isJobAction, jobsReducer, type JobAction } from './jobs'
 import { isScoutAction, scoutReducer, type ScoutAction } from './scout'
+import { isBoardAction, boardReducer, type BoardAction } from './leaderboard'
 import { SLA_PROPOSALS, isSlaAction, slaReducer, type SlaAction, type SlaProposal } from './sla'
 import { HR_EVENTS, HR_ME, HR_MESSAGES, HR_SIGNATURE, HR_TASKS, JOB_SIGNALS } from './scout-data'
 import { IT_EVENTS, IT_ME, IT_MESSAGES, IT_SIGNATURE, IT_TASKS, MGMT_EVENTS, MGMT_ME, MGMT_MESSAGES, MGMT_SIGNATURE, MGMT_TASKS } from './office-data'
-import { isSalesAction, logToLinks, salesLinkLabel, salesReducer, type SalesAction } from './sales'
+import { SALES_BOARD, isSalesAction, logToLinks, salesLinkLabel, salesReducer, type BoardEntry, type SalesAction } from './sales'
 import type {
   Campaign, Client, JobSignal, Lead, Recipient, User,
   Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
@@ -40,6 +41,8 @@ export interface RecruitmentState {
   /** Companies the job post scout found hiring. HR, Sales and managers only. */
   signals: JobSignal[]
   proposals: SlaProposal[]
+  /** The Sales leaderboard. Managers can change it. */
+  board: BoardEntry[]
   /** The signed-in person's mailbox address and user id. */
   me: Recipient
   userId: string
@@ -73,6 +76,7 @@ export const initialRecruitmentState: RecruitmentState = {
   campaigns: CAMPAIGNS,
   signals: JOB_SIGNALS,
   proposals: SLA_PROPOSALS,
+  board: SALES_BOARD,
   me: ME,
   userId: 'u-sne',
   helpersOn: initialHelpersOn,
@@ -196,6 +200,7 @@ export type RecruitmentAction =
   | JobAction
   | ScoutAction
   | SlaAction
+  | BoardAction
 
 export interface NewTask {
   title: string
@@ -238,6 +243,7 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
   if (isJobAction(action)) return jobsReducer(state, action)
   if (isScoutAction(action)) return scoutReducer(state, action)
   if (isSlaAction(action)) return slaReducer(state, action)
+  if (isBoardAction(action)) return boardReducer(state, action)
   switch (action.type) {
     case 'moveApplication':
       return {

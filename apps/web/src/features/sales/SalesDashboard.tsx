@@ -90,7 +90,8 @@ export function SalesDashboard() {
 }
 
 export function SalesTeamCard({ me }: { me: string }) {
-  const rows = salesLeaderboard('December')
+  const { state } = useRecruitment()
+  const rows = salesLeaderboard('December', state.board)
   return (
     <Card>
       <CardHeader title="Sales leaderboard · December" action={<Link to="/leaderboard" className="text-[12px] text-[#1D4ED8] font-medium">Full board</Link>} />

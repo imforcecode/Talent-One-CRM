@@ -1,25 +1,32 @@
 import { useState } from 'react'
-import { Trophy } from 'lucide-react'
-import { SALES_PERIODS, salesLeaderboard, type SalesPeriod } from '@shared/sales'
+import { Pencil, Plus, Trophy } from 'lucide-react'
+import { SALES_PERIODS, salesLeaderboard, type BoardEntry, type SalesPeriod } from '@shared/sales'
+import { can } from '@shared/permissions'
+import { useUser } from '../../auth/session'
+import { BoardEditor } from '../leaderboard/BoardEditor'
 import { randShort } from '@shared/insights'
 import { useRecruitment } from '../../state/recruitment'
 import { PageHeader } from '../../components/PageHeader'
 import { Chips } from '../../components/form'
-import { Avatar, Card } from '../../components/ui'
+import { Avatar, Button, Card } from '../../components/ui'
 
 const MEDALS = ['#D4A017', '#A8A29E', '#B87333']
 
 /** The Sales team, ranked by the value of deals won. */
 export function SalesLeaderboard() {
   const { state } = useRecruitment()
+  const user = useUser()
+  const manage = can(user.role, 'leaderboard.manage')
   const [period, setPeriod] = useState<SalesPeriod>('December')
-  const rows = salesLeaderboard(period)
+  const [editing, setEditing] = useState<BoardEntry | 'new' | null>(null)
+  const rows = salesLeaderboard(period, state.board)
   const me = rows.find((r) => r.rep.id === state.userId)
   const team = rows.reduce((t, r) => ({ won: t.won + r.won, value: t.value + r.wonValue }), { won: 0, value: 0 })
 
   return (
     <div className="max-w-375 mx-auto">
-      <PageHeader title="Leaderboard" subtitle="Sales team, ranked by the value of deals won" />
+      <PageHeader title="Leaderboard" subtitle="Sales team, ranked by the value of deals won"
+        actions={manage ? <Button variant="primary" onClick={() => setEditing('new')}><Plus size={15} /> Add person</Button> : undefined} />
       <div className="mb-4"><Chips options={SALES_PERIODS} value={period} onChange={setPeriod} /></div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
         {me && <Stat label="Your rank" value={`#${me.rank} of ${rows.length}`} tone="#EEF4FF" />}
@@ -58,10 +65,18 @@ export function SalesLeaderboard() {
                 <span className="text-[11.5px] text-[#686661] tabular-nums w-10 text-right">{r.goalPct}%</span>
               </div>
               <span className="md:w-24 md:text-right text-[13.5px] font-semibold tabular-nums">{randShort(r.wonValue)}</span>
+              {manage && (
+                <button type="button" onClick={() => setEditing(state.board.find((b) => b.rep.id === r.rep.id) ?? null)} aria-label={`Edit ${r.rep.name}`}
+                  className="self-start md:self-auto inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12.5px] font-medium text-[#3D3B37] border border-[#E5E2DC] hover:bg-[#F6F5F2]">
+                  <Pencil size={13} /> Edit
+                </button>
+              )}
             </li>
           ))}
+          {rows.length === 0 && <li className="px-5 py-6 text-[13px] text-[#686661]">No one on the board yet.</li>}
         </ol>
       </Card>
+      {editing && <BoardEditor entry={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </div>
   )
 }

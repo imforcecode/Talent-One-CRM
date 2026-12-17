@@ -65,7 +65,7 @@ export function ManagementDashboardScreen() {
         <View style={s.section}>
           <SectionHeader title="Sales leaderboard · December" action="Full board" onAction={() => router.push('/leaderboard')} />
           <Card>
-            {salesLeaderboard('December').map((r, i) => (
+            {salesLeaderboard('December', state.board).map((r, i) => (
               <View key={r.rep.id} style={[ui.row, i > 0 && ui.rowDivider]}>
                 <Text style={s.rank}>{r.rank}</Text>
                 <Avatar initials={r.rep.initials} color={r.rep.color} size={32} />
