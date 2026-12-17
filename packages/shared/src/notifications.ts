@@ -5,15 +5,26 @@ import { addDays } from './recruitment'
 import type { RecruitmentState } from './recruitment'
 import { senderName } from './mail'
 import { overdue } from './sales'
+import { can } from './permissions'
+import { signalNotifications } from './scout'
+import type { Role } from './types'
 
-export type NotifyKind = 'email' | 'interviews' | 'tasks' | 'calls'
+export type NotifyKind = 'email' | 'interviews' | 'tasks' | 'calls' | 'signals'
 
 export const NOTIFY_KINDS: { kind: NotifyKind; label: string; detail: string }[] = [
   { kind: 'email', label: 'New emails', detail: 'Unread messages in your Inbox' },
   { kind: 'interviews', label: 'Interviews', detail: 'Interviews on your calendar today' },
   { kind: 'tasks', label: 'Tasks', detail: 'Tasks due today or overdue' },
   { kind: 'calls', label: 'Calls', detail: 'Missed calls and new call summaries' },
+  { kind: 'signals', label: 'Companies hiring', detail: 'Job posts the scout finds online (HR, Sales)' },
 ]
+
+/** Which kinds each role can turn on in My account. */
+export function notifyKindsFor(role: Role) {
+  return NOTIFY_KINDS.filter((k) =>
+    (k.kind !== 'signals' || can(role, 'signals.view')) &&
+    (k.kind !== 'interviews' || can(role, 'candidates.view')))
+}
 
 export interface AppNotification {
   id: string
@@ -21,12 +32,16 @@ export interface AppNotification {
   title: string
   detail: string
   /** What to open: a candidate, message, interview, call or the task list. */
-  target: { kind: 'message' | 'interview' | 'call' | 'tasks' | 'lead'; id?: string }
+  target: { kind: 'message' | 'interview' | 'call' | 'tasks' | 'lead' | 'signal'; id?: string }
 }
 
-export function notificationsFor(state: RecruitmentState, today: string): AppNotification[] {
+export function notificationsFor(state: RecruitmentState, today: string, role?: Role): AppNotification[] {
   const on = state.account.notify
   const list: AppNotification[] = []
+  // Companies hiring come first: they're worth most when they're fresh.
+  if (on.signals && role && can(role, 'signals.view')) {
+    for (const n of signalNotifications(state)) list.push({ id: n.id, kind: 'signals', title: n.title, detail: n.detail, target: { kind: 'signal', id: n.signalId } })
+  }
   if (on.email) {
     for (const m of state.messages.filter((x) => x.folder === 'inbox' && x.unread)) {
       list.push({ id: `n-${m.id}`, kind: 'email', title: `Email from ${senderName(m)}`, detail: m.subject, target: { kind: 'message', id: m.id } })
@@ -69,6 +84,6 @@ export function notificationsFor(state: RecruitmentState, today: string): AppNot
   return list
 }
 
-export const unreadCount = (state: RecruitmentState, today: string) =>
-  notificationsFor(state, today).filter((n) => !state.readNotifications.includes(n.id)).length
+export const unreadCount = (state: RecruitmentState, today: string, role?: Role) =>
+  notificationsFor(state, today, role).filter((n) => !state.readNotifications.includes(n.id)).length
 

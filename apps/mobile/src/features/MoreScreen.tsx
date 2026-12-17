@@ -11,6 +11,7 @@ import { ScreenTitle } from '../components/kit'
 type Item = { icon: React.ComponentProps<typeof Feather>['name']; label: string; href?: Href }
 
 const SALES_ITEMS: Item[] = [
+  { icon: 'radio', label: 'Companies hiring', href: '/hiring' },
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'send', label: 'Campaigns', href: '/campaigns' },
   { icon: 'phone', label: 'Calls', href: '/calls' },
@@ -29,11 +30,20 @@ const RECRUITMENT_ITEMS: Item[] = [
   { icon: 'award', label: 'Leaderboard', href: '/leaderboard' },
 ]
 
+const HR_ITEMS: Item[] = [
+  { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
+  { icon: 'phone', label: 'Calls', href: '/calls' },
+  { icon: 'grid', label: 'Dialler', href: '/dialler' },
+  { icon: 'zap', label: 'Smart Helpers', href: '/helpers' },
+]
+
+const MANAGEMENT_ITEMS: Item[] = [{ icon: 'radio', label: 'Companies hiring', href: '/hiring' }, ...RECRUITMENT_ITEMS]
+
 export function MoreScreen() {
   const router = useRouter()
   const user = useUser()
   const { signOut } = useSession()
-  const ITEMS = user.role === 'sales' ? SALES_ITEMS : RECRUITMENT_ITEMS
+  const ITEMS = user.role === 'sales' ? SALES_ITEMS : user.role === 'hr' ? HR_ITEMS : user.role === 'management' ? MANAGEMENT_ITEMS : RECRUITMENT_ITEMS
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: 16 }}>

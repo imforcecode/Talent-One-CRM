@@ -20,7 +20,7 @@ export function SalesDashboardScreen() {
   const router = useRouter()
   const user = useUser()
   const { state } = useRecruitment()
-  const unread = unreadCount(state, TODAY)
+  const unread = unreadCount(state, TODAY, user.role)
   const nextSteps = filterLeads(state.leads, { view: 'My leads', query: '', me: state.userId, today: TODAY }).filter((l) => l.nextStep).slice(0, 5)
   const today = eventsOn(state, TODAY)
   const replies = replyDrafts(state, TODAY)
@@ -137,7 +137,7 @@ export function SalesDashboardScreen() {
   )
 }
 
-const s = StyleSheet.create({
+export const dashStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.canvas },
   content: { padding: 16, paddingBottom: 32 },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -152,3 +152,4 @@ const s = StyleSheet.create({
   time: { width: 42, fontSize: 12.5, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
   rank: { width: 16, fontSize: 12.5, fontWeight: '600', color: colors.textFaint },
 })
+const s = dashStyles

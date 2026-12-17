@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Circle, Grid3x3, Mic, MicOff, Pause, Phone, PhoneOff, Play } from 'lucide-react'
-import { AUTO_RECORD, KEYPAD, RECORDING_NOTICE, findContact, formatNumber, parseCallQuery, type CallResult } from '@shared/dialler'
+import { AUTO_RECORD, KEYPAD, RECORDING_NOTICE, findContact, formatNumber, parseCallQuery, phoneBookForRole, type CallResult } from '@shared/dialler'
+import { useUser } from '../auth/session'
 import { clock } from '@shared/recruitment'
 import { closeThisWindow, publishResult } from '../calls/callBus'
 import { nowStamp } from '../lib/id'
@@ -14,7 +15,8 @@ type Phase = 'ringing' | 'dialling' | 'connected' | 'ended'
  */
 export function CallWindow() {
   const setup = useMemo(() => parseCallQuery(window.location.search), [])
-  const contact = useMemo(() => (setup ? findContact(setup.number) : undefined), [setup])
+  const role = useUser().role
+  const contact = useMemo(() => (setup ? findContact(setup.number, phoneBookForRole(role)) : undefined), [setup, role])
   const [phase, setPhase] = useState<Phase>(setup?.direction === 'Incoming' ? 'ringing' : 'dialling')
   const [seconds, setSeconds] = useState(0)
   const [muted, setMuted] = useState(false)

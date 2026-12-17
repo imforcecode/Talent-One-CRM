@@ -49,7 +49,7 @@ export function DashboardScreen() {
   // Replies
   const { state, dispatch } = useRecruitment()
   const replies = replyDrafts(state, TODAY)
-  const unread = unreadCount(state, TODAY)
+  const unread = unreadCount(state, TODAY, user.role)
   const [open, setOpen] = useState<(typeof replies)[number] | null>(null)
   const [draft, setDraft] = useState('')
 

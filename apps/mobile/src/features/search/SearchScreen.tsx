@@ -32,7 +32,7 @@ export function SearchScreen() {
   return (
     <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
       <View style={{ marginTop: -14 }}>
-        <SearchField value={q} onChangeText={setQ} placeholder="Candidates, jobs, emails, calls" autoFocus accessibilityLabel="Search the CRM" />
+        <SearchField value={q} onChangeText={setQ} placeholder={role === 'recruitment' ? 'Candidates, jobs, emails, calls' : role === 'it_admin' ? 'Emails, calls' : 'Leads, emails, calls'} autoFocus accessibilityLabel="Search the CRM" />
       </View>
       {q.trim() !== '' && hits.length === 0 && <Text style={[ui.subtitle, { textAlign: 'center', padding: 32 }]}>Nothing matches “{q.trim()}”.</Text>}
       {SEARCH_GROUPS.map((g) => {

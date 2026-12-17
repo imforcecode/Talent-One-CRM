@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   House, Users, Briefcase, Heart, Mail, Calendar, Video, Phone, Sparkles,
-  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings,
+  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings, Radar,
 } from 'lucide-react'
 
 import type { Role } from '@shared/types'
@@ -24,6 +24,7 @@ const PAGES = {
   candidates: { path: '/candidates', label: 'Candidates', icon: Users },
   jobs: { path: '/jobs', label: 'Jobs', icon: Briefcase },
   matches: { path: '/matches', label: 'Matches', icon: Heart },
+  hiring: { path: '/hiring', label: 'Companies hiring', icon: Radar },
   leads: { path: '/leads', label: 'Leads', icon: Target },
   clients: { path: '/clients', label: 'Clients', icon: Briefcase },
   inbox: { path: '/inbox', label: 'Inbox', icon: Mail },
@@ -59,21 +60,21 @@ export const NAV_SECTIONS_BY_ROLE: Record<Role, NavSection[]> = {
   ],
   sales: [
     { items: [P.dashboard] },
-    { title: 'Records', items: [P.leads, P.clients] },
+    { title: 'Records', items: [P.leads, P.clients, P.hiring] },
     { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
     { title: 'Outreach', items: [P.campaigns] },
     { title: 'Insights', items: [P.helpers, P.leaderboard] },
   ],
+  // HR finds companies that are hiring and hands them to Sales. No candidates or CVs.
   hr: [
     { items: [P.dashboard] },
-    { title: 'Records', items: [P.leads] },
+    { title: 'Find work', items: [P.hiring, P.leads] },
     { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
-    { title: 'Outreach', items: [P.campaigns] },
-    { title: 'Insights', items: [P.reports, P.helpers, P.leaderboard] },
+    { title: 'Insights', items: [P.reports, P.helpers] },
   ],
   management: [
     { items: [P.dashboard] },
-    { title: 'Records', items: [P.leads] },
+    { title: 'Records', items: [P.leads, P.hiring] },
     { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
     { title: 'Outreach', items: [P.campaigns] },
     { title: 'Insights', items: [P.reports, P.helpers, P.leaderboard] },
@@ -103,6 +104,7 @@ export const NAV_TINT: Partial<Record<string, { bg: string; fg: string }>> = {
   '/jobs': { bg: '#FDEEDC', fg: '#C2610C' },
   '/matches': { bg: '#FCE7EF', fg: '#C02659' },
   '/leads': { bg: '#F0EAFE', fg: '#6D3FD6' },
+  '/hiring': { bg: '#E6F4FB', fg: '#0B6E99' },
   '/clients': { bg: '#E3F4EE', fg: '#0F7A5C' },
   '/admin/users': { bg: '#E8EEFF', fg: '#3B5BDB' },
   '/admin/permissions': { bg: '#E3F4EE', fg: '#0F7A5C' },

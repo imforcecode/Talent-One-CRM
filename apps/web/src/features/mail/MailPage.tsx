@@ -1,4 +1,6 @@
 import { accountSignature } from '@shared/recruitment'
+import { outreachFor } from '@shared/scout'
+import { useUser } from '../../auth/session'
 import { linksForEmail } from '@shared/sales'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
@@ -25,6 +27,7 @@ const REPLY_MODES = ['reply', 'replyAll', 'forward'] as const
 
 export function MailPage() {
   const { state, dispatch } = useRecruitment()
+  const user = useUser()
   const [params, setParams] = useSearchParams()
   const [view, setView] = useState<InboxView>('All')
   const [query, setQuery] = useState('')
@@ -45,7 +48,12 @@ export function MailPage() {
   // What the right-hand pane shows.
   let pane: ReactNode = null
   const editingDraft = selected?.folder === 'drafts' && !composeParam
-  if (composeParam === 'new') {
+  const signal = composeParam === 'new' ? state.signals.find((s) => s.id === params.get('signal')) : undefined
+  if (signal) {
+    const pitch = outreachFor(signal, { name: user.name, title: user.title, phone: state.account.callerId })
+    const draft = { ...emptyDraft([{ name: signal.contact.name, email: signal.contact.email }], [], accountSignature(state.account)), subject: pitch.emailSubject, body: pitch.emailBody }
+    pane = <Compose key={`signal-${signal.id}`} title="New email" initial={draft} onDone={done} />
+  } else if (composeParam === 'new') {
     const toEmail = params.get('to')
     const to = toEmail ? [contacts(state).find((c) => c.email === toEmail) ?? { name: '', email: toEmail }] : []
     const candidate = state.candidates.find((c) => c.email === toEmail)

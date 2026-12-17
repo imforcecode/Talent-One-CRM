@@ -26,21 +26,26 @@ import { CampaignsPage } from './features/sales/CampaignsPage'
 import { SignInPage } from './pages/SignInPage'
 import { AccountPage } from './pages/AccountPage'
 import { RequireAuth, SessionProvider } from './auth/session'
+import { HiringPage } from './features/hiring/HiringPage'
+import { RequirePermission } from './auth/RequirePermission'
+
+const recruitmentOnly = (page: ReactNode) => <RequirePermission permission="candidates.view">{page}</RequirePermission>
 
 // Pages that are built. Everything else in the menu shows "coming next".
 const BUILT: Record<string, ReactNode> = {
-  '/candidates': <CandidatesPage />,
-  '/jobs': <JobsPage />,
-  '/matches': <MatchesPage />,
+  '/candidates': recruitmentOnly(<CandidatesPage />),
+  '/jobs': recruitmentOnly(<JobsPage />),
+  '/matches': recruitmentOnly(<MatchesPage />),
   '/inbox': <MailPage />,
   '/calendar': <CalendarPage />,
-  '/interviews': <InterviewsPage />,
+  '/interviews': recruitmentOnly(<InterviewsPage />),
   '/calls': <CallsPage />,
   '/helpers': <HelpersPage />,
   '/leaderboard': <LeaderboardPage />,
   '/leads': <LeadsPage />,
   '/clients': <ClientsPage />,
   '/campaigns': <CampaignsPage />,
+  '/hiring': <RequirePermission permission="signals.view"><HiringPage /></RequirePermission>,
 }
 
 export default function App() {
@@ -55,9 +60,9 @@ export default function App() {
         {ALL_PAGES.filter((p) => p.path !== '/').map((p) => (
           <Route key={p.path} path={p.path} element={BUILT[p.path] ?? <ComingSoon title={p.label} />} />
         ))}
-        <Route path="/candidates/:id" element={<CandidateProfilePage />} />
-        <Route path="/jobs/:id" element={<JobDetailPage />} />
-        <Route path="/interviews/:id" element={<InterviewDetailPage />} />
+        <Route path="/candidates/:id" element={recruitmentOnly(<CandidateProfilePage />)} />
+        <Route path="/jobs/:id" element={recruitmentOnly(<JobDetailPage />)} />
+        <Route path="/interviews/:id" element={recruitmentOnly(<InterviewDetailPage />)} />
         <Route path="/calls/:id" element={<CallDetailPage />} />
         <Route path="/leads/:id" element={<LeadDetailPage />} />
         <Route path="/clients/:id" element={<ClientDetailPage />} />

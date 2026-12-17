@@ -6,6 +6,7 @@ import { BottomNav } from '../components/BottomNav'
 import { ToastProvider } from '../components/Toast'
 import { RecruitmentProvider } from '../state/recruitment'
 import { CallLogListener } from '../calls/CallLogListener'
+import { LiveSignals } from '../features/hiring/LiveSignals'
 
 export function AppLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -14,6 +15,7 @@ export function AppLayout() {
     <ToastProvider>
       <RecruitmentProvider>
       <CallLogListener />
+      <LiveSignals />
       <div className="flex h-dvh overflow-hidden">
         {/* Fixed sidebar on large screens */}
         <div className="hidden lg:block">
