@@ -22,6 +22,7 @@ import { dueText, dueTone } from './format'
 import { Timeline } from './Timeline'
 import { BookMeetingDialog } from './BookMeetingDialog'
 import { SlaCard } from '../sla/SlaCard'
+import { canOpen } from '../../config/navigation'
 
 export function LeadDetailPage() {
   const { id } = useParams()
@@ -98,7 +99,7 @@ function LeadView({ lead }: { lead: Lead }) {
             <Card className="p-5 flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl bg-[#F0FDF4] text-[#15803D] grid place-items-center"><Trophy size={17} /></span>
               <div className="flex-1 text-[13px]">Won {lead.closedAt && relativeDay(lead.closedAt, TODAY).toLowerCase()}. {client ? 'This company is now a client.' : ''}</div>
-              {client && <Link to={`/clients/${client.id}`} className="text-[13px] font-semibold text-[#1D4ED8]">Open client</Link>}
+              {client && canOpen(user.role, '/clients') && <Link to={`/clients/${client.id}`} className="text-[13px] font-semibold text-[#1D4ED8]">Open client</Link>}
             </Card>
           )}
           {lead.stage === 'lost' && (

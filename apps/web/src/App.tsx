@@ -30,6 +30,7 @@ import { HiringPage } from './features/hiring/HiringPage'
 import { ReportsPage } from './features/hiring/ReportsPage'
 import { ProposalsPage } from './features/sla/ProposalsPage'
 import { RequirePermission } from './auth/RequirePermission'
+import { RequireNav } from './auth/RequireNav'
 
 const recruitmentOnly = (page: ReactNode) => <RequirePermission permission="candidates.view">{page}</RequirePermission>
 
@@ -59,7 +60,7 @@ export default function App() {
       <Route path="/signin" element={<SignInPage />} />
       {/* A call's own window: no menus, so it stays small beside the CRM. */}
       <Route path="/call" element={<RequireAuth><CallWindow /></RequireAuth>} />
-      <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
+      <Route element={<RequireAuth><RequireNav><AppLayout /></RequireNav></RequireAuth>}>
         <Route index element={<Dashboard />} />
         {ALL_PAGES.filter((p) => p.path !== '/').map((p) => (
           <Route key={p.path} path={p.path} element={BUILT[p.path] ?? <ComingSoon title={p.label} />} />

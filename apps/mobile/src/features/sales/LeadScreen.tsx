@@ -93,9 +93,9 @@ export function LeadScreen() {
         )}
 
         {client && (
-          <Pressable onPress={() => router.push(`/client/${client.id}`)} style={[s.banner, { backgroundColor: tones.green.bg }]}>
+          <Pressable disabled={!canEdit} onPress={() => router.push(`/client/${client.id}`)} style={[s.banner, { backgroundColor: tones.green.bg }]}>
             <Feather name="check-circle" size={16} color={tones.green.fg} />
-            <Text style={[s.bannerText, { color: tones.green.fg }]}>Won {lead.closedAt}. Open the client record</Text>
+            <Text style={[s.bannerText, { color: tones.green.fg }]}>Won {lead.closedAt}.{canEdit ? ' Open the client record' : ' Now a client of Sales.'}</Text>
             <Feather name="chevron-right" size={16} color={tones.green.fg} />
           </Pressable>
         )}
