@@ -4,7 +4,7 @@
 
 import type { Role } from './types'
 
-export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view' | 'leads.edit' | 'sla.create' | 'sla.approve'
+export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view' | 'leads.edit' | 'sla.create' | 'sla.approve' | 'leaderboard.manage'
 
 /** Who may do what. The server checks the same table on every request. */
 export const MATRIX: Record<Permission, Role[]> = {
@@ -26,6 +26,8 @@ export const MATRIX: Record<Permission, Role[]> = {
   'sla.create': ['sales', 'management'],
   /** HR or a manager signs off the terms before a client sees them. */
   'sla.approve': ['hr', 'management'],
+  /** Managers add, correct and remove people on the leaderboard. */
+  'leaderboard.manage': ['management'],
 }
 
 export function can(role: Role | undefined, permission: Permission): boolean {
@@ -42,6 +44,7 @@ export const PERMISSION_DENIED: Record<Permission, string> = {
   'leads.edit': 'Sales owns this lead. You can call, email and add notes.',
   'sla.create': 'Only Sales and managers write SLA proposals.',
   'sla.approve': 'Only HR or a manager can approve SLA proposals.',
+  'leaderboard.manage': 'Only managers can change the leaderboard.',
 }
 
 /** Plain names for the permissions table IT admin sees. */
@@ -55,4 +58,5 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   'campaigns.send': 'Send campaigns',
   'sla.create': 'Write SLA proposals',
   'sla.approve': 'Approve SLA proposals',
+  'leaderboard.manage': 'Add, edit and remove people on the leaderboard',
 }

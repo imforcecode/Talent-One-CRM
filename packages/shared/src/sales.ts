@@ -5,7 +5,7 @@
 
 import { can } from './permissions'
 import { rand } from './insights'
-import { SALES_TEAM, SALES_TREND } from './sales-data'
+import { SALES_TEAM, SALES_TREND, type SalesRep } from './sales-data'
 import type { RecruitmentState } from './recruitment'
 import type {
   Activity, ActivityKind, Campaign, CampaignAudience, Client, ClientHealth, Contact, Kpi, Lead, LeadSource, LeadStage,
@@ -477,7 +477,7 @@ export function leadsFromCsv(text: string, ownerId: string): { leads: NewLead[];
 export const SALES_PERIODS = ['December', 'This quarter', '2026'] as const
 export type SalesPeriod = (typeof SALES_PERIODS)[number]
 
-interface SalesStats { won: number; wonValue: number; calls: number; meetings: number; goal: number }
+export interface SalesStats { won: number; wonValue: number; calls: number; meetings: number; goal: number }
 
 const SALES_STATS: Record<string, Record<SalesPeriod, SalesStats>> = {
   'u-kabelo': { December: { won: 1, wonValue: 980000, calls: 41, meetings: 9, goal: 1500000 }, 'This quarter': { won: 4, wonValue: 1890000, calls: 133, meetings: 31, goal: 4000000 }, 2026: { won: 13, wonValue: 6120000, calls: 512, meetings: 118, goal: 14000000 } },
@@ -486,9 +486,14 @@ const SALES_STATS: Record<string, Record<SalesPeriod, SalesStats>> = {
   'u-ryan': { December: { won: 1, wonValue: 410000, calls: 33, meetings: 5, goal: 1000000 }, 'This quarter': { won: 2, wonValue: 760000, calls: 97, meetings: 17, goal: 3000000 }, 2026: { won: 7, wonValue: 3020000, calls: 366, meetings: 71, goal: 10000000 } },
 }
 
-export function salesLeaderboard(period: SalesPeriod) {
-  return SALES_TEAM
-    .map((rep) => ({ rep, ...SALES_STATS[rep.id]![period] }))
+/** One person on the Sales leaderboard. Managers can add, change and remove these. */
+export interface BoardEntry { rep: SalesRep; stats: Record<SalesPeriod, SalesStats> }
+
+export const SALES_BOARD: BoardEntry[] = SALES_TEAM.map((rep) => ({ rep, stats: SALES_STATS[rep.id]! }))
+
+export function salesLeaderboard(period: SalesPeriod, board: BoardEntry[] = SALES_BOARD) {
+  return board
+    .map(({ rep, stats }) => ({ rep, ...stats[period] }))
     .sort((a, b) => b.wonValue - a.wonValue || b.won - a.won)
-    .map((r, i) => ({ ...r, rank: i + 1, goalPct: Math.min(100, Math.round((r.wonValue / r.goal) * 100)) }))
+    .map((r, i) => ({ ...r, rank: i + 1, goalPct: r.goal > 0 ? Math.min(100, Math.round((r.wonValue / r.goal) * 100)) : 0 }))
 }

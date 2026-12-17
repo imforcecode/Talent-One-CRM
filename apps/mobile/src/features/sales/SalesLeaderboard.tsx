@@ -1,18 +1,24 @@
 import { useState } from 'react'
-import { ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Feather } from '@expo/vector-icons'
 import { randShort } from '@shared/insights'
-import { SALES_PERIODS, salesLeaderboard, type SalesPeriod } from '@shared/sales'
+import { SALES_PERIODS, salesLeaderboard, type BoardEntry, type SalesPeriod } from '@shared/sales'
+import { can } from '@shared/permissions'
+import { useUser } from '../../auth/session'
+import { BoardSheet } from '../leaderboard/BoardSheet'
 import { colors, tones } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
-import { Avatar, Card, styles as ui } from '../../components/ui'
+import { Avatar, Button, Card, styles as ui } from '../../components/ui'
 import { ChipRow } from '../../components/kit'
 
 const MEDALS = ['#D4A017', '#A8A29E', '#B87333']
 
 export function SalesLeaderboard() {
   const { state } = useRecruitment()
+  const manage = can(useUser().role, 'leaderboard.manage')
   const [period, setPeriod] = useState<SalesPeriod>('December')
-  const rows = salesLeaderboard(period)
+  const [editing, setEditing] = useState<BoardEntry | 'new' | null>(null)
+  const rows = salesLeaderboard(period, state.board)
   const me = rows.find((r) => r.rep.id === state.userId)
   const team = rows.reduce((n, r) => ({ won: n.won + r.won, value: n.value + r.wonValue }), { won: 0, value: 0 })
 
@@ -26,7 +32,9 @@ export function SalesLeaderboard() {
         <Stat label="Team deals won" value={String(team.won)} bg={tones.lavender.bg} />
         <Stat label="Team value won" value={randShort(team.value)} bg={tones.lime.bg} />
       </View>
+      {manage && <Button label="Add person" icon={<Feather name="plus" size={15} color="#fff" />} variant="primary" onPress={() => setEditing('new')} style={{ marginBottom: 12 }} />}
       <Card>
+        {rows.length === 0 && <Text style={[ui.subtitle, { padding: 16 }]}>No one on the board yet.</Text>}
         {rows.map((r, i) => {
           const mine = r.rep.id === state.userId
           return (
@@ -39,6 +47,11 @@ export function SalesLeaderboard() {
                   <Text style={ui.subtitle}>{r.won} won · {r.calls} calls · {r.meetings} meetings</Text>
                 </View>
                 <Text style={{ fontSize: 14, fontWeight: '700', color: colors.ink }}>{randShort(r.wonValue)}</Text>
+                {manage && (
+                  <Pressable onPress={() => setEditing(state.board.find((b) => b.rep.id === r.rep.id) ?? null)} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Edit ${r.rep.name}`}>
+                    <Feather name="edit-2" size={16} color={colors.textMuted} />
+                  </Pressable>
+                )}
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 28 }}>
                 <View style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: '#ECEAE6' }}>
@@ -50,6 +63,7 @@ export function SalesLeaderboard() {
           )
         })}
       </Card>
+      {editing && <BoardSheet entry={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
     </ScrollView>
   )
 }

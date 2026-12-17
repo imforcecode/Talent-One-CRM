@@ -116,7 +116,7 @@ export function SalesDashboardScreen() {
         <View style={s.section}>
           <SectionHeader title="Leaderboard · December" action="Full board" onAction={() => router.push('/leaderboard')} />
           <Card>
-            {salesLeaderboard('December').map((r, i) => {
+            {salesLeaderboard('December', state.board).map((r, i) => {
               const me = r.rep.id === state.userId
               return (
                 <View key={r.rep.id} style={[ui.row, i > 0 && ui.rowDivider, me && { backgroundColor: tones.blue.bg }]}>
