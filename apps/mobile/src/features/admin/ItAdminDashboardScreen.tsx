@@ -1,20 +1,31 @@
-import { ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { useRouter } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
-import { COMPANY_DOMAINS, DIRECTORY } from '@shared/auth'
+import { TODAY } from '@shared/comms-data'
 import { firstName, greeting, longDate } from '@shared/recruiter-dashboard'
-import { MATRIX, PERMISSION_LABELS, type Permission } from '@shared/permissions'
-import { colors, tones } from '@shared/theme'
+import { SECURITY_AGENTS } from '@shared/security-data'
+import { TICKET_STATUS_LABEL, TICKET_STATUS_TONE, agentStatus, filterAlerts, filterAudit, filterTickets, securityKpis, threatLevel, whenLabel } from '@shared/security'
+import { colors } from '@shared/theme'
+import { useRecruitment } from '../../state/recruitment'
 import { useUser } from '../../auth/session'
-import { Avatar, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
+import { Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
+import { KpiCards } from '../dashboard/KpiCards'
 import { HomeTopBar } from '../dashboard/HomeTopBar'
-import { ROLE_LABELS } from '../account/AccountScreen'
 import { dashStyles as s } from '../sales/SalesDashboardScreen'
+import { AGENT_ICONS, SeverityDot, SeverityPill } from './bits'
 
-/** IT Admin's home: who can sign in, and what each department may do. */
+const THREAT = { red: '#DC2626', amber: '#EA580C', green: '#10B981' }
+
+/** IT Admin's home: the control room. */
 export function ItAdminDashboardScreen() {
+  const router = useRouter()
   const user = useUser()
-  const active = DIRECTORY.filter((u) => u.active)
+  const { state } = useRecruitment()
+  const threat = threatLevel(state.alerts)
+  const alerts = filterAlerts(state.alerts, 'Needs attention').slice(0, 4)
+  const tickets = filterTickets(state.tickets, 'Open').slice(0, 3)
+  const audit = filterAudit(state.audit, '', 'All').slice(0, 4)
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -23,46 +34,78 @@ export function ItAdminDashboardScreen() {
         <View style={{ marginTop: 18 }}>
           <Text style={s.h1}>{greeting()}, {firstName(user)}</Text>
           <Text style={s.muted}>{longDate()}</Text>
-          <Text style={s.muted}>{active.length} people can sign in · {DIRECTORY.length - active.length} switched off</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+            <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: THREAT[threat.tone] }} />
+            <Text style={s.muted}>Control room · threat level <Text style={{ fontWeight: '700', color: colors.ink }}>{threat.label}</Text></Text>
+          </View>
         </View>
 
+        <KpiCards kpis={securityKpis(state)} />
+
         <View style={s.section}>
-          <SectionHeader title="People" />
+          <SectionHeader title="Needs attention" action="Security" onAction={() => router.push('/security')} />
           <Card>
-            {DIRECTORY.map((u, i) => (
-              <View key={u.id} style={[ui.row, i > 0 && ui.rowDivider]}>
-                <Avatar initials={u.initials} color={u.color} size={32} />
+            {alerts.length === 0 && <Text style={[ui.subtitle, { padding: 16 }]}>All clear.</Text>}
+            {alerts.map((a, i) => (
+              <Pressable key={a.id} onPress={() => router.push({ pathname: '/security', params: { alert: a.id } })} style={[ui.row, { alignItems: 'flex-start' }, i > 0 && ui.rowDivider]}>
+                <SeverityDot s={a.severity} />
                 <View style={{ flex: 1 }}>
-                  <Text style={ui.title} numberOfLines={1}>{u.name}</Text>
-                  <Text style={ui.subtitle} numberOfLines={1}>{u.email}</Text>
+                  <Text style={ui.title} numberOfLines={1}>{a.title}</Text>
+                  <Text style={ui.subtitle} numberOfLines={2}>{a.summary}</Text>
                 </View>
-                <Pill label={u.active ? ROLE_LABELS[u.role] : 'Switched off'} tone={u.active ? 'neutral' : 'red'} />
-              </View>
+                <SeverityPill s={a.severity} />
+              </Pressable>
             ))}
           </Card>
         </View>
 
         <View style={s.section}>
-          <SectionHeader title="Who does what" />
+          <SectionHeader title="Open tickets" action="All" onAction={() => router.push('/tickets')} />
           <Card>
-            {(Object.keys(MATRIX) as Permission[]).map((p, i) => (
-              <View key={p} style={[ui.row, { alignItems: 'flex-start' }, i > 0 && ui.rowDivider]}>
+            {tickets.length === 0 && <Text style={[ui.subtitle, { padding: 16 }]}>No open tickets.</Text>}
+            {tickets.map((t, i) => (
+              <Pressable key={t.id} onPress={() => router.push(`/ticket/${t.id}`)} style={[ui.row, i > 0 && ui.rowDivider]}>
                 <View style={{ flex: 1 }}>
-                  <Text style={ui.title}>{PERMISSION_LABELS[p]}</Text>
-                  <Text style={ui.subtitle}>{MATRIX[p].map((r) => ROLE_LABELS[r]).join(', ')}</Text>
+                  <Text style={ui.title} numberOfLines={1}>#{t.number} {t.subject}</Text>
+                  <Text style={ui.subtitle} numberOfLines={1}>{t.from.name} · {whenLabel(t.createdAt, TODAY)}</Text>
                 </View>
-              </View>
+                <Pill label={TICKET_STATUS_LABEL[t.status]} tone={TICKET_STATUS_TONE[t.status]} />
+              </Pressable>
             ))}
           </Card>
         </View>
 
-        <View style={[s.section, { flexDirection: 'row', gap: 10, padding: 14, borderRadius: 14, backgroundColor: tones.blue.bg }]}>
-          <Feather name="shield" size={15} color={tones.blue.fg} style={{ marginTop: 1 }} />
-          <Text style={{ flex: 1, fontSize: 12.5, lineHeight: 18, color: tones.blue.fg }}>
-            Microsoft 365 sign-in only. There is no sign-up: only work accounts on {COMPANY_DOMAINS.join(', ')} that you’ve added can sign in.
-          </Text>
+        <View style={s.section}>
+          <SectionHeader title="AI security agents" action="Manage" onAction={() => router.push('/security')} />
+          <Card>
+            {SECURITY_AGENTS.map((g, i) => {
+              const st = agentStatus(state.alerts, g.id)
+              const on = state.agentsOn[g.id]
+              return (
+                <View key={g.id} style={[ui.row, i > 0 && ui.rowDivider]}>
+                  <Feather name={AGENT_ICONS[g.icon]} size={16} color={colors.text} />
+                  <Text style={[ui.title, { flex: 1 }]} numberOfLines={1}>{g.name}</Text>
+                  {!on ? <Pill label="Off" tone="red" /> : st.worst ? <SeverityPill s={st.worst} /> : <Pill label="OK" tone="green" />}
+                </View>
+              )
+            })}
+          </Card>
         </View>
-        <View style={{ height: 8, backgroundColor: colors.canvas }} />
+
+        <View style={s.section}>
+          <SectionHeader title="Latest activity" action="Audit log" onAction={() => router.push('/audit')} />
+          <Card>
+            {audit.map((e, i) => (
+              <View key={e.id} style={[ui.row, i > 0 && ui.rowDivider]}>
+                <View style={{ flex: 1 }}>
+                  <Text style={ui.title} numberOfLines={1}>{e.actor} · {e.action}</Text>
+                  <Text style={ui.subtitle} numberOfLines={1}>{e.target} · {whenLabel(e.at, TODAY)}</Text>
+                </View>
+                {e.level === 'warning' && <Pill label="Check" tone="amber" />}
+              </View>
+            ))}
+          </Card>
+        </View>
       </ScrollView>
     </SafeAreaView>
   )

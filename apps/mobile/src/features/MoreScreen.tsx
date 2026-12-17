@@ -53,6 +53,11 @@ const MANAGEMENT_ITEMS: Item[] = [
 ]
 
 const IT_ITEMS: Item[] = [
+  { icon: 'shield', label: 'Security', href: '/security' },
+  { icon: 'life-buoy', label: 'Tickets', href: '/tickets' },
+  { icon: 'users', label: 'Users & Roles', href: '/users' },
+  { icon: 'lock', label: 'Permissions', href: '/permissions' },
+  { icon: 'file-text', label: 'Audit log', href: '/audit' },
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'phone', label: 'Calls', href: '/calls' },
   { icon: 'grid', label: 'Dialler', href: '/dialler' },
@@ -89,7 +94,14 @@ export function MoreScreen() {
           ))}
         </Card>
         <Card style={{ marginTop: 14 }}>
-          <Pressable onPress={() => router.push('/notifications')} style={ui.row}>
+          {user.role !== 'it_admin' && (
+            <Pressable onPress={() => router.push('/support')} style={ui.row}>
+              <Feather name="life-buoy" size={18} color={colors.ink} />
+              <Text style={[ui.title, { flex: 1 }]}>Help & support</Text>
+              <Feather name="chevron-right" size={16} color={colors.placeholder} />
+            </Pressable>
+          )}
+          <Pressable onPress={() => router.push('/notifications')} style={[ui.row, user.role !== 'it_admin' && ui.rowDivider]}>
             <Feather name="bell" size={18} color={colors.ink} />
             <Text style={[ui.title, { flex: 1 }]}>Notifications</Text>
             <Feather name="chevron-right" size={16} color={colors.placeholder} />
