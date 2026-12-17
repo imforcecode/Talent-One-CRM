@@ -40,13 +40,30 @@ const HR_ITEMS: Item[] = [
   { icon: 'zap', label: 'Smart Helpers', href: '/helpers' },
 ]
 
-const MANAGEMENT_ITEMS: Item[] = [{ icon: 'radio', label: 'Companies hiring', href: '/hiring' }, { icon: 'bar-chart-2', label: 'Reports', href: '/reports' }, { icon: 'file-text', label: 'SLA proposals', href: '/proposals' }, ...RECRUITMENT_ITEMS]
+const MANAGEMENT_ITEMS: Item[] = [
+  { icon: 'file-text', label: 'SLA proposals', href: '/proposals' },
+  { icon: 'radio', label: 'Companies hiring', href: '/hiring' },
+  { icon: 'bar-chart-2', label: 'Reports', href: '/reports' },
+  { icon: 'send', label: 'Campaigns', href: '/campaigns' },
+  { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
+  { icon: 'phone', label: 'Calls', href: '/calls' },
+  { icon: 'grid', label: 'Dialler', href: '/dialler' },
+  { icon: 'zap', label: 'Smart Helpers', href: '/helpers' },
+  { icon: 'award', label: 'Leaderboard', href: '/leaderboard' },
+]
+
+const IT_ITEMS: Item[] = [
+  { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
+  { icon: 'phone', label: 'Calls', href: '/calls' },
+  { icon: 'grid', label: 'Dialler', href: '/dialler' },
+  { icon: 'zap', label: 'Smart Helpers', href: '/helpers' },
+]
 
 export function MoreScreen() {
   const router = useRouter()
   const user = useUser()
   const { signOut } = useSession()
-  const ITEMS = user.role === 'sales' ? SALES_ITEMS : user.role === 'hr' ? HR_ITEMS : user.role === 'management' ? MANAGEMENT_ITEMS : RECRUITMENT_ITEMS
+  const ITEMS = user.role === 'sales' ? SALES_ITEMS : user.role === 'hr' ? HR_ITEMS : user.role === 'management' ? MANAGEMENT_ITEMS : user.role === 'it_admin' ? IT_ITEMS : RECRUITMENT_ITEMS
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: 16 }}>

@@ -15,6 +15,7 @@ import { isJobAction, jobsReducer, type JobAction } from './jobs'
 import { isScoutAction, scoutReducer, type ScoutAction } from './scout'
 import { SLA_PROPOSALS, isSlaAction, slaReducer, type SlaAction, type SlaProposal } from './sla'
 import { HR_EVENTS, HR_ME, HR_MESSAGES, HR_SIGNATURE, HR_TASKS, JOB_SIGNALS } from './scout-data'
+import { IT_EVENTS, IT_ME, IT_MESSAGES, IT_SIGNATURE, IT_TASKS, MGMT_EVENTS, MGMT_ME, MGMT_MESSAGES, MGMT_SIGNATURE, MGMT_TASKS } from './office-data'
 import { isSalesAction, logToLinks, salesLinkLabel, salesReducer, type SalesAction } from './sales'
 import type {
   Campaign, Client, JobSignal, Lead, Recipient, User,
@@ -97,6 +98,21 @@ export function initialStateFor(user: Pick<User, 'id' | 'name' | 'role' | 'title
       tasks: HR_TASKS,
       calls: [],
       account: { ...base.account, signature, callerId: '+27 31 555 0130' },
+    }
+  }
+  if (user.role === 'management' || user.role === 'it_admin') {
+    const mgmt = user.role === 'management'
+    const seedMe = mgmt ? MGMT_ME : IT_ME
+    const signature = user.email === seedMe.email ? (mgmt ? MGMT_SIGNATURE : IT_SIGNATURE) : `Kind regards,\n${user.name}\n${user.title} · Talent One`
+    return {
+      ...base,
+      me: { name: user.name, email: user.email },
+      userId: user.id,
+      messages: mgmt ? MGMT_MESSAGES : IT_MESSAGES,
+      events: mgmt ? MGMT_EVENTS : IT_EVENTS,
+      tasks: mgmt ? MGMT_TASKS : IT_TASKS,
+      calls: [],
+      account: { ...base.account, signature, callerId: mgmt ? '+27 31 555 0100' : '+27 31 555 0190' },
     }
   }
   if (user.role !== 'sales') return base

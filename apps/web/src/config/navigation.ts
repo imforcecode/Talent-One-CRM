@@ -84,7 +84,7 @@ export const NAV_SECTIONS_BY_ROLE: Record<Role, NavSection[]> = {
   it_admin: [
     { items: [P.dashboard] },
     { title: 'Administration', items: [P.users, P.permissions, P.audit] },
-    { title: 'Workspace', items: [P.calls] },
+    { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
     { title: 'Insights', items: [P.helpers] },
   ],
 }

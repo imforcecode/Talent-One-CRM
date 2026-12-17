@@ -11,14 +11,14 @@ type Tab = { name: string; title: string; icon: IconName; roles: Role[] }
 const ALL: Role[] = ['recruitment', 'sales', 'hr', 'management', 'it_admin']
 
 // Every tab file has to be listed; the ones a role doesn't use are hidden with href: null.
-// Candidates and Matches stay with Recruitment: HR and Sales never see CVs.
+// Candidates and Matches are Recruitment's alone: no other department sees CVs.
 const TABS: Tab[] = [
   { name: 'index', title: 'Home', icon: 'home', roles: ALL },
-  { name: 'candidates', title: 'Candidates', icon: 'users', roles: ['recruitment', 'management'] },
-  { name: 'matches', title: 'Matches', icon: 'heart', roles: ['recruitment', 'management'] },
+  { name: 'candidates', title: 'Candidates', icon: 'users', roles: ['recruitment'] },
+  { name: 'matches', title: 'Matches', icon: 'heart', roles: ['recruitment'] },
   { name: 'hiring', title: 'Hiring', icon: 'radio', roles: ['hr'] },
-  { name: 'leads', title: 'Leads', icon: 'target', roles: ['sales', 'hr'] },
-  { name: 'clients', title: 'Clients', icon: 'briefcase', roles: ['sales'] },
+  { name: 'leads', title: 'Leads', icon: 'target', roles: ['sales', 'hr', 'management'] },
+  { name: 'clients', title: 'Clients', icon: 'briefcase', roles: ['sales', 'management'] },
   { name: 'inbox', title: 'Inbox', icon: 'mail', roles: ALL },
   { name: 'more', title: 'More', icon: 'menu', roles: ALL },
 ]
