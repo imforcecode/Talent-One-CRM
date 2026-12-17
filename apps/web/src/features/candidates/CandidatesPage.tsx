@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
+import { can } from '@shared/permissions'
+import { useUser } from '../../auth/session'
 import { Plus } from 'lucide-react'
 import { CANDIDATE_STATUSES, STATUS_TONE, filterCandidates } from '@shared/recruitment'
 import type { CandidateStatus } from '@shared/types'
@@ -16,7 +18,11 @@ export function CandidatesPage() {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<CandidateStatus | 'All'>('All')
-  const [adding, setAdding] = useState(false)
+  const user = useUser()
+  const canAdd = can(user.role, 'candidates.add')
+  const [params, setParams] = useSearchParams()
+  const [adding, setAdding] = useState(() => canAdd && params.get('add') === '1')
+  const stopAdding = () => { setAdding(false); if (params.has('add')) setParams({}, { replace: true }) }
 
   const list = useMemo(() => filterCandidates(state.candidates, { query, status }), [state.candidates, query, status])
   const open = (id: string) => navigate(`/candidates/${id}`)
@@ -26,7 +32,7 @@ export function CandidatesPage() {
       <PageHeader
         title="Candidates"
         subtitle={`${state.candidates.length} people in your talent pool`}
-        actions={<Button variant="primary" onClick={() => setAdding(true)}><Plus size={15} /> Add candidate</Button>}
+        actions={canAdd ? <Button variant="primary" onClick={() => setAdding(true)}><Plus size={15} /> Add candidate</Button> : undefined}
       />
 
       <div className="flex flex-col lg:flex-row gap-3 lg:items-center mb-4">
@@ -95,7 +101,7 @@ export function CandidatesPage() {
         )}
       </Card>
 
-      {adding && <AddCandidateDialog onClose={() => setAdding(false)} onAdded={(id) => navigate(`/candidates/${id}`)} />}
+      {adding && canAdd && <AddCandidateDialog onClose={stopAdding} onAdded={(id) => navigate(`/candidates/${id}`)} />}
     </div>
   )
 }

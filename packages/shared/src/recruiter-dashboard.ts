@@ -10,6 +10,7 @@ import type {
   LeaderboardEntry,
   MatchResult,
   PipelineStage,
+  PipelineTrend,
   ReplyDraft,
   User,
 } from './types'
@@ -72,6 +73,20 @@ const PIPELINE: PipelineStage[] = [
   { id: 'placed', label: 'Placed', count: 5, color: '#15803D' },
 ]
 
+// Weekly counts per stage for the last 8 weeks. Colours follow the chart
+// palette's fixed categorical order (blue, orange, aqua, yellow, magenta),
+// checked for colour-blind separation; stage colours elsewhere are unchanged.
+const PIPELINE_TREND: PipelineTrend = {
+  weeks: ['26 Oct', '2 Nov', '9 Nov', '16 Nov', '23 Nov', '30 Nov', '7 Dec', '14 Dec'],
+  series: [
+    { id: 'sourced', label: 'Sourced', color: '#257de0', values: [18, 22, 19, 26, 24, 29, 27, 31] },
+    { id: 'screened', label: 'AI screened', color: '#f47230', values: [7, 9, 8, 11, 10, 12, 13, 14] },
+    { id: 'interview', label: 'Interview', color: '#00b894', values: [3, 4, 6, 5, 4, 7, 5, 6] },
+    { id: 'submitted', label: 'With client', color: '#f2a600', values: [2, 2, 3, 4, 3, 3, 4, 5] },
+    { id: 'placed', label: 'Placed', color: '#ee7fac', values: [1, 0, 2, 1, 2, 3, 2, 5] },
+  ],
+}
+
 const LEADERBOARD: LeaderboardEntry[] = [
   { id: 'l1', name: 'Sne Magubane', team: 'Recruitment', placements: 5, revenue: 'R 84,500' },
   { id: 'l2', name: 'Sibusiso Mkhize', team: 'Recruitment', placements: 4, revenue: 'R 61,900' },
@@ -101,6 +116,11 @@ export function getReplyDrafts(): ReplyDraft[] {
 
 export function getPipeline(): PipelineStage[] {
   return PIPELINE
+}
+
+/** Weekly pipeline counts per stage, for the dashboard's line chart. */
+export function getPipelineTrend(): PipelineTrend {
+  return PIPELINE_TREND
 }
 
 export function getLeaderboard(): LeaderboardEntry[] {

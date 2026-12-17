@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router'
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
-  daySummary, firstName, getAgenda, getJobs, getKpis, getLeaderboard, getNextUp, getPipeline,
+  daySummary, firstName, getAgenda, getJobs, getKpis, getLeaderboard, getNextUp, getPipelineTrend,
   greeting, longDate, searchTalent,
 } from '@shared/recruiter-dashboard'
 import { colors, tones } from '@shared/theme'
@@ -17,6 +17,7 @@ import { Toast } from '../../components/Toast'
 import { useUser } from '../../auth/session'
 import { unreadCount } from '@shared/notifications'
 import { KpiCards } from './KpiCards'
+import { PipelineChart } from './PipelineChart'
 
 const AGENDA_ICONS: Record<AgendaKind, React.ComponentProps<typeof Feather>['name']> = {
   call: 'phone', interview: 'video', review: 'briefcase', client: 'users',
@@ -59,8 +60,6 @@ export function DashboardScreen() {
     setOpen(null)
   }
 
-  const pipeline = getPipeline()
-  const maxStage = Math.max(...pipeline.map((s) => s.count))
 
   return (
     <SafeAreaView style={s.screen} edges={['top']}>
@@ -199,17 +198,9 @@ export function DashboardScreen() {
 
         {/* Pipeline */}
         <View style={s.section}>
-          <SectionHeader title="Pipeline this month" action="Board" onAction={() => router.push('/matches')} />
-          <Card style={{ padding: 16, flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
-            {pipeline.map((p) => (
-              <View key={p.id} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-                <Text style={s.stageCount}>{p.count}</Text>
-                <View style={s.stageTrack}>
-                  <View style={{ height: `${Math.max(8, (p.count / maxStage) * 100)}%`, backgroundColor: p.color, borderRadius: 8 }} />
-                </View>
-                <Text style={s.stageLabel} numberOfLines={1} adjustsFontSizeToFit>{p.label}</Text>
-              </View>
-            ))}
+          <SectionHeader title="Pipeline, last 8 weeks" action="Board" onAction={() => router.push('/matches')} />
+          <Card style={{ padding: 16 }}>
+            <PipelineChart trend={getPipelineTrend()} />
           </Card>
         </View>
 
@@ -288,9 +279,6 @@ const s = StyleSheet.create({
   fitFill: { height: 5, borderRadius: 3, backgroundColor: colors.accent },
   smallButton: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface },
   smallButtonText: { fontSize: 12.5, fontWeight: '600', color: colors.ink },
-  stageCount: { fontSize: 17, fontWeight: '700', color: colors.ink },
-  stageTrack: { width: '100%', height: 80, borderRadius: 8, backgroundColor: '#F5F3EF', justifyContent: 'flex-end', overflow: 'hidden' },
-  stageLabel: { fontSize: 10.5, color: colors.textMuted, textAlign: 'center' },
   rank: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   rankText: { fontSize: 11.5, fontWeight: '600', color: colors.ink },
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },

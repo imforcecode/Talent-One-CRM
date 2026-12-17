@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useRecruitment } from '../../state/recruitment'
+import { useUser } from '../../auth/session'
 import { useToast } from '../../components/Toast'
 import { Dialog } from '../../components/Dialog'
 import { Field, TextInput } from '../../components/form'
@@ -9,6 +10,7 @@ const EMPTY = { name: '', headline: '', location: '', email: '', phone: '', skil
 
 export function AddCandidateDialog({ onClose, onAdded }: { onClose: () => void; onAdded: (id: string) => void }) {
   const { dispatch } = useRecruitment()
+  const user = useUser()
   const toast = useToast()
   const [form, setForm] = useState(EMPTY)
   const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
@@ -23,6 +25,7 @@ export function AddCandidateDialog({ onClose, onAdded }: { onClose: () => void; 
     dispatch({
       type: 'addCandidate',
       id,
+      by: user.role,
       candidate: { ...form, skills: form.skills.split(',').map((s) => s.trim()).filter(Boolean) },
     })
     toast(`${form.name.trim()} added. A POPIA consent request was sent to ${form.email.trim()}`)
