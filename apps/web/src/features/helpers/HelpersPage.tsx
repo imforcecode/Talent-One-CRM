@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ScoutPreview } from '../hiring/ScoutPreview'
 import { Link } from 'react-router'
 import { Clock, FileText, Mail, Phone, Plus, Shield, Sparkles, Star, Target, Users, type LucideIcon } from 'lucide-react'
 import { ALL_HELPERS, buildShortlist, helperLogFor, helperStat, helpersFor, type Helper } from '@shared/insights'
@@ -16,7 +17,7 @@ export function HelpersPage() {
   const { state } = useRecruitment()
   const { role } = useUser()
   const helpers = helpersFor(role)
-  const featured = role === 'sales' ? 'lead-spotter' : 'shortlist-builder'
+  const featured = role === 'sales' ? 'lead-spotter' : role === 'recruitment' ? 'shortlist-builder' : 'job-scout'
   const on = helpers.filter((h) => state.helpersOn[h.id]).length
 
   return (
@@ -24,7 +25,7 @@ export function HelpersPage() {
       <PageHeader title="Smart Helpers" subtitle={`${on} of ${helpers.length} on · They do the busywork, and you approve anything that leaves the CRM`} />
       <div className="grid xl:grid-cols-[1fr_360px] gap-4 items-start">
         <div className="space-y-4 min-w-0">
-          {role === 'sales' ? <LeadSpotter toggle={<Toggle id="lead-spotter" />} /> : <ShortlistBuilder />}
+          {role === 'sales' ? <LeadSpotter toggle={<Toggle id="lead-spotter" />} /> : role === 'recruitment' ? <ShortlistBuilder /> : <ScoutPreview toggle={<Toggle id="job-scout" />} />}
           <div className="grid md:grid-cols-2 gap-4">
             {helpers.filter((h) => h.id !== featured).map((h) => <HelperCard key={h.id} helper={h} />)}
           </div>

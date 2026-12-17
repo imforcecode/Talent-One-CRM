@@ -94,7 +94,8 @@ function CallSheet({ setup, onLogged, onClose }: { setup: CallSetup; onLogged: (
     setMinimised(false)
   }
 
-  const contact = findContact(setup.number)
+  const { state } = useRecruitment()
+  const contact = findContact(setup.number, phoneBookFor(state))
   const full = setup.name || contact?.name || formatNumber(setup.number)
   const [name, company] = full.split(' · ')
   const sub = company ?? contact?.detail ?? ''

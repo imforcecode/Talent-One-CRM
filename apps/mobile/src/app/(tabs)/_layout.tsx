@@ -2,24 +2,29 @@ import { Feather } from '@expo/vector-icons'
 import { Tabs } from 'expo-router/js-tabs'
 import { colors } from '@shared/theme'
 import { useUser } from '../../auth/session'
+import type { Role } from '@shared/types'
 
 type IconName = React.ComponentProps<typeof Feather>['name']
 
-type Tab = { name: string; title: string; icon: IconName; sales: boolean; recruitment: boolean }
+type Tab = { name: string; title: string; icon: IconName; roles: Role[] }
+
+const ALL: Role[] = ['recruitment', 'sales', 'hr', 'management', 'it_admin']
 
 // Every tab file has to be listed; the ones a role doesn't use are hidden with href: null.
+// Candidates and Matches stay with Recruitment: HR and Sales never see CVs.
 const TABS: Tab[] = [
-  { name: 'index', title: 'Home', icon: 'home', sales: true, recruitment: true },
-  { name: 'candidates', title: 'Candidates', icon: 'users', sales: false, recruitment: true },
-  { name: 'matches', title: 'Matches', icon: 'heart', sales: false, recruitment: true },
-  { name: 'leads', title: 'Leads', icon: 'target', sales: true, recruitment: false },
-  { name: 'clients', title: 'Clients', icon: 'briefcase', sales: true, recruitment: false },
-  { name: 'inbox', title: 'Inbox', icon: 'mail', sales: true, recruitment: true },
-  { name: 'more', title: 'More', icon: 'menu', sales: true, recruitment: true },
+  { name: 'index', title: 'Home', icon: 'home', roles: ALL },
+  { name: 'candidates', title: 'Candidates', icon: 'users', roles: ['recruitment', 'management'] },
+  { name: 'matches', title: 'Matches', icon: 'heart', roles: ['recruitment', 'management'] },
+  { name: 'hiring', title: 'Hiring', icon: 'radio', roles: ['hr'] },
+  { name: 'leads', title: 'Leads', icon: 'target', roles: ['sales', 'hr'] },
+  { name: 'clients', title: 'Clients', icon: 'briefcase', roles: ['sales'] },
+  { name: 'inbox', title: 'Inbox', icon: 'mail', roles: ALL },
+  { name: 'more', title: 'More', icon: 'menu', roles: ALL },
 ]
 
 export default function TabsLayout() {
-  const sales = useUser().role === 'sales'
+  const role = useUser().role
   return (
     <Tabs
       screenOptions={{
@@ -35,7 +40,7 @@ export default function TabsLayout() {
         <Tabs.Screen
           key={t.name}
           name={t.name}
-          options={{ title: t.title, href: (sales ? t.sales : t.recruitment) ? undefined : null, tabBarIcon: ({ color, size }) => <Feather name={t.icon} color={String(color)} size={size - 2} /> }}
+          options={{ title: t.title, href: t.roles.includes(role) ? undefined : null, tabBarIcon: ({ color, size }) => <Feather name={t.icon} color={String(color)} size={size - 2} /> }}
         />
       ))}
     </Tabs>

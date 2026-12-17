@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import {
   Bell, Briefcase, Building2, CalendarCheck, Target, ChevronDown, LogOut, Mail, Phone, Search, Settings, User, Users, Video,
+  Radar,
 } from 'lucide-react'
 import { TODAY } from '@shared/comms-data'
 import { SEARCH_GROUPS, searchAll, type SearchHit, type SearchKind } from '@shared/search'
@@ -27,7 +28,7 @@ function useDismiss(open: boolean, close: () => void) {
 
 const HIT_ICON: Record<SearchKind, typeof Users> = { candidate: Users, job: Briefcase, lead: Target, client: Building2, message: Mail, call: Phone }
 
-const PLACEHOLDER: Partial<Record<string, string>> = { sales: 'Search leads, clients, emails, calls…' }
+const PLACEHOLDER: Partial<Record<string, string>> = { sales: 'Search leads, clients, emails, calls…', hr: 'Search leads, emails, calls…', management: 'Search leads, clients, emails, calls…', it_admin: 'Search emails, calls…' }
 
 // ---------------------------------------------------------------- Search
 
@@ -117,21 +118,22 @@ export function GlobalSearch() {
 
 // ---------------------------------------------------------- Notifications
 
-const NOTE_ICON: Record<NotifyKind, typeof Bell> = { email: Mail, interviews: Video, tasks: CalendarCheck, calls: Phone }
+const NOTE_ICON: Record<NotifyKind, typeof Bell> = { email: Mail, interviews: Video, tasks: CalendarCheck, calls: Phone, signals: Radar }
 
 export function NotificationsMenu() {
   const { state, dispatch } = useRecruitment()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const ref = useDismiss(open, () => setOpen(false))
-  const list = notificationsFor(state, TODAY)
+  const role = useUser().role
+  const list = notificationsFor(state, TODAY, role)
   const unread = list.filter((n) => !state.readNotifications.includes(n.id))
 
   function openNote(n: AppNotification) {
     dispatch({ type: 'markNotificationsRead', ids: [n.id] })
     setOpen(false)
     const t = n.target
-    navigate(t.kind === 'message' ? `/inbox?m=${t.id}` : t.kind === 'interview' ? `/interviews/${t.id}` : t.kind === 'call' ? `/calls/${t.id}` : t.kind === 'lead' ? `/leads/${t.id}` : '/calendar')
+    navigate(t.kind === 'message' ? `/inbox?m=${t.id}` : t.kind === 'interview' ? `/interviews/${t.id}` : t.kind === 'call' ? `/calls/${t.id}` : t.kind === 'lead' ? `/leads/${t.id}` : t.kind === 'signal' ? `/hiring?s=${t.id}` : '/calendar')
   }
 
   return (

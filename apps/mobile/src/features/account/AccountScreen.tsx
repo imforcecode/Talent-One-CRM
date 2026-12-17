@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native'
 import { Feather } from '@expo/vector-icons'
-import { NOTIFY_KINDS } from '@shared/notifications'
+import { notifyKindsFor } from '@shared/notifications'
 import { RECORDING_NOTICE } from '@shared/dialler'
 import { colors } from '@shared/theme'
 import type { Role } from '@shared/types'
@@ -39,7 +39,7 @@ export function AccountScreen() {
       <View>
         <SectionHeader title="Notifications" />
         <Card>
-          {NOTIFY_KINDS.map((k, i) => (
+          {notifyKindsFor(user.role).map((k, i) => (
             <View key={k.kind} style={[ui.row, i > 0 && ui.rowDivider]}>
               <View style={{ flex: 1 }}>
                 <Text style={ui.title}>{k.label}</Text>

@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Building2, LogOut, Mic, Phone, ShieldCheck } from 'lucide-react'
-import { NOTIFY_KINDS } from '@shared/notifications'
+import { notifyKindsFor } from '@shared/notifications'
 import { RECORDING_NOTICE } from '@shared/dialler'
 import { ROLE_LABELS } from '../config/navigation'
 import { useRecruitment } from '../state/recruitment'
@@ -49,7 +49,7 @@ export function AccountPage() {
           <Card>
             <CardHeader title="Notifications" />
             <ul className="px-5 pb-3">
-              {NOTIFY_KINDS.map((k) => {
+              {notifyKindsFor(user.role).map((k) => {
                 const on = state.account.notify[k.kind]
                 return (
                   <li key={k.kind} className="flex items-center gap-4 py-3 border-t border-[#ECEAE6] first:border-t-0">

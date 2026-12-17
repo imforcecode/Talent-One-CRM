@@ -4,9 +4,11 @@
 
 import type { Role } from './types'
 
-export type Permission = 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send'
+export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view'
 
 const MATRIX: Record<Permission, Role[]> = {
+  /** Candidates and CVs: Recruitment, and managers who oversee it. Never HR or Sales. */
+  'candidates.view': ['recruitment', 'management'],
   /** Only recruiters bring new people into the talent pool. */
   'candidates.add': ['recruitment'],
   /** Only recruiters create, edit, delete and share job posts. */
@@ -15,6 +17,8 @@ const MATRIX: Record<Permission, Role[]> = {
   'leads.add': ['sales', 'hr', 'management'],
   /** Bulk email goes out under Sales's or a manager's name only. */
   'campaigns.send': ['sales', 'management'],
+  /** Companies found hiring online, for HR and Sales to approach. */
+  'signals.view': ['hr', 'sales', 'management'],
 }
 
 export function can(role: Role | undefined, permission: Permission): boolean {
@@ -22,8 +26,10 @@ export function can(role: Role | undefined, permission: Permission): boolean {
 }
 
 export const PERMISSION_DENIED: Record<Permission, string> = {
+  'candidates.view': 'Candidates and CVs are only open to Recruitment.',
   'candidates.add': 'Only recruiters can add candidates.',
   'jobs.manage': 'Only recruiters can change or share job posts.',
   'leads.add': 'Only Sales, HR and managers can add leads.',
   'campaigns.send': 'Only Sales and managers can send campaigns.',
+  'signals.view': 'Only HR, Sales and managers see companies hiring.',
 }

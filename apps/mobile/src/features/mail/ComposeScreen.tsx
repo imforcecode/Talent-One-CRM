@@ -1,4 +1,6 @@
 import { accountSignature } from '@shared/recruitment'
+import { outreachFor } from '@shared/scout'
+import { useUser } from '../../auth/session'
 import { linksForEmail } from '@shared/sales'
 import { useMemo, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
@@ -21,7 +23,8 @@ const nowStamp = () => `${TODAY}T${new Date().toTimeString().slice(0, 5)}`
 
 /** New mail, reply, forward or an opened draft. Closing keeps your work in Drafts. */
 export function ComposeScreen() {
-  const params = useLocalSearchParams<{ draft?: string; mode?: ReplyMode; source?: string; to?: string }>()
+  const params = useLocalSearchParams<{ draft?: string; mode?: ReplyMode; source?: string; to?: string; signal?: string }>()
+  const user = useUser()
   const { state, dispatch } = useRecruitment()
   const router = useRouter()
   const toast = useToast()
@@ -34,6 +37,11 @@ export function ComposeScreen() {
     const id = `m-${Date.now()}`
     if (source && params.mode) {
       return { id, draft: composeFrom(source, params.mode, accountSignature(state.account), state.me), title: params.mode === 'forward' ? 'Forward' : params.mode === 'replyAll' ? 'Reply all' : 'Reply', existing: false }
+    }
+    const signal = params.signal ? state.signals.find((s) => s.id === params.signal) : undefined
+    if (signal) {
+      const pitch = outreachFor(signal, { name: user.name, title: user.title, phone: state.account.callerId })
+      return { id, draft: { ...emptyDraft([{ name: signal.contact.name, email: signal.contact.email }], [], accountSignature(state.account)), subject: pitch.emailSubject, body: pitch.emailBody }, title: 'New email', existing: false }
     }
     const to = params.to ? [contacts.find((c) => c.email === params.to) ?? { name: '', email: params.to }] : []
     const candidate = state.candidates.find((c) => c.email === params.to)
