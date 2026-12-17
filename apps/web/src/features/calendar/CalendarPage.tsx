@@ -8,6 +8,8 @@ import { useRecruitment } from '../../state/recruitment'
 import { PageHeader } from '../../components/PageHeader'
 import { Button, Card } from '../../components/ui'
 import { TasksCard } from './TasksCard'
+import { can } from '@shared/permissions'
+import { canOpen } from '../../config/navigation'
 import { useUser } from '../../auth/session'
 import { BookMeetingDialog } from '../sales/BookMeetingDialog'
 
@@ -19,16 +21,16 @@ export function CalendarPage() {
   const [day, setDay] = useState(TODAY)
   const week = weekOf(day)
   const openEvent = (e: CalendarEvent) => {
-    if (e.interviewId) navigate(`/interviews/${e.interviewId}`)
+    if (e.interviewId && can(role, 'candidates.view')) navigate(`/interviews/${e.interviewId}`)
     const sales = e.links.find((l) => l.kind === 'lead' || l.kind === 'client')
-    if (sales) navigate(`/${sales.kind}s/${sales.id}`)
+    if (sales && canOpen(role, `/${sales.kind}s`)) navigate(`/${sales.kind}s/${sales.id}`)
   }
   const todays = eventsOn(state, day)
 
   return (
     <div className="max-w-375 mx-auto">
       <PageHeader title="Calendar & Tasks" subtitle="Synced with your Microsoft 365 calendar"
-        actions={role === 'sales'
+        actions={!can(role, 'candidates.view')
           ? <Button variant="primary" onClick={() => setBooking(true)}>Book a meeting</Button>
           : <Button variant="primary" onClick={() => navigate('/interviews?schedule=1')}>Schedule interview</Button>} />
       {booking && <BookMeetingDialog onClose={() => setBooking(false)} />}

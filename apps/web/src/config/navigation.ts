@@ -5,6 +5,7 @@ import {
 } from 'lucide-react'
 
 import type { Role } from '@shared/types'
+import { can, type Permission } from '@shared/permissions'
 
 export type { Role }
 
@@ -114,3 +115,24 @@ export const NAV_TINT: Partial<Record<string, { bg: string; fg: string }>> = {
 }
 
 export const ALL_PAGES: NavItem[] = Object.values(PAGES)
+
+/**
+ * Can this role open the page at this address? Only pages in the role's own
+ * menu (and their detail pages) are allowed, so typing an address or
+ * following an old link never shows another department's screens.
+ */
+export function canOpen(role: Role, path: string): boolean {
+  const base = '/' + (path.split('?')[0]!.split('/')[1] ?? '')
+  if (base === '/' || base === '/account') return true
+  if (NAV_BY_ROLE[role].some((p) => p.path === base || (base === '/admin' && p.path.startsWith('/admin/')))) return true
+  // Pages a role may open from a link even though they're not in its menu yet.
+  // Recruitment opens the client a won deal was handed over with.
+  if (base === '/clients' && role === 'recruitment') return true
+  const perm = BY_PERMISSION[base]
+  return !!perm && can(role, perm)
+}
+
+const BY_PERMISSION: Record<string, Permission> = {
+  '/candidates': 'candidates.view', '/jobs': 'candidates.view', '/matches': 'candidates.view', '/interviews': 'candidates.view',
+  '/clients': 'leads.edit', '/campaigns': 'campaigns.send',
+}

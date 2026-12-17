@@ -6,10 +6,15 @@ import type { LinkRef } from '@shared/types'
 const PATH: Record<LinkRef['kind'], string> = { candidate: '/candidates', job: '/jobs', lead: '/leads', client: '/clients' }
 const ICON = { candidate: User, job: Briefcase, lead: Target, client: Building2 }
 import { useRecruitment } from '../state/recruitment'
+import { useUser } from '../auth/session'
+import { canOpen } from '../config/navigation'
 
 /** Small chips that open the candidate, job, lead or client a record is about. */
 export function LinkChips({ links }: { links: LinkRef[] }) {
   const { state } = useRecruitment()
+  const { role } = useUser()
+  // Leave out records this department can't open (HR never sees candidates or jobs).
+  links = links.filter((l) => canOpen(role, PATH[l.kind]))
   if (links.length === 0) return null
   return (
     <div className="flex flex-wrap gap-1.5">
