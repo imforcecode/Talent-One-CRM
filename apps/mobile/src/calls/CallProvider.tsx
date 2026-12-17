@@ -3,8 +3,8 @@ import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Feather } from '@expo/vector-icons'
 import { TODAY } from '@shared/comms-data'
-import { AUTO_RECORD, KEYPAD, RECORDING_NOTICE, findContact, formatNumber, phoneBook, sampleIncoming, type CallResult, type CallSetup } from '@shared/dialler'
-import { clock } from '@shared/recruitment'
+import { AUTO_RECORD, KEYPAD, RECORDING_NOTICE, findContact, formatNumber, sampleIncoming, type CallResult, type CallSetup } from '@shared/dialler'
+import { clock, phoneBookFor } from '@shared/recruitment'
 import { useRecruitment } from '../state/recruitment'
 import { useToast } from '../components/Toast'
 
@@ -39,9 +39,9 @@ export function CallProvider({ children }: { children: ReactNode }) {
   }, [call, toast])
 
   const dial = useCallback((number: string, name?: string) => {
-    const contact = findContact(number, phoneBook(state.candidates))
+    const contact = findContact(number, phoneBookFor(state))
     start({ id: `call-${Date.now()}`, direction: 'Outgoing', name: name ?? contact?.name ?? '', number })
-  }, [start, state.candidates])
+  }, [start, state])
 
   const testIncoming = useCallback(() => start(sampleIncoming()), [start])
 

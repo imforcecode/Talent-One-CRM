@@ -1,33 +1,38 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { FileText, Mail, Phone, Plus, Shield, Sparkles, Star, Users, type LucideIcon } from 'lucide-react'
-import { HELPERS, HELPER_LOG, buildShortlist, helperStat, type Helper } from '@shared/insights'
+import { Clock, FileText, Mail, Phone, Plus, Shield, Sparkles, Star, Target, Users, type LucideIcon } from 'lucide-react'
+import { ALL_HELPERS, buildShortlist, helperLogFor, helperStat, helpersFor, type Helper } from '@shared/insights'
+import { useUser } from '../../auth/session'
+import { LeadSpotter } from '../sales/LeadSpotter'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
 import { PageHeader } from '../../components/PageHeader'
 import { Select } from '../../components/form'
 import { Avatar, Button, Card, CardHeader, Pill } from '../../components/ui'
 
-const ICONS: Record<Helper['icon'], LucideIcon> = { file: FileText, mail: Mail, users: Users, phone: Phone, star: Star, shield: Shield }
+const ICONS: Record<Helper['icon'], LucideIcon> = { file: FileText, mail: Mail, users: Users, phone: Phone, star: Star, shield: Shield, target: Target, clock: Clock }
 
 export function HelpersPage() {
   const { state } = useRecruitment()
-  const on = HELPERS.filter((h) => state.helpersOn[h.id]).length
+  const { role } = useUser()
+  const helpers = helpersFor(role)
+  const featured = role === 'sales' ? 'lead-spotter' : 'shortlist-builder'
+  const on = helpers.filter((h) => state.helpersOn[h.id]).length
 
   return (
     <div className="max-w-375 mx-auto">
-      <PageHeader title="Smart Helpers" subtitle={`${on} of ${HELPERS.length} on · They do the busywork, and you approve anything that leaves the CRM`} />
+      <PageHeader title="Smart Helpers" subtitle={`${on} of ${helpers.length} on · They do the busywork, and you approve anything that leaves the CRM`} />
       <div className="grid xl:grid-cols-[1fr_360px] gap-4 items-start">
         <div className="space-y-4 min-w-0">
-          <ShortlistBuilder />
+          {role === 'sales' ? <LeadSpotter toggle={<Toggle id="lead-spotter" />} /> : <ShortlistBuilder />}
           <div className="grid md:grid-cols-2 gap-4">
-            {HELPERS.filter((h) => h.id !== 'shortlist-builder').map((h) => <HelperCard key={h.id} helper={h} />)}
+            {helpers.filter((h) => h.id !== featured).map((h) => <HelperCard key={h.id} helper={h} />)}
           </div>
         </div>
         <Card>
           <CardHeader title="What they did recently" />
           <ol className="px-5 pb-5 space-y-3">
-            {HELPER_LOG.map((l) => (
+            {helperLogFor(role).map((l) => (
               <li key={l.id} className="flex gap-3">
                 <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#4F46E5] shrink-0" />
                 <div>
@@ -116,11 +121,11 @@ function HelperCard({ helper: h }: { helper: Helper }) {
   )
 }
 
-function Toggle({ id }: { id: Helper['id'] }) {
+export function Toggle({ id }: { id: Helper['id'] }) {
   const { state, dispatch } = useRecruitment()
   const toast = useToast()
   const on = state.helpersOn[id]
-  const name = HELPERS.find((h) => h.id === id)!.name
+  const name = ALL_HELPERS.find((h) => h.id === id)!.name
   return (
     <button type="button" role="switch" aria-checked={on} aria-label={`${name} ${on ? 'on' : 'off'}`}
       onClick={() => { dispatch({ type: 'toggleHelper', helperId: id }); toast(`${name} turned ${on ? 'off' : 'on'}`) }}

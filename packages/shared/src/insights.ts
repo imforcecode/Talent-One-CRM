@@ -2,22 +2,25 @@
 // When the API exists, the helper stats come from the job queue and the
 // leaderboard from placements and invoices.
 
+import { TODAY } from './comms-data'
 import type { RecruitmentState } from './recruitment'
-import type { Candidate } from './types'
+import type { Candidate, Lead, Role } from './types'
 
 // ---------------------------------------------------------------------------
 // Smart Helpers
 
-export type HelperId = 'cv-screener' | 'reply-drafter' | 'shortlist-builder' | 'call-summariser' | 'scorecard-nudge' | 'consent-watcher'
+export type HelperId =
+  | 'cv-screener' | 'reply-drafter' | 'shortlist-builder' | 'call-summariser' | 'scorecard-nudge' | 'consent-watcher'
+  | 'lead-spotter' | 'follow-up-nudge' | 'proposal-drafter' | 'optout-watcher'
 
 export interface Helper {
   id: HelperId
   name: string
   /** Icon name, mapped to an icon set by each app. */
-  icon: 'file' | 'mail' | 'users' | 'phone' | 'star' | 'shield'
+  icon: 'file' | 'mail' | 'users' | 'phone' | 'star' | 'shield' | 'target' | 'clock'
   description: string
   /** Where "Open" goes, if anywhere. */
-  path?: '/inbox' | '/calls' | '/interviews' | '/candidates'
+  path?: '/inbox' | '/calls' | '/interviews' | '/candidates' | '/leads' | '/campaigns'
   lastRun: string
 }
 
@@ -30,7 +33,27 @@ export const HELPERS: Helper[] = [
   { id: 'consent-watcher', name: 'POPIA consent watcher', icon: 'shield', lastRun: 'Daily 06:00', description: 'Asks candidates to renew consent before it expires and blocks sharing anyone without it.' },
 ]
 
+export const SALES_HELPERS: Helper[] = [
+  { id: 'lead-spotter', name: 'Lead spotter', icon: 'target', path: '/leads', lastRun: '07:50', description: 'Searches new leads and the ones HR and managers hand over. Shows the phone number first, and drafts an email when there is none.' },
+  { id: 'reply-drafter', name: 'Reply drafter', icon: 'mail', path: '/inbox', lastRun: '08:40', description: 'Drafts replies to client and lead mail. Nothing is sent until you check it.' },
+  { id: 'call-summariser', name: 'Call summariser', icon: 'phone', path: '/calls', lastRun: '10:58', description: 'Turns every recorded call into a transcript, a summary and follow-ups, and adds it to the lead.' },
+  { id: 'follow-up-nudge', name: 'Follow-up reminders', icon: 'clock', path: '/leads', lastRun: 'Daily 07:00', description: 'Reminds you about next steps that are due, and leads that have none.' },
+  { id: 'proposal-drafter', name: 'Proposal drafter', icon: 'file', lastRun: 'On demand', description: 'Turns a qualified lead into a first-draft proposal with our rates and guarantee terms.' },
+  { id: 'optout-watcher', name: 'POPIA opt-out watcher', icon: 'shield', path: '/campaigns', lastRun: 'Daily 06:00', description: 'Leaves out anyone who opted out of marketing email, and adds an unsubscribe line to every campaign.' },
+]
+
+/** The helpers each department sees. */
+export function helpersFor(role: Role): Helper[] {
+  return role === 'sales' ? SALES_HELPERS : HELPERS
+}
+
+export const ALL_HELPERS: Helper[] = [...HELPERS, ...SALES_HELPERS.filter((h) => !HELPERS.some((x) => x.id === h.id))]
+
 export const initialHelpersOn: Record<HelperId, boolean> = {
+  'lead-spotter': true,
+  'follow-up-nudge': true,
+  'proposal-drafter': true,
+  'optout-watcher': true,
   'shortlist-builder': true,
   'cv-screener': true,
   'reply-drafter': true,
@@ -54,6 +77,19 @@ export function helperStat(state: RecruitmentState, id: HelperId): string {
       return `${n} upcoming ${n === 1 ? 'interview' : 'interviews'} to follow up`
     }
     case 'consent-watcher': return `${state.candidates.length} candidates, none expiring this month`
+    case 'lead-spotter': {
+      const n = state.leads.filter((l) => l.ownerId === state.userId && l.stage === 'new').length
+      return `${n} new ${n === 1 ? 'lead' : 'leads'} to work`
+    }
+    case 'follow-up-nudge': {
+      const n = state.leads.filter((l) => l.ownerId === state.userId && l.stage !== 'won' && l.stage !== 'lost' && l.nextDue && l.nextDue <= TODAY).length
+      return n === 0 ? 'Nothing due' : `${n} follow-${n === 1 ? 'up' : 'ups'} due`
+    }
+    case 'proposal-drafter': {
+      const n = state.leads.filter((l) => l.ownerId === state.userId && l.stage === 'qualified').length
+      return `${n} qualified ${n === 1 ? 'lead' : 'leads'} ready for a proposal`
+    }
+    case 'optout-watcher': return '2 contacts opted out, left out of campaigns'
   }
 }
 
@@ -64,6 +100,34 @@ export const HELPER_LOG = [
   { id: 'h4', helper: 'POPIA consent watcher', text: 'Sent a consent request to Ayanda Phiri.', when: 'Yesterday' },
   { id: 'h5', helper: 'Scorecard reminders', text: 'Reminded you to score Bongani Khumalo.', when: '8 Dec' },
 ]
+
+export const SALES_HELPER_LOG = [
+  { id: 's1', helper: 'Lead spotter', text: 'Picked up 2 leads handed over by Naledi Khumalo.', when: '07:50' },
+  { id: 's2', helper: 'Call summariser', text: 'Summarised your call with Derrick van Wyk and added it to Karoo Freightlines.', when: '10:58' },
+  { id: 's3', helper: 'Reply drafter', text: 'Drafted a reply to Zanele Khumalo at Highveld Forge Works.', when: '08:40' },
+  { id: 's4', helper: 'Follow-up reminders', text: 'Tugela Paper Mills follow-up is 2 days overdue.', when: '07:00' },
+  { id: 's5', helper: 'POPIA opt-out watcher', text: 'Left 2 opted-out contacts out of "Q1 artisan availability".', when: '8 Dec' },
+]
+
+export function helperLogFor(role: Role) {
+  return role === 'sales' ? SALES_HELPER_LOG : HELPER_LOG
+}
+
+/**
+ * Lead spotter: open leads matching the words typed, newest handoffs first.
+ * Each result says whether to call (there's a number) or email (there isn't).
+ */
+export function spotLeads(leads: Lead[], query: string): (Lead & { reach: 'call' | 'email' })[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  return leads
+    .filter((l) => l.stage !== 'won' && l.stage !== 'lost')
+    .filter((l) => {
+      const hay = [l.company, l.sector, l.city, l.contact.name, l.source, l.handedOverBy ?? '', l.roles].join(' ').toLowerCase()
+      return words.every((w) => hay.includes(w))
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((l) => ({ ...l, reach: l.contact.phone ? 'call' as const : 'email' as const }))
+}
 
 export interface ShortlistPick {
   candidate: Candidate

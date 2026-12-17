@@ -10,7 +10,10 @@ import { ME, SIGNATURE, senderName, type DraftInput, type SignatureParts } from 
 import type { NotifyKind } from './notifications'
 import { findContact, formatNumber, phoneBook, type CallResult } from './dialler'
 import { can } from './permissions'
+import { CAMPAIGNS, CLIENTS, LEADS, SALES_CALLS, SALES_EVENTS, SALES_ME, SALES_MESSAGES, SALES_SIGNATURE, SALES_TASKS } from './sales-data'
+import { isSalesAction, logToLinks, salesLinkLabel, salesReducer, type SalesAction } from './sales'
 import type {
+  Campaign, Client, Lead, Recipient, User,
   Application, CalendarEvent, CallRecord, Candidate, CandidateStatus, Interview, InterviewMode, Job, LinkRef,
   MailMessage, Recommendation, Role, SignatureImage, SignatureLink, ReplyDraft, Requirement, ScoreItem, StageId, Task,
 } from './types'
@@ -26,6 +29,12 @@ export interface RecruitmentState {
   tasks: Task[]
   interviews: Interview[]
   calls: CallRecord[]
+  leads: Lead[]
+  clients: Client[]
+  campaigns: Campaign[]
+  /** The signed-in person's mailbox address and user id. */
+  me: Recipient
+  userId: string
   helpersOn: Record<HelperId, boolean>
   account: AccountSettings
   /** Notification ids the user has seen. */
@@ -51,9 +60,35 @@ export const initialRecruitmentState: RecruitmentState = {
   tasks: TASKS,
   interviews: INTERVIEWS,
   calls: CALLS,
+  leads: LEADS,
+  clients: CLIENTS,
+  campaigns: CAMPAIGNS,
+  me: ME,
+  userId: 'u-sne',
   helpersOn: initialHelpersOn,
   account: { signature: SIGNATURE.trim(), signatureLinks: [], signatureImages: [], notify: { email: true, interviews: true, tasks: true, calls: true }, callerId: '+27 31 555 0100' },
   readNotifications: [],
+}
+
+/**
+ * The starting state for whoever signed in. Each person sees their own
+ * mailbox, calendar, tasks and calls; Sales also sees leads, clients and
+ * campaigns. When the API exists, this is loaded from the server instead.
+ */
+export function initialStateFor(user: Pick<User, 'id' | 'name' | 'role' | 'title'> & { email: string }): RecruitmentState {
+  if (user.role !== 'sales') return initialRecruitmentState
+  const signature = user.email === SALES_ME.email ? SALES_SIGNATURE : `Kind regards,\n${user.name}\n${user.title} · Talent One`
+  return {
+    ...initialRecruitmentState,
+    me: { name: user.name, email: user.email },
+    userId: user.id,
+    messages: SALES_MESSAGES,
+    events: SALES_EVENTS,
+    tasks: SALES_TASKS,
+    calls: SALES_CALLS,
+    interviews: [],
+    account: { ...initialRecruitmentState.account, signature, callerId: '+27 31 555 0120' },
+  }
 }
 
 /** The signed-in person's signature, ready for compose. */
@@ -88,6 +123,7 @@ export type RecruitmentAction =
   | { type: 'restoreMessage'; messageId: string }
   | { type: 'toggleTask'; taskId: string }
   | { type: 'addTask'; task: NewTask; id: string }
+  | { type: 'addEvent'; event: Omit<CalendarEvent, 'id'>; id: string; at: string; byName: string }
   | { type: 'scheduleInterview'; interview: NewInterview; id: string }
   | { type: 'saveScorecard'; interviewId: string; scorecard: ScoreItem[]; notes: string; recommendation: Recommendation }
   | { type: 'cancelInterview'; interviewId: string }
@@ -97,6 +133,7 @@ export type RecruitmentAction =
   | { type: 'recordCall'; result: CallResult }
   | { type: 'updateAccount'; changes: Partial<AccountSettings> }
   | { type: 'markNotificationsRead'; ids: string[] }
+  | SalesAction
 
 export interface NewTask {
   title: string
@@ -135,6 +172,7 @@ export function initialsOf(name: string): string {
 }
 
 export function recruitmentReducer(state: RecruitmentState, action: RecruitmentAction): RecruitmentState {
+  if (isSalesAction(action)) return salesReducer(state, action)
   switch (action.type) {
     case 'moveApplication':
       return {
@@ -220,8 +258,8 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
       const msg: MailMessage = {
         id: action.id,
         folder: sending ? 'sent' : 'drafts',
-        from: ME.name,
-        fromEmail: ME.email,
+        from: state.me.name,
+        fromEmail: state.me.email,
         to: d.to,
         cc: d.cc,
         attachments: d.attachments,
@@ -239,7 +277,8 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
       if (sending && original && !/^fw/i.test(d.subject)) {
         messages = patch(messages, original.id, { draft: undefined, unread: false, repliedAt: action.at })
       }
-      return { ...state, messages }
+      const next = { ...state, messages }
+      return sending ? logToLinks(next, d.links, 'email', `Email sent: ${msg.subject || '(no subject)'}`, `${msg.id}-log`, action.at, state.me.name) : next
     }
     case 'deleteMessage': {
       const m = state.messages.find((x) => x.id === action.messageId)
@@ -324,14 +363,16 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
       const call: CallRecord = {
         id: action.id, direction: c.direction, contact: c.contact.trim(), number: c.number.trim(),
         date: c.date, time: c.time, duration: Math.max(0, Math.round(c.minutes * 60)),
-        links: c.candidateId ? [{ kind: 'candidate', id: c.candidateId }] : [], recorded: false, notes: c.notes.trim(),
+        links: c.candidateId ? [{ kind: 'candidate', id: c.candidateId }] : findContact(c.number, phoneBookFor(state))?.links ?? [],
+        recorded: false, notes: c.notes.trim(),
       }
-      return { ...state, calls: [call, ...state.calls] }
+      const logged = { ...state, calls: [call, ...state.calls] }
+      return logToLinks(logged, call.links, 'call', `${call.direction} call logged${call.notes ? `: ${call.notes}` : ''}`, `${call.id}-log`, `${c.date}T${c.time}`, state.me.name)
     }
     case 'recordCall': {
       const r = action.result
       if (state.calls.some((c) => c.id === r.setup.id)) return state
-      const contact = findContact(r.setup.number, phoneBook(state.candidates))
+      const contact = findContact(r.setup.number, phoneBookFor(state))
       const call: CallRecord = {
         id: r.setup.id,
         direction: !r.answered && r.setup.direction === 'Incoming' ? 'Missed' : r.setup.direction,
@@ -344,7 +385,16 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
         recorded: r.answered && r.recorded,
         notes: r.notes.trim() || (r.answered ? '' : r.setup.direction === 'Outgoing' ? 'No answer.' : ''),
       }
-      return { ...state, calls: [call, ...state.calls] }
+      const logged = { ...state, calls: [call, ...state.calls] }
+      const what = call.direction === 'Missed' ? 'Missed call' : `${call.direction} call, ${Math.max(1, Math.round(call.duration / 60))} min${call.notes ? `: ${call.notes}` : ''}`
+      return logToLinks(logged, call.links, 'call', what, `${call.id}-log`, r.at, state.me.name)
+    }
+    case 'addEvent': {
+      const e = action.event
+      if (!e.title.trim() || !e.date || !e.start) return state
+      const event: CalendarEvent = { ...e, id: action.id, title: e.title.trim() }
+      const logged = { ...state, events: [...state.events, event] }
+      return logToLinks(logged, e.links, 'meeting', `Booked: ${event.title} on ${dayLabel(e.date)} at ${e.start}`, `${action.id}-log`, action.at, action.byName)
     }
     case 'toggleHelper':
       return { ...state, helpersOn: { ...state.helpersOn, [action.helperId]: !state.helpersOn[action.helperId] } }
@@ -515,6 +565,8 @@ export function durationLabel(seconds: number): string {
 // Inbox, calendar, interviews and calls
 
 export function linkLabel(state: RecruitmentState, link: LinkRef): string {
+  const sales = salesLinkLabel(state, link)
+  if (sales) return sales
   if (link.kind === 'candidate') return state.candidates.find((c) => c.id === link.id)?.name ?? 'Candidate'
   const job = state.jobs.find((j) => j.id === link.id)
   return job ? `${job.title} · ${job.client}` : 'Job'
@@ -606,4 +658,9 @@ export function replyDrafts(state: RecruitmentState, today: string): (ReplyDraft
       id: m.id, messageId: m.id, from: m.from.split(' · ').pop()!, subject: m.subject,
       received: mailTime(m.at, today), preview: m.body.split('\n').filter(Boolean)[1] ?? m.body, draft: m.draft!,
     }))
+}
+
+/** Everyone you can call: candidates, plus the contacts of leads and clients. */
+export function phoneBookFor(state: RecruitmentState) {
+  return phoneBook(state.candidates, state.leads, state.clients)
 }

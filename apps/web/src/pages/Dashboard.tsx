@@ -12,8 +12,15 @@ import { RepliesToReview } from '../features/dashboard/RepliesToReview'
 import { PipelineSnapshot } from '../features/dashboard/PipelineSnapshot'
 import { can } from '@shared/permissions'
 import { TeamLeaderboard } from '../features/dashboard/TeamLeaderboard'
+import { SalesDashboard } from '../features/sales/SalesDashboard'
 
 export function Dashboard() {
+  const currentUser = useUser()
+  if (currentUser.role === 'sales') return <SalesDashboard />
+  return <RecruiterDashboard />
+}
+
+function RecruiterDashboard() {
   const currentUser = useUser()
   const navigate = useNavigate()
 

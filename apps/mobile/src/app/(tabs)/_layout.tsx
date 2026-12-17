@@ -1,18 +1,25 @@
 import { Feather } from '@expo/vector-icons'
 import { Tabs } from 'expo-router/js-tabs'
 import { colors } from '@shared/theme'
+import { useUser } from '../../auth/session'
 
 type IconName = React.ComponentProps<typeof Feather>['name']
 
-const TABS: { name: string; title: string; icon: IconName }[] = [
-  { name: 'index', title: 'Home', icon: 'home' },
-  { name: 'candidates', title: 'Candidates', icon: 'users' },
-  { name: 'matches', title: 'Matches', icon: 'heart' },
-  { name: 'inbox', title: 'Inbox', icon: 'mail' },
-  { name: 'more', title: 'More', icon: 'menu' },
+type Tab = { name: string; title: string; icon: IconName; sales: boolean; recruitment: boolean }
+
+// Every tab file has to be listed; the ones a role doesn't use are hidden with href: null.
+const TABS: Tab[] = [
+  { name: 'index', title: 'Home', icon: 'home', sales: true, recruitment: true },
+  { name: 'candidates', title: 'Candidates', icon: 'users', sales: false, recruitment: true },
+  { name: 'matches', title: 'Matches', icon: 'heart', sales: false, recruitment: true },
+  { name: 'leads', title: 'Leads', icon: 'target', sales: true, recruitment: false },
+  { name: 'clients', title: 'Clients', icon: 'briefcase', sales: true, recruitment: false },
+  { name: 'inbox', title: 'Inbox', icon: 'mail', sales: true, recruitment: true },
+  { name: 'more', title: 'More', icon: 'menu', sales: true, recruitment: true },
 ]
 
 export default function TabsLayout() {
+  const sales = useUser().role === 'sales'
   return (
     <Tabs
       screenOptions={{
@@ -28,7 +35,7 @@ export default function TabsLayout() {
         <Tabs.Screen
           key={t.name}
           name={t.name}
-          options={{ title: t.title, tabBarIcon: ({ color, size }) => <Feather name={t.icon} color={String(color)} size={size - 2} /> }}
+          options={{ title: t.title, href: (sales ? t.sales : t.recruitment) ? undefined : null, tabBarIcon: ({ color, size }) => <Feather name={t.icon} color={String(color)} size={size - 2} /> }}
         />
       ))}
     </Tabs>

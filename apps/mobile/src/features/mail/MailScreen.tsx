@@ -52,7 +52,7 @@ export function MailScreen() {
             <View style={{ flex: 1, gap: 2 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 <Text style={[ui.title, { flex: 1, fontWeight: m.unread ? '700' : '500' }]} numberOfLines={1}>
-                  {m.folder === 'drafts' && <Text style={{ color: '#B91C1C' }}>[Draft] </Text>}{listName(m)}
+                  {m.folder === 'drafts' && <Text style={{ color: '#B91C1C' }}>[Draft] </Text>}{listName(m, state.me)}
                 </Text>
                 {m.attachments.length > 0 && <Feather name="paperclip" size={12} color={colors.textFaint} />}
                 <Text style={ui.subtitle}>{mailTime(m.at, TODAY)}</Text>

@@ -5,10 +5,15 @@ import { useUser } from '../../auth/session'
 import { colors, tones } from '@shared/theme'
 import { Avatar, Card, styles as ui } from '../../components/ui'
 import { ChipRow } from '../../components/kit'
+import { SalesLeaderboard } from '../sales/SalesLeaderboard'
 
 const MEDALS = ['#D4A017', '#A8A29E', '#B87333']
 
 export function LeaderboardScreen() {
+  return useUser().role === 'sales' ? <SalesLeaderboard /> : <RecruitmentLeaderboard />
+}
+
+function RecruitmentLeaderboard() {
   const RECRUITER = useUser()
   const [period, setPeriod] = useState<Period>('December')
   const rows = leaderboard(period)

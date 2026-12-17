@@ -8,19 +8,30 @@ import { useRecruitment } from '../../state/recruitment'
 import { PageHeader } from '../../components/PageHeader'
 import { Button, Card } from '../../components/ui'
 import { TasksCard } from './TasksCard'
+import { useUser } from '../../auth/session'
+import { BookMeetingDialog } from '../sales/BookMeetingDialog'
 
 export function CalendarPage() {
   const { state } = useRecruitment()
   const navigate = useNavigate()
+  const { role } = useUser()
+  const [booking, setBooking] = useState(false)
   const [day, setDay] = useState(TODAY)
   const week = weekOf(day)
-  const openEvent = (e: CalendarEvent) => e.interviewId && navigate(`/interviews/${e.interviewId}`)
+  const openEvent = (e: CalendarEvent) => {
+    if (e.interviewId) navigate(`/interviews/${e.interviewId}`)
+    const sales = e.links.find((l) => l.kind === 'lead' || l.kind === 'client')
+    if (sales) navigate(`/${sales.kind}s/${sales.id}`)
+  }
   const todays = eventsOn(state, day)
 
   return (
     <div className="max-w-375 mx-auto">
       <PageHeader title="Calendar & Tasks" subtitle="Synced with your Microsoft 365 calendar"
-        actions={<Button variant="primary" onClick={() => navigate('/interviews?schedule=1')}>Schedule interview</Button>} />
+        actions={role === 'sales'
+          ? <Button variant="primary" onClick={() => setBooking(true)}>Book a meeting</Button>
+          : <Button variant="primary" onClick={() => navigate('/interviews?schedule=1')}>Schedule interview</Button>} />
+      {booking && <BookMeetingDialog onClose={() => setBooking(false)} />}
 
       <div className="grid xl:grid-cols-[1fr_380px] gap-4 items-start">
         <Card className="min-w-0">

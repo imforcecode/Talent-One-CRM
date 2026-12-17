@@ -1,4 +1,5 @@
 import { accountSignature } from '@shared/recruitment'
+import { linksForEmail } from '@shared/sales'
 import { useMemo, useState } from 'react'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
@@ -32,11 +33,11 @@ export function ComposeScreen() {
     const source = params.source ? state.messages.find((m) => m.id === params.source) : undefined
     const id = `m-${Date.now()}`
     if (source && params.mode) {
-      return { id, draft: composeFrom(source, params.mode, accountSignature(state.account)), title: params.mode === 'forward' ? 'Forward' : params.mode === 'replyAll' ? 'Reply all' : 'Reply', existing: false }
+      return { id, draft: composeFrom(source, params.mode, accountSignature(state.account), state.me), title: params.mode === 'forward' ? 'Forward' : params.mode === 'replyAll' ? 'Reply all' : 'Reply', existing: false }
     }
     const to = params.to ? [contacts.find((c) => c.email === params.to) ?? { name: '', email: params.to }] : []
     const candidate = state.candidates.find((c) => c.email === params.to)
-    return { id, draft: emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : [], accountSignature(state.account)), title: 'New email', existing: false }
+    return { id, draft: emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : linksForEmail(state, params.to), accountSignature(state.account)), title: 'New email', existing: false }
   })
   const [draft, setDraft] = useState<DraftInput>(setup.draft)
   const [showCc, setShowCc] = useState(setup.draft.cc.length > 0)

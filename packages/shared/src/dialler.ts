@@ -4,7 +4,8 @@
 
 import { CALLS } from './comms-data'
 import { CANDIDATES } from './recruitment-data'
-import type { LinkRef } from './types'
+import { CLIENTS, LEADS, SALES_CALLS } from './sales-data'
+import type { Client, Lead, LinkRef } from './types'
 
 export const KEYPAD: { key: string; letters: string }[] = [
   { key: '1', letters: '' }, { key: '2', letters: 'ABC' }, { key: '3', letters: 'DEF' },
@@ -40,16 +41,17 @@ export function sameNumber(a: string, b: string): boolean {
   return norm(a) !== '' && norm(a) === norm(b)
 }
 
-/** People with a phone number: candidates, plus clients you've called. */
-export function phoneBook(candidates = CANDIDATES): PhoneContact[] {
+/** People with a phone number: candidates, lead and client contacts, plus anyone you've called. */
+export function phoneBook(candidates = CANDIDATES, leads: Lead[] = LEADS, clients: Client[] = CLIENTS): PhoneContact[] {
   const book: PhoneContact[] = candidates
     .filter((c) => c.phone)
     .map((c) => ({ name: c.name, number: c.phone, detail: c.headline, links: [{ kind: 'candidate', id: c.id }] }))
-  for (const call of CALLS) {
-    if (!book.some((b) => sameNumber(b.number, call.number))) {
-      const [name, company] = call.contact.split(' · ')
-      book.push({ name: name!, number: call.number, detail: company ?? 'Contact', links: call.links })
-    }
+  const add = (p: PhoneContact) => { if (p.number && !book.some((b) => sameNumber(b.number, p.number))) book.push(p) }
+  for (const l of leads) add({ name: l.contact.name, number: l.contact.phone, detail: l.company, links: [{ kind: 'lead', id: l.id }] })
+  for (const c of clients) for (const p of c.contacts) add({ name: p.name, number: p.phone, detail: c.company, links: [{ kind: 'client', id: c.id }] })
+  for (const call of [...CALLS, ...SALES_CALLS]) {
+    const [name, company] = call.contact.split(' · ')
+    add({ name: name!, number: call.number, detail: company ?? 'Contact', links: call.links })
   }
   return book
 }

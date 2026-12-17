@@ -15,7 +15,11 @@ function niceScale(max: number) {
   return { top: step * 4, ticks: [0, 1, 2, 3, 4].map((i) => i * step) }
 }
 
-export function PipelineSnapshot({ trend }: { trend: PipelineTrend }) {
+export function PipelineSnapshot({ trend, title = 'Pipeline, last 8 weeks', link = { to: '/matches', label: 'Open board' } }: {
+  trend: PipelineTrend
+  title?: string
+  link?: { to: string; label: string }
+}) {
   const { weeks, series } = trend
   const [hidden, setHidden] = useState<Set<string>>(new Set())
   const [hover, setHover] = useState<number | null>(null)
@@ -59,7 +63,7 @@ export function PipelineSnapshot({ trend }: { trend: PipelineTrend }) {
   return (
     <Card>
       <CardHeader
-        title="Pipeline, last 8 weeks"
+        title={title}
         action={
           <div className="flex items-center gap-3">
             <button
@@ -70,7 +74,7 @@ export function PipelineSnapshot({ trend }: { trend: PipelineTrend }) {
             >
               {table ? <LineChart size={14} /> : <Table2 size={14} />} {table ? 'Chart' : 'Table'}
             </button>
-            <Link to="/matches" className="text-[12px] text-[#1D4ED8] font-medium">Open board</Link>
+            <Link to={link.to} className="text-[12px] text-[#1D4ED8] font-medium">{link.label}</Link>
           </div>
         }
       />
@@ -124,7 +128,7 @@ export function PipelineSnapshot({ trend }: { trend: PipelineTrend }) {
               height={HEIGHT}
               className="block touch-none"
               role="img"
-              aria-label={`Weekly pipeline counts per stage, ${weeks[0]} to ${weeks[last]}`}
+              aria-label={`${title}: weekly counts, ${weeks[0]} to ${weeks[last]}`}
               onPointerMove={onMove}
               onPointerLeave={() => setHover(null)}
             >

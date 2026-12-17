@@ -4,6 +4,7 @@
 import { addDays } from './recruitment'
 import type { RecruitmentState } from './recruitment'
 import { senderName } from './mail'
+import { overdue } from './sales'
 
 export type NotifyKind = 'email' | 'interviews' | 'tasks' | 'calls'
 
@@ -20,7 +21,7 @@ export interface AppNotification {
   title: string
   detail: string
   /** What to open: a candidate, message, interview, call or the task list. */
-  target: { kind: 'message' | 'interview' | 'call' | 'tasks'; id?: string }
+  target: { kind: 'message' | 'interview' | 'call' | 'tasks' | 'lead'; id?: string }
 }
 
 export function notificationsFor(state: RecruitmentState, today: string): AppNotification[] {
@@ -49,6 +50,15 @@ export function notificationsFor(state: RecruitmentState, today: string): AppNot
       })
     }
   }
+  if (on.tasks) {
+    // Sales: leads handed over today, and next steps that slipped.
+    for (const l of state.leads.filter((x) => x.ownerId === state.userId && x.stage === 'new' && x.createdAt === today && x.handedOverBy)) {
+      list.push({ id: `n-new-${l.id}`, kind: 'tasks', title: `New lead from ${l.handedOverBy}`, detail: `${l.company} · ${l.roles}`, target: { kind: 'lead', id: l.id } })
+    }
+    for (const l of state.leads.filter((x) => x.ownerId === state.userId && overdue(x, today))) {
+      list.push({ id: `n-due-${l.id}-${l.nextDue}`, kind: 'tasks', title: `Follow-up overdue: ${l.company}`, detail: `${l.nextStep} · was due ${l.nextDue}`, target: { kind: 'lead', id: l.id } })
+    }
+  }
   if (on.calls) {
     const since = addDays(today, -1)
     for (const c of state.calls.filter((x) => x.date >= since)) {
@@ -61,3 +71,4 @@ export function notificationsFor(state: RecruitmentState, today: string): AppNot
 
 export const unreadCount = (state: RecruitmentState, today: string) =>
   notificationsFor(state, today).filter((n) => !state.readNotifications.includes(n.id)).length
+

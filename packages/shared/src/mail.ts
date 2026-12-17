@@ -102,8 +102,8 @@ export function senderName(m: MailMessage): string {
 }
 
 /** Who a list row names: the sender, or for drafts and sent mail, the recipients. */
-export function listName(m: MailMessage): string {
-  if (m.folder === 'sent' || m.folder === 'drafts' || (m.folder === 'trash' && m.fromEmail === ME.email)) {
+export function listName(m: MailMessage, me: Recipient = ME): string {
+  if (m.folder === 'sent' || m.folder === 'drafts' || (m.folder === 'trash' && m.fromEmail === me.email)) {
     return m.to.length ? `To ${recipientLine(m.to)}` : '(No recipients)'
   }
   return m.from
@@ -117,11 +117,15 @@ export function isEmail(s: string): boolean {
   return /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(s.trim())
 }
 
-/** Everyone you can write to: candidates, plus people you've had mail with. */
+/** Everyone you can write to: candidates (for recruiters), lead and client contacts, and people you've had mail with. */
 export function contacts(state: RecruitmentState): Recipient[] {
   const seen = new Map<string, Recipient>()
-  const add = (r: Recipient) => { if (r.email && r.email !== ME.email && !seen.has(r.email.toLowerCase())) seen.set(r.email.toLowerCase(), r) }
-  state.candidates.forEach((c) => add({ name: c.name, email: c.email }))
+  const add = (r: Recipient) => { if (r.email && r.email !== state.me.email && !seen.has(r.email.toLowerCase())) seen.set(r.email.toLowerCase(), r) }
+  if (state.me.email === ME.email) state.candidates.forEach((c) => add({ name: c.name, email: c.email }))
+  else {
+    state.leads.forEach((l) => add({ name: l.contact.name, email: l.contact.email }))
+    state.clients.forEach((c) => c.contacts.forEach((p) => add({ name: p.name, email: p.email })))
+  }
   state.messages.forEach((m) => {
     add({ name: senderName(m), email: m.fromEmail })
     m.to.forEach(add)
@@ -164,8 +168,8 @@ export function draftFromMessage(m: MailMessage): DraftInput {
 export type ReplyMode = 'reply' | 'replyAll' | 'forward'
 
 /** A new draft that replies to or forwards a message, with the original quoted. */
-export function composeFrom(m: MailMessage, mode: ReplyMode, signature = DEFAULT_SIGNATURE): DraftInput {
-  const fromMe = m.fromEmail === ME.email
+export function composeFrom(m: MailMessage, mode: ReplyMode, signature = DEFAULT_SIGNATURE, me: Recipient = ME): DraftInput {
+  const fromMe = m.fromEmail === me.email
   const sender: Recipient = { name: senderName(m), email: m.fromEmail }
   const base = m.subject.replace(/^(re|fw|fwd):\s*/i, '')
   const quoted = `\n\n---\nFrom: ${m.from} <${m.fromEmail}>\nSent: ${m.at.slice(0, 10)} ${m.at.slice(11, 16)}\nTo: ${recipientLine(m.to)}\nSubject: ${m.subject}\n\n${m.body}`
@@ -174,7 +178,7 @@ export function composeFrom(m: MailMessage, mode: ReplyMode, signature = DEFAULT
   }
   const to = fromMe ? m.to : [sender]
   const cc = mode === 'replyAll'
-    ? [...(fromMe ? [] : m.to), ...m.cc].filter((r) => r.email !== ME.email && !to.some((t) => t.email === r.email))
+    ? [...(fromMe ? [] : m.to), ...m.cc].filter((r) => r.email !== me.email && !to.some((t) => t.email === r.email))
     : []
   const body = m.draft && mode === 'reply' && !fromMe ? `${m.draft}${quoted}` : `${sig(signature)}${quoted}`
   return { to, cc, subject: `Re: ${base}`, body, attachments: [], links: m.links, replyToId: m.id, signatureImages: signature.images }

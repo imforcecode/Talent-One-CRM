@@ -18,6 +18,11 @@ import { CallDetailPage } from './features/calls/CallDetailPage'
 import { HelpersPage } from './features/helpers/HelpersPage'
 import { LeaderboardPage } from './features/leaderboard/LeaderboardPage'
 import { CallWindow } from './pages/CallWindow'
+import { LeadsPage } from './features/sales/LeadsPage'
+import { LeadDetailPage } from './features/sales/LeadDetailPage'
+import { ClientsPage } from './features/sales/ClientsPage'
+import { ClientDetailPage } from './features/sales/ClientDetailPage'
+import { CampaignsPage } from './features/sales/CampaignsPage'
 import { SignInPage } from './pages/SignInPage'
 import { AccountPage } from './pages/AccountPage'
 import { RequireAuth, SessionProvider } from './auth/session'
@@ -33,6 +38,9 @@ const BUILT: Record<string, ReactNode> = {
   '/calls': <CallsPage />,
   '/helpers': <HelpersPage />,
   '/leaderboard': <LeaderboardPage />,
+  '/leads': <LeadsPage />,
+  '/clients': <ClientsPage />,
+  '/campaigns': <CampaignsPage />,
 }
 
 export default function App() {
@@ -51,6 +59,8 @@ export default function App() {
         <Route path="/jobs/:id" element={<JobDetailPage />} />
         <Route path="/interviews/:id" element={<InterviewDetailPage />} />
         <Route path="/calls/:id" element={<CallDetailPage />} />
+        <Route path="/leads/:id" element={<LeadDetailPage />} />
+        <Route path="/clients/:id" element={<ClientDetailPage />} />
         <Route path="/account" element={<AccountPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
