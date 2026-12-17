@@ -10,7 +10,7 @@ import { SalesLeaderboard } from '../sales/SalesLeaderboard'
 const MEDALS = ['#D4A017', '#A8A29E', '#B87333']
 
 export function LeaderboardScreen() {
-  return useUser().role === 'sales' ? <SalesLeaderboard /> : <RecruitmentLeaderboard />
+  return useUser().role === 'recruitment' ? <RecruitmentLeaderboard /> : <SalesLeaderboard />
 }
 
 function RecruitmentLeaderboard() {

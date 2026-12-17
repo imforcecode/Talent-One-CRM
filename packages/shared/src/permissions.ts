@@ -6,9 +6,10 @@ import type { Role } from './types'
 
 export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view' | 'leads.edit' | 'sla.create' | 'sla.approve'
 
-const MATRIX: Record<Permission, Role[]> = {
-  /** Candidates and CVs: Recruitment, and managers who oversee it. Never HR or Sales. */
-  'candidates.view': ['recruitment', 'management'],
+/** Who may do what. The server checks the same table on every request. */
+export const MATRIX: Record<Permission, Role[]> = {
+  /** Candidates, CVs, jobs, matches and interviews: Recruitment only. */
+  'candidates.view': ['recruitment'],
   /** Only recruiters bring new people into the talent pool. */
   'candidates.add': ['recruitment'],
   /** Only recruiters create, edit, delete and share job posts. */
@@ -41,4 +42,17 @@ export const PERMISSION_DENIED: Record<Permission, string> = {
   'leads.edit': 'Sales owns this lead. You can call, email and add notes.',
   'sla.create': 'Only Sales and managers write SLA proposals.',
   'sla.approve': 'Only HR or a manager can approve SLA proposals.',
+}
+
+/** Plain names for the permissions table IT admin sees. */
+export const PERMISSION_LABELS: Record<Permission, string> = {
+  'candidates.view': 'See candidates, CVs, jobs and interviews',
+  'candidates.add': 'Add candidates',
+  'jobs.manage': 'Create, edit and share job posts',
+  'leads.add': 'Add leads',
+  'leads.edit': 'Move, assign and close leads',
+  'signals.view': 'See companies hiring',
+  'campaigns.send': 'Send campaigns',
+  'sla.create': 'Write SLA proposals',
+  'sla.approve': 'Approve SLA proposals',
 }

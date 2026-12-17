@@ -89,7 +89,7 @@ export function SalesDashboard() {
   )
 }
 
-function SalesTeamCard({ me }: { me: string }) {
+export function SalesTeamCard({ me }: { me: string }) {
   const rows = salesLeaderboard('December')
   return (
     <Card>

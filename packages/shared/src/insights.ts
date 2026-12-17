@@ -54,12 +54,19 @@ export const HR_HELPERS: Helper[] = [
   { id: 'optout-watcher', name: 'POPIA opt-out watcher', icon: 'shield', lastRun: 'Daily 06:00', description: 'Removes anyone who asked not to be contacted, and keeps only public business contact details.' },
 ]
 
+/** IT Admin: no candidate or sales helpers, just the shared ones. */
+export const IT_HELPERS: Helper[] = [
+  { id: 'reply-drafter', name: 'Reply drafter', icon: 'mail', path: '/inbox', lastRun: '08:05', description: 'Drafts replies to your mail. Nothing is sent until you check it.' },
+  { id: 'call-summariser', name: 'Call summariser', icon: 'phone', path: '/calls', lastRun: 'Yesterday', description: 'Turns every recorded call into a transcript, a summary and follow-ups.' },
+]
+
 export function helpersFor(role: Role): Helper[] {
   if (role === 'hr') return HR_HELPERS
-  return role === 'recruitment' || role === 'it_admin' ? HELPERS : SALES_HELPERS
+  if (role === 'it_admin') return IT_HELPERS
+  return role === 'recruitment' ? HELPERS : SALES_HELPERS
 }
 
-export const ALL_HELPERS: Helper[] = [...HELPERS, ...SALES_HELPERS, ...HR_HELPERS].filter((h, i, all) => all.findIndex((x) => x.id === h.id) === i)
+export const ALL_HELPERS: Helper[] = [...HELPERS, ...SALES_HELPERS, ...HR_HELPERS, ...IT_HELPERS].filter((h, i, all) => all.findIndex((x) => x.id === h.id) === i)
 
 export const initialHelpersOn: Record<HelperId, boolean> = {
   'lead-spotter': true,
@@ -133,9 +140,15 @@ export const HR_HELPER_LOG = [
   { id: 'r4', helper: 'POPIA opt-out watcher', text: 'Removed 1 contact who asked not to be contacted again.', when: 'Yesterday' },
 ]
 
+export const IT_HELPER_LOG = [
+  { id: 'i1', helper: 'Reply drafter', text: 'Drafted a reply to a password-reset request.', when: '08:05' },
+  { id: 'i2', helper: 'Call summariser', text: 'Summarised your call with the Microsoft 365 partner.', when: 'Yesterday' },
+]
+
 export function helperLogFor(role: Role) {
   if (role === 'hr') return HR_HELPER_LOG
-  return role === 'recruitment' || role === 'it_admin' ? HELPER_LOG : SALES_HELPER_LOG
+  if (role === 'it_admin') return IT_HELPER_LOG
+  return role === 'recruitment' ? HELPER_LOG : SALES_HELPER_LOG
 }
 
 /**

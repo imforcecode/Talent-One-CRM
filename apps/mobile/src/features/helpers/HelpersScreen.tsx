@@ -20,13 +20,13 @@ export function HelpersScreen() {
   const { state } = useRecruitment()
   const role = useUser().role
   const helpers = helpersFor(role)
-  const featured = role === 'sales' ? 'lead-spotter' : role === 'hr' || role === 'management' ? 'job-scout' : 'shortlist-builder'
+  const featured = role === 'sales' ? 'lead-spotter' : role === 'hr' || role === 'management' ? 'job-scout' : role === 'recruitment' ? 'shortlist-builder' : null
   const on = helpers.filter((h) => state.helpersOn[h.id]).length
   return (
     <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={{ padding: 16, paddingBottom: 40, gap: 14 }}>
       <Text style={ui.subtitle}>{on} of {helpers.length} on. They do the busywork, and you approve anything that leaves the CRM.</Text>
       {featured === 'lead-spotter' ? <LeadSpotterCard toggle={<HelperSwitch id="lead-spotter" />} />
-        : featured === 'job-scout' ? <ScoutCard toggle={<HelperSwitch id="job-scout" />} /> : <ShortlistBuilder />}
+        : featured === 'job-scout' ? <ScoutCard toggle={<HelperSwitch id="job-scout" />} /> : featured === 'shortlist-builder' ? <ShortlistBuilder /> : null}
       <View style={{ gap: 10 }}>
         {helpers.filter((h) => h.id !== featured).map((h) => <HelperCard key={h.id} h={h} />)}
       </View>

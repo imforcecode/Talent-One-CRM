@@ -14,11 +14,15 @@ import { can } from '@shared/permissions'
 import { TeamLeaderboard } from '../features/dashboard/TeamLeaderboard'
 import { SalesDashboard } from '../features/sales/SalesDashboard'
 import { HrDashboard } from '../features/hiring/HrDashboard'
+import { ManagementDashboard } from '../features/management/ManagementDashboard'
+import { ItAdminDashboard } from '../features/admin/ItAdminDashboard'
 
 export function Dashboard() {
   const currentUser = useUser()
   if (currentUser.role === 'sales') return <SalesDashboard />
   if (currentUser.role === 'hr') return <HrDashboard />
+  if (currentUser.role === 'management') return <ManagementDashboard />
+  if (currentUser.role === 'it_admin') return <ItAdminDashboard />
   return <RecruiterDashboard />
 }
 
