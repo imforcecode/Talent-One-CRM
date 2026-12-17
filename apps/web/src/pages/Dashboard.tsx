@@ -1,7 +1,7 @@
 import { Plus, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import {
-  daySummary, firstName, getAgenda, getKpis, getLeaderboard, getPipeline, greeting, longDate,
+  daySummary, firstName, getAgenda, getKpis, getLeaderboard, getPipelineTrend, greeting, longDate,
 } from '@shared/recruiter-dashboard'
 import { useUser } from '../auth/session'
 import { Button } from '../components/ui'
@@ -39,7 +39,7 @@ export function Dashboard() {
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
         <div className="xl:col-span-2 space-y-4 min-w-0">
           <TalentSearch />
-          <PipelineSnapshot stages={getPipeline()} />
+          <PipelineSnapshot trend={getPipelineTrend()} />
         </div>
         <div className="space-y-4 min-w-0">
           <TodayAgenda items={getAgenda()} />

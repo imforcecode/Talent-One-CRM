@@ -141,6 +141,21 @@ export interface PipelineStage {
   color: string
 }
 
+/** One line on the pipeline chart: a stage's weekly count. */
+export interface PipelineSeries {
+  id: string
+  label: string
+  /** Chart colour, from the validated categorical order (not the stage colour). */
+  color: string
+  values: number[]
+}
+
+export interface PipelineTrend {
+  /** Week labels, oldest first (the Monday each week starts). */
+  weeks: string[]
+  series: PipelineSeries[]
+}
+
 export interface LeaderboardEntry {
   id: string
   name: string
