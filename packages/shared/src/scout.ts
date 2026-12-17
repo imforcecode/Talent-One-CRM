@@ -22,8 +22,9 @@
 
 import { can } from './permissions'
 import type { RecruitmentState } from './recruitment'
-import { firstNameOf, randCompact, type NewLead } from './sales'
-import type { JobSignal, Kpi, Role, SignalSource, SignalStatus } from './types'
+import { firstNameOf, randCompact, repOf, type NewLead } from './sales'
+import { SALES_ME, SALES_TEAM, type SalesRep } from './sales-data'
+import type { JobSignal, Kpi, Lead, MailMessage, Role, SignalSource, SignalStatus } from './types'
 
 export type ScoutAction =
   | { type: 'signalArrived'; signal: JobSignal; at: string }
@@ -31,8 +32,12 @@ export type ScoutAction =
   | { type: 'handSignalToSales'; signalId: string; leadId: string; ownerId: string; at: string; by: Role; byName: string }
   | { type: 'dismissSignal'; signalId: string; reason: string; at: string; by: Role; byName: string }
   | { type: 'reopenSignal'; signalId: string; by: Role }
+  | { type: 'handSignalsToSales'; items: BulkItem[]; note: string; mailIds: Record<string, string>; at: string; by: Role; byName: string }
 
-const TYPES = new Set<string>(['signalArrived', 'contactSignal', 'handSignalToSales', 'dismissSignal', 'reopenSignal'])
+/** One company in a bulk handoff: which lead it becomes, and which rep gets it. */
+export interface BulkItem { signalId: string; leadId: string; ownerId: string }
+
+const TYPES = new Set<string>(['signalArrived', 'contactSignal', 'handSignalToSales', 'dismissSignal', 'reopenSignal', 'handSignalsToSales'])
 export const isScoutAction = (a: { type: string }): a is ScoutAction => TYPES.has(a.type)
 
 export const SIGNAL_VIEWS = ['New', 'Urgent', 'Contacted', 'Handed to Sales', 'Dismissed', 'All'] as const
@@ -58,6 +63,7 @@ export function scoutReducer(state: RecruitmentState, action: ScoutAction): Recr
     return { ...state, signals: [{ ...action.signal, postedAt: action.signal.postedAt || action.at, foundAt: action.at }, ...state.signals] }
   }
   if (!can(action.by, 'signals.view')) return state
+  if (action.type === 'handSignalsToSales') return bulkHand(state, action)
   const signal = state.signals.find((s) => s.id === action.signalId)
   if (!signal) return state
   switch (action.type) {
@@ -208,4 +214,95 @@ export function scoutKpis(state: RecruitmentState, today: string): Kpi[] {
     { id: 'contacted', label: 'Contacted', value: String(s.contacted), note: 'Waiting to hand to Sales', tone: 'teal' },
     { id: 'handed', label: 'Handed to Sales', value: String(s.handedMonth), note: `${s.handedAll} so far · ${randCompact(s.handedValue)} in fees`, tone: 'lime', badge: 'This month' },
   ]
+}
+
+// ── Bulk handoff: several companies to one rep, or shared across the team ──
+
+/** A rep's work email. The demo directory only has the signed-in rep's, so the rest follow the company pattern. */
+export function repEmail(rep: SalesRep): string {
+  if (rep.name === SALES_ME.name) return SALES_ME.email
+  return `${rep.name.toLowerCase().replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '')}@talentone.example`
+}
+
+export type BulkMode = { kind: 'one'; ownerId: string } | { kind: 'spread'; ownerIds: string[] }
+
+/**
+ * Who gets which company. "Spread" gives each company to the rep with the
+ * fewest open leads so far (counting this batch), urgent posts first, so the
+ * busiest rep isn't buried.
+ */
+export function planBulkHandoff(signals: JobSignal[], mode: BulkMode, leads: Lead[]): Record<string, string> {
+  const plan: Record<string, string> = {}
+  if (mode.kind === 'one') {
+    for (const s of signals) plan[s.id] = mode.ownerId
+    return plan
+  }
+  const reps = mode.ownerIds.filter((id) => SALES_TEAM.some((r) => r.id === id))
+  if (!reps.length) return plan
+  const load = new Map(reps.map((id) => [id, leads.filter((l) => l.ownerId === id && l.stage !== 'won' && l.stage !== 'lost').length]))
+  const order = [...signals].sort((a, b) => Number(b.urgent) - Number(a.urgent) || b.headcount - a.headcount)
+  for (const s of order) {
+    const pick = reps.reduce((best, id) => (load.get(id)! < load.get(best)! ? id : best), reps[0]!)
+    plan[s.id] = pick
+    load.set(pick, load.get(pick)! + 1)
+  }
+  return plan
+}
+
+/** The email each rep gets: every company's details, who to call and what to say. */
+export function bulkHandoffEmail(rep: SalesRep, signals: JobSignal[], sender: { name: string; title: string }, note: string): { subject: string; body: string } {
+  const n = signals.length
+  const blocks = signals.map((s, i) => [
+    `${i + 1}. ${s.company}${s.urgent ? ' (urgent)' : ''}`,
+    `   Hiring: ${s.roles} · ${s.sector} · ${s.city}`,
+    `   Worth about ${expectedValue(s)} in fees · ${s.poolMatches ? `${s.poolMatches} people in our pool fit` : 'nobody in our pool yet'}`,
+    `   Contact: ${s.contact.name}, ${s.contact.title}`,
+    `   Phone: ${s.contact.phone || 'none found, email first'} · Email: ${s.contact.email || 'none found'}`,
+    `   Found on ${s.source}: ${s.url}`,
+    `   Why now: ${s.angle}`,
+    s.status === 'contacted' ? `   HR already made first contact${s.actedBy ? ` (${s.actedBy})` : ''}.` : '   Not contacted yet.',
+  ].join('\n'))
+  return {
+    subject: `${n} new ${n === 1 ? 'lead' : 'leads'} from HR`,
+    body: [
+      `Hi ${firstNameOf(rep.name)},`,
+      '',
+      `I've handed you ${n} ${n === 1 ? 'company that is' : 'companies that are'} hiring. ${n === 1 ? 'It is' : 'They are'} in your leads now, with a first call as the next step.`,
+      ...(note.trim() ? ['', note.trim()] : []),
+      '',
+      blocks.join('\n\n'),
+      '',
+      'Kind regards,',
+      sender.name,
+      `${sender.title} · Talent One`,
+    ].join('\n'),
+  }
+}
+
+function bulkHand(state: RecruitmentState, action: Extract<ScoutAction, { type: 'handSignalsToSales' }>): RecruitmentState {
+  if (!can(action.by, 'leads.add')) return state
+  let next = state
+  const handed: { item: BulkItem; signal: JobSignal }[] = []
+  for (const item of action.items) {
+    const signal = next.signals.find((s) => s.id === item.signalId)
+    if (!signal || signal.status === 'handed' || signal.status === 'dismissed' || !repOf(item.ownerId)) continue
+    next = scoutReducer(next, { type: 'handSignalToSales', signalId: item.signalId, leadId: item.leadId, ownerId: item.ownerId, at: action.at, by: action.by, byName: action.byName })
+    handed.push({ item, signal })
+  }
+  const byRep = new Map<string, typeof handed>()
+  for (const h of handed) byRep.set(h.item.ownerId, [...(byRep.get(h.item.ownerId) ?? []), h])
+  const sender = { name: action.byName, title: action.by === 'hr' ? 'HR' : action.by === 'management' ? 'Management' : 'Sales' }
+  const mails: MailMessage[] = []
+  for (const [ownerId, list] of byRep) {
+    const rep = repOf(ownerId)!
+    const id = action.mailIds[ownerId]
+    if (!id) continue
+    const mail = bulkHandoffEmail(rep, list.map((h) => h.signal), sender, action.note)
+    mails.push({
+      id, folder: 'sent', from: next.me.name, fromEmail: next.me.email, to: [{ name: rep.name, email: repEmail(rep) }], cc: [], attachments: [],
+      subject: mail.subject, at: action.at, body: mail.body, unread: false, flagged: false, category: 'Internal',
+      links: list.map((h) => ({ kind: 'lead' as const, id: h.item.leadId })),
+    })
+  }
+  return { ...next, messages: [...mails, ...next.messages] }
 }

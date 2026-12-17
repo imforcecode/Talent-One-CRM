@@ -4,7 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
 import { TODAY } from '@shared/comms-data'
-import { LEAD_VIEWS, filterLeads, pipelineSummary, randCompact, repOf, type LeadView } from '@shared/sales'
+import { filterLeads, leadViewsFor, pipelineSummary, randCompact, repOf, type LeadView } from '@shared/sales'
+import { scoutReport } from '@shared/scout-report'
 import { can } from '@shared/permissions'
 import { colors } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
@@ -20,11 +21,14 @@ export function LeadsScreen() {
   const router = useRouter()
   const user = useUser()
   const [query, setQuery] = useState('')
-  const [view, setView] = useState<LeadView>('My leads')
+  const views = leadViewsFor(user.role)
+  const [view, setView] = useState<LeadView>(views[0]!)
+  const canEdit = can(user.role, 'leads.edit')
   const [adding, setAdding] = useState(false)
   const canAdd = can(user.role, 'leads.add')
-  const list = useMemo(() => filterLeads(state.leads, { view, query, me: state.userId, today: TODAY }), [state.leads, view, query, state.userId])
+  const list = useMemo(() => filterLeads(state.leads, { view, query, me: state.userId, meName: user.name, today: TODAY }), [state.leads, view, query, state.userId, user.name])
   const sum = pipelineSummary(state, state.userId, TODAY)
+  const hr = canEdit ? null : scoutReport(state)
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }} edges={['top']}>
@@ -35,10 +39,10 @@ export function LeadsScreen() {
         contentContainerStyle={{ padding: 16, paddingBottom: 32 }}
         ListHeaderComponent={
           <View>
-            <ScreenTitle title="Leads" subtitle={`${sum.openCount} open · ${randCompact(sum.openValue)} pipeline · ${sum.due} due`}
+            <ScreenTitle title="Leads" subtitle={hr ? `${hr.handoffs.length} handed to Sales · ${randCompact(hr.openValue)} still open` : `${sum.openCount} open · ${randCompact(sum.openValue)} pipeline · ${sum.due} due`}
               right={canAdd ? <IconButton icon="plus" label="New lead" onPress={() => setAdding(true)} /> : undefined} />
             <SearchField value={query} onChangeText={setQuery} placeholder="Search company, contact or city" />
-            <ChipRow options={LEAD_VIEWS} value={view} onChange={setView} />
+            <ChipRow options={views} value={view} onChange={setView} />
           </View>
         }
         ListEmptyComponent={<Text style={[ui.subtitle, { textAlign: 'center', padding: 32 }]}>No leads here.</Text>}

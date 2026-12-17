@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import {
   Bell, Briefcase, Building2, CalendarCheck, Target, ChevronDown, LogOut, Mail, Phone, Search, Settings, User, Users, Video,
-  Radar,
+  Radar, FileSignature,
 } from 'lucide-react'
 import { TODAY } from '@shared/comms-data'
 import { SEARCH_GROUPS, searchAll, type SearchHit, type SearchKind } from '@shared/search'
@@ -118,7 +118,7 @@ export function GlobalSearch() {
 
 // ---------------------------------------------------------- Notifications
 
-const NOTE_ICON: Record<NotifyKind, typeof Bell> = { email: Mail, interviews: Video, tasks: CalendarCheck, calls: Phone, signals: Radar }
+const NOTE_ICON: Record<NotifyKind, typeof Bell> = { email: Mail, interviews: Video, tasks: CalendarCheck, calls: Phone, signals: Radar, proposals: FileSignature }
 
 export function NotificationsMenu() {
   const { state, dispatch } = useRecruitment()

@@ -128,3 +128,39 @@ export const HR_TASKS: Task[] = [
   { id: 'ht-1', title: 'Hand Hibiscus Coast Resorts to Sales', due: '2026-12-16', priority: 'High', done: false, links: [] },
   { id: 'ht-2', title: 'Check this week’s new job posts', due: '2026-12-16', priority: 'Normal', done: false, links: [] },
 ]
+
+/** The scout's last 8 weeks before this one, for Reports. */
+export const SCOUT_TREND = {
+  weeks: ['19 Oct', '26 Oct', '2 Nov', '9 Nov', '16 Nov', '23 Nov', '30 Nov', '7 Dec'],
+  series: [
+    { id: 'found', label: 'Posts found', color: '#257de0', values: [14, 17, 12, 19, 21, 18, 24, 22] },
+    { id: 'contacted', label: 'Contacted', color: '#f47230', values: [6, 8, 7, 10, 12, 9, 13, 12] },
+    { id: 'handed', label: 'Handed to Sales', color: '#00b894', values: [2, 3, 2, 4, 5, 3, 5, 4] },
+    { id: 'won', label: 'Became clients', color: '#f2a600', values: [0, 1, 0, 1, 1, 0, 2, 1] },
+  ],
+}
+
+/** Same 8 weeks, by where the post was found. */
+export const SCOUT_SOURCE_HISTORY: Record<string, { found: number; contacted: number; handed: number; won: number }> = {
+  LinkedIn: { found: 41, contacted: 22, handed: 8, won: 2 },
+  'Company website': { found: 33, contacted: 19, handed: 7, won: 2 },
+  'Job board': { found: 38, contacted: 15, handed: 5, won: 1 },
+  Facebook: { found: 22, contacted: 11, handed: 4, won: 1 },
+  News: { found: 9, contacted: 6, handed: 3, won: 0 },
+  X: { found: 4, contacted: 4, handed: 1, won: 0 },
+}
+
+/** Why HR passed on posts over the same 8 weeks. */
+export const SCOUT_DISMISS_HISTORY: Record<string, number> = {
+  'They use another agency': 14,
+  'Not a sector we place': 11,
+  'Too small': 9,
+  'Already a client': 6,
+  'Post is a scam or fake': 3,
+}
+
+/** Median minutes from a post being found to HR's first call or email. */
+export const SCOUT_FIRST_CONTACT_MINUTES = 38
+
+/** Fees from clients won through HR's handoffs in the same 8 weeks. */
+export const SCOUT_WON_VALUE_HISTORY = 1_140_000

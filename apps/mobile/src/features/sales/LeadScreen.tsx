@@ -7,6 +7,7 @@ import { TODAY } from '@shared/comms-data'
 import { LEAD_STAGES, isOpen, randCompact, repOf, stageInfo } from '@shared/sales'
 import { SALES_TEAM } from '@shared/sales-data'
 import { colors, tones } from '@shared/theme'
+import { PERMISSION_DENIED, can } from '@shared/permissions'
 import type { Lead, LeadStage } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
 import { useUser } from '../../auth/session'
@@ -16,6 +17,7 @@ import { Button, Card, Pill, SectionHeader, styles as ui } from '../../component
 import { ChipRow, fields } from '../../components/kit'
 import { CompanyTile, StagePill, dueText } from './bits'
 import { Timeline } from './Timeline'
+import { SlaSection } from '../sla/SlaSection'
 import { newId, nowStamp } from './ids'
 
 const LOST_REASONS = ['Went with another agency', 'Hiring freeze', 'Fees too high', 'No reply', 'Hiring in-house']
@@ -30,6 +32,7 @@ export function LeadScreen() {
   const [editing, setEditing] = useState(false)
   const [losing, setLosing] = useState(false)
   const lead = state.leads.find((l) => l.id === id)
+  const canEdit = can(user.role, 'leads.edit')
 
   if (!lead) return <View style={{ padding: 24 }}><Text style={ui.subtitle}>Lead not found.</Text></View>
 
@@ -77,10 +80,17 @@ export function LeadScreen() {
             <Button label="Email" style={{ flex: 1 }} icon={<Feather name="mail" size={15} color={colors.ink} />}
               onPress={() => router.push({ pathname: '/compose', params: { to: lead.contact.email } })} />
           )}
-          <Button label={lead.hot ? 'Hot' : 'Mark hot'} style={{ flex: 1 }} accessibilityState={{ selected: lead.hot }}
+          {canEdit && <Button label={lead.hot ? 'Hot' : 'Mark hot'} style={{ flex: 1 }} accessibilityState={{ selected: lead.hot }}
             icon={<Feather name="zap" size={15} color={lead.hot ? '#EA580C' : colors.ink} />}
-            onPress={() => dispatch({ type: 'toggleHot', leadId: lead.id })} />
+            onPress={() => dispatch({ type: 'toggleHot', leadId: lead.id })} />}
         </View>
+
+        {!canEdit && (
+          <View style={[s.banner, { backgroundColor: tones.blue.bg }]}>
+            <Feather name="lock" size={15} color={tones.blue.fg} />
+            <Text style={[s.bannerText, { color: tones.blue.fg, fontWeight: '500' }]}>{PERMISSION_DENIED['leads.edit']} {owner ? `${owner.name} is looking after it.` : ''}</Text>
+          </View>
+        )}
 
         {client && (
           <Pressable onPress={() => router.push(`/client/${client.id}`)} style={[s.banner, { backgroundColor: tones.green.bg }]}>
@@ -96,27 +106,31 @@ export function LeadScreen() {
           </View>
         )}
 
-        <View style={s.section}>
-          <SectionHeader title="Stage" />
-          <ChipRow options={LEAD_STAGES.map((x) => x.id)} value={lead.stage} onChange={move} label={(x) => stageInfo(x).label} />
-        </View>
+        {canEdit && (
+          <View style={s.section}>
+            <SectionHeader title="Stage" />
+            <ChipRow options={LEAD_STAGES.map((x) => x.id)} value={lead.stage} onChange={move} label={(x) => stageInfo(x).label} />
+          </View>
+        )}
 
         {open && (
           <View style={s.section}>
-            <SectionHeader title="Next step" action={lead.nextStep ? 'Change' : 'Add'} onAction={() => setEditing(true)} />
+            <SectionHeader title="Next step" action={canEdit ? (lead.nextStep ? 'Change' : 'Add') : undefined} onAction={() => setEditing(true)} />
             <Card style={{ padding: 16 }}>
               {lead.nextStep ? (
                 <>
                   <Text style={ui.title}>{lead.nextStep}</Text>
                   <Text style={[ui.subtitle, lead.nextDue <= TODAY && { color: '#B91C1C' }]}>{dueText(lead)}</Text>
-                  <Button label="Mark done" style={{ marginTop: 12 }} icon={<Feather name="check" size={15} color={colors.ink} />} onPress={done} />
+                  {canEdit && <Button label="Mark done" style={{ marginTop: 12 }} icon={<Feather name="check" size={15} color={colors.ink} />} onPress={done} />}
                 </>
               ) : (
-                <Text style={[ui.subtitle, { color: '#B45309' }]}>No next step. Every open lead needs one.</Text>
+                <Text style={[ui.subtitle, { color: '#B45309' }]}>{canEdit ? 'No next step. Every open lead needs one.' : 'Sales hasn’t set a next step yet.'}</Text>
               )}
             </Card>
           </View>
         )}
+
+        {(open || state.proposals.some((p) => p.leadId === lead.id)) && <SlaSection lead={lead} />}
 
         <View style={s.section}>
           <SectionHeader title="Details" />
@@ -132,8 +146,8 @@ export function LeadScreen() {
 
         <View style={s.section}>
           <SectionHeader title={`Owner · ${owner?.name ?? 'Unassigned'}`} />
-          <ChipRow options={SALES_TEAM.map((r) => r.id)} value={lead.ownerId} label={(rid) => SALES_TEAM.find((r) => r.id === rid)!.name.split(' ')[0]!}
-            onChange={(rid) => { dispatch({ type: 'assignLead', leadId: lead.id, ownerId: rid, at: nowStamp(), byName: user.name }); toast(`Assigned to ${repOf(rid)?.name}`) }} />
+          {canEdit && <ChipRow options={SALES_TEAM.map((r) => r.id)} value={lead.ownerId} label={(rid) => SALES_TEAM.find((r) => r.id === rid)!.name.split(' ')[0]!}
+            onChange={(rid) => { dispatch({ type: 'assignLead', leadId: lead.id, ownerId: rid, at: nowStamp(), byName: user.name }); toast(`Assigned to ${repOf(rid)?.name}`) }} />}
         </View>
 
         <Timeline target={{ kind: 'lead', id: lead.id }} activity={lead.activity} />

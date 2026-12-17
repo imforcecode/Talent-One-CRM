@@ -27,6 +27,8 @@ import { SignInPage } from './pages/SignInPage'
 import { AccountPage } from './pages/AccountPage'
 import { RequireAuth, SessionProvider } from './auth/session'
 import { HiringPage } from './features/hiring/HiringPage'
+import { ReportsPage } from './features/hiring/ReportsPage'
+import { ProposalsPage } from './features/sla/ProposalsPage'
 import { RequirePermission } from './auth/RequirePermission'
 
 const recruitmentOnly = (page: ReactNode) => <RequirePermission permission="candidates.view">{page}</RequirePermission>
@@ -46,6 +48,8 @@ const BUILT: Record<string, ReactNode> = {
   '/clients': <ClientsPage />,
   '/campaigns': <CampaignsPage />,
   '/hiring': <RequirePermission permission="signals.view"><HiringPage /></RequirePermission>,
+  '/proposals': <ProposalsPage />,
+  '/reports': <RequirePermission permission="signals.view"><ReportsPage /></RequirePermission>,
 }
 
 export default function App() {

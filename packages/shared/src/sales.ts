@@ -27,8 +27,14 @@ export const OPEN_STAGES: LeadStage[] = ['new', 'contacted', 'qualified', 'propo
 
 export const LEAD_SOURCES: LeadSource[] = ['HR handoff', 'Manager', 'Market search', 'Inbound', 'Referral', 'Import']
 
-export const LEAD_VIEWS = ['All leads', 'My leads', 'Hot', 'Needs follow-up', 'Won', 'Lost'] as const
+export const LEAD_VIEWS = ['All leads', 'My leads', 'Handed by me', 'Hot', 'Needs follow-up', 'Won', 'Lost'] as const
 export type LeadView = (typeof LEAD_VIEWS)[number]
+
+/** The lead tabs each department sees, first one opens by default. HR owns no leads: it follows the ones it handed over. */
+export function leadViewsFor(role: Role): readonly LeadView[] {
+  if (role === 'hr') return ['Handed by me', 'All leads', 'Won', 'Lost']
+  return LEAD_VIEWS.filter((v) => v !== 'Handed by me')
+}
 
 export const HEALTH_TONE: Record<ClientHealth, 'green' | 'amber' | 'red'> = { Healthy: 'green', Watch: 'amber', 'At risk': 'red' }
 
@@ -256,13 +262,14 @@ export function weighted(l: Lead): number {
 export const followUpDue = (l: Lead, today: string) => isOpen(l) && !!l.nextDue && l.nextDue <= today
 export const overdue = (l: Lead, today: string) => isOpen(l) && !!l.nextDue && l.nextDue < today
 
-export function filterLeads(leads: Lead[], opts: { view: LeadView; query: string; me: string; today: string; stage?: LeadStage | 'all' }): Lead[] {
+export function filterLeads(leads: Lead[], opts: { view: LeadView; query: string; me: string; today: string; stage?: LeadStage | 'all'; meName?: string }): Lead[] {
   const words = opts.query.toLowerCase().split(/\s+/).filter(Boolean)
   return leads
     .filter((l) => {
       switch (opts.view) {
         case 'All leads': return isOpen(l)
         case 'My leads': return isOpen(l) && l.ownerId === opts.me
+        case 'Handed by me': return !!opts.meName && l.handedOverBy === opts.meName
         case 'Hot': return isOpen(l) && l.hot
         case 'Needs follow-up': return followUpDue(l, opts.today) || (isOpen(l) && !l.nextStep)
         case 'Won': return l.stage === 'won'

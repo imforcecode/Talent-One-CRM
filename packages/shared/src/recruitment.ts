@@ -13,6 +13,7 @@ import { can } from './permissions'
 import { CAMPAIGNS, CLIENTS, LEADS, SALES_CALLS, SALES_EVENTS, SALES_ME, SALES_MESSAGES, SALES_SIGNATURE, SALES_TASKS } from './sales-data'
 import { isJobAction, jobsReducer, type JobAction } from './jobs'
 import { isScoutAction, scoutReducer, type ScoutAction } from './scout'
+import { SLA_PROPOSALS, isSlaAction, slaReducer, type SlaAction, type SlaProposal } from './sla'
 import { HR_EVENTS, HR_ME, HR_MESSAGES, HR_SIGNATURE, HR_TASKS, JOB_SIGNALS } from './scout-data'
 import { isSalesAction, logToLinks, salesLinkLabel, salesReducer, type SalesAction } from './sales'
 import type {
@@ -37,6 +38,7 @@ export interface RecruitmentState {
   campaigns: Campaign[]
   /** Companies the job post scout found hiring. HR, Sales and managers only. */
   signals: JobSignal[]
+  proposals: SlaProposal[]
   /** The signed-in person's mailbox address and user id. */
   me: Recipient
   userId: string
@@ -69,10 +71,11 @@ export const initialRecruitmentState: RecruitmentState = {
   clients: CLIENTS,
   campaigns: CAMPAIGNS,
   signals: JOB_SIGNALS,
+  proposals: SLA_PROPOSALS,
   me: ME,
   userId: 'u-sne',
   helpersOn: initialHelpersOn,
-  account: { signature: SIGNATURE.trim(), signatureLinks: [], signatureImages: [], notify: { email: true, interviews: true, tasks: true, calls: true, signals: true }, callerId: '+27 31 555 0100' },
+  account: { signature: SIGNATURE.trim(), signatureLinks: [], signatureImages: [], notify: { email: true, interviews: true, tasks: true, calls: true, signals: true, proposals: true }, callerId: '+27 31 555 0100' },
   readNotifications: [],
 }
 
@@ -176,6 +179,7 @@ export type RecruitmentAction =
   | SalesAction
   | JobAction
   | ScoutAction
+  | SlaAction
 
 export interface NewTask {
   title: string
@@ -217,6 +221,7 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
   if (isSalesAction(action)) return salesReducer(state, action)
   if (isJobAction(action)) return jobsReducer(state, action)
   if (isScoutAction(action)) return scoutReducer(state, action)
+  if (isSlaAction(action)) return slaReducer(state, action)
   switch (action.type) {
     case 'moveApplication':
       return {

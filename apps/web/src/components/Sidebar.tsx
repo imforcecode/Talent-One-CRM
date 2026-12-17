@@ -4,6 +4,7 @@ import { NAV_BY_ROLE, NAV_FOOTER, NAV_SECTIONS_BY_ROLE, NAV_TINT, ROLE_LABELS, t
 import { useRecruitment } from '../state/recruitment'
 import { useUser } from '../auth/session'
 import { TODAY } from '@shared/comms-data'
+import { slaInbox } from '@shared/sla'
 
 export function Logo() {
   return (
@@ -27,7 +28,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const unread = state.messages.filter((m) => m.folder === 'inbox' && m.unread).length
   const followUps = state.leads.filter((l) => l.ownerId === state.userId && l.stage !== 'won' && l.stage !== 'lost' && l.nextDue && l.nextDue <= TODAY).length
   const newSignals = state.signals.filter((s) => s.status === 'new').length
-  const badges: Record<string, number> = { '/inbox': unread, '/hiring': newSignals, ...(currentUser.role === 'sales' ? { '/leads': followUps } : {}) }
+  const badges: Record<string, number> = { '/inbox': unread, '/hiring': newSignals, '/proposals': slaInbox(state, currentUser.role, currentUser.name).length, ...(currentUser.role === 'sales' ? { '/leads': followUps } : {}) }
   const queue = currentUser.role === 'sales'
     ? { label: 'Lead enrichment', left: state.leads.filter((l) => l.ownerId === state.userId && l.stage === 'new').length, pct: 64 }
     : currentUser.role === 'recruitment'
