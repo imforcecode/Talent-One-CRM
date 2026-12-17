@@ -1,5 +1,5 @@
-import { useMemo } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useMemo, useState } from 'react'
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
 import { STAGES, applicationsForJob } from '@shared/recruitment'
@@ -8,6 +8,14 @@ import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
 import { Avatar, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
 import { JOB_TONE } from './jobTone'
+import { Button } from '../../components/ui'
+import { fields } from '../../components/kit'
+import { can } from '@shared/permissions'
+import { deleteImpact, jobToInput, postedDate, shareSummary } from '@shared/jobs'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { useUser } from '../../auth/session'
+import { JobFormSheet } from './JobFormSheet'
+import { ShareJobSheet } from './ShareJobSheet'
 
 export function JobScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -15,6 +23,9 @@ export function JobScreen() {
   const router = useRouter()
   const toast = useToast()
   const job = state.jobs.find((j) => j.id === id)
+  const user = useUser()
+  const canManage = can(user.role, 'jobs.manage')
+  const [sheet, setSheet] = useState<'edit' | 'share' | 'delete' | null>(null)
   const apps = useMemo(() => (job ? applicationsForJob(state, job.id) : []), [state, job])
   const suggestions = useMemo(() => (!job ? [] : state.candidates
     .filter((c) => !apps.some((a) => a.candidate.id === c.id) && (c.fit[job.id] ?? 0) >= 75 && c.status !== 'Placed')
@@ -38,7 +49,20 @@ export function JobScreen() {
           <Text style={s.body}>{job.summary}</Text>
           <Text style={ui.subtitle}>{job.salary}</Text>
           <Text style={ui.subtitle}>{job.openings} opening{job.openings === 1 ? '' : 's'} · posted {job.posted}</Text>
+          {!!job.closes && <Text style={ui.subtitle}>Applications close {postedDate(job.closes)}</Text>}
+          {job.confidential && <Text style={ui.subtitle}>Client's name hidden in shared posts</Text>}
         </Card>
+
+        {canManage && (
+          <>
+            <View style={{ flexDirection: 'row', gap: 8, marginTop: 12 }}>
+              <Button label="Share" variant="primary" style={{ flex: 1.3 }} icon={<Feather name="share-2" size={15} color="#fff" />} onPress={() => setSheet('share')} />
+              <Button label="Edit" style={{ flex: 1 }} icon={<Feather name="edit-2" size={15} color={colors.ink} />} onPress={() => setSheet('edit')} />
+              <Button label="" accessibilityLabel="Delete job" style={{ width: 46 }} icon={<Feather name="trash-2" size={16} color="#B91C1C" />} onPress={() => setSheet('delete')} />
+            </View>
+            <Text style={[ui.subtitle, { marginTop: 8 }]}>{shareSummary(job)}</Text>
+          </>
+        )}
 
         <View style={s.section}>
           <SectionHeader title={`Candidates (${apps.length})`} action="Board" onAction={() => router.push('/matches')} />
@@ -89,6 +113,34 @@ export function JobScreen() {
           </Card>
         </View>
       </ScrollView>
+      {canManage && <JobFormSheet job={job} visible={sheet === 'edit'} onClose={() => setSheet(null)} />}
+      {canManage && <ShareJobSheet job={job} visible={sheet === 'share'} onClose={() => setSheet(null)} />}
+      {canManage && (
+        <Modal visible={sheet === 'delete'} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setSheet(null)}>
+          <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
+            <View style={fields.sheetHeader}>
+              <Pressable onPress={() => setSheet(null)} hitSlop={10}><Text style={ui.link}>Cancel</Text></Pressable>
+              <Text style={ui.title}>Delete {job.code}?</Text>
+              <View style={{ width: 44 }} />
+            </View>
+            <View style={{ padding: 16, gap: 12 }}>
+              <Text style={s.body}>This removes {job.title} for {job.client} and can't be undone.</Text>
+              {(() => {
+                const impact = deleteImpact(state, job.id)
+                return impact.candidates > 0 || impact.interviews > 0
+                  ? <Text style={[s.body, { color: '#B45309' }]}>{impact.candidates} candidate{impact.candidates === 1 ? '' : 's'} come off this job{impact.interviews ? ` and ${impact.interviews} interview${impact.interviews === 1 ? ' is' : 's are'} cancelled` : ''}. They stay in your talent pool.</Text>
+                  : null
+              })()}
+              <Button label="Delete job" variant="primary" style={{ backgroundColor: '#B91C1C' }}
+                onPress={() => { dispatch({ type: 'deleteJob', jobId: job.id, by: user.role }); setSheet(null); toast(`${job.title} deleted`); router.back() }} />
+              {job.status !== 'Filled' && (
+                <Button label="Put on hold instead"
+                  onPress={() => { dispatch({ type: 'saveJob', id: job.id, job: { ...jobToInput(job), status: 'On hold' }, by: user.role, byName: user.name, at: '' }); setSheet(null); toast('Job put on hold') }} />
+              )}
+            </View>
+          </SafeAreaView>
+        </Modal>
+      )}
     </>
   )
 }

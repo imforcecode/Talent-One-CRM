@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
-import { useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
+import { can } from '@shared/permissions'
+import { useUser } from '../../auth/session'
+import { Button } from '../../components/ui'
+import { Feather } from '@expo/vector-icons'
+import { JobFormSheet } from './JobFormSheet'
 import { STAGES, stageCounts } from '@shared/recruitment'
 import { colors } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
@@ -15,12 +20,16 @@ export function JobsScreen() {
   const router = useRouter()
   const [query, setQuery] = useState('')
   const [status, setStatus] = useState<(typeof FILTERS)[number]>('All')
+  const canManage = can(useUser().role, 'jobs.manage')
+  const params = useLocalSearchParams<{ new?: string }>()
+  const [adding, setAdding] = useState(params.new === '1')
   const jobs = useMemo(() => state.jobs.filter((j) =>
     (status === 'All' || j.status === status) &&
     [j.code, j.title, j.client, j.location].join(' ').toLowerCase().includes(query.toLowerCase())), [state.jobs, query, status])
 
   return (
     <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
+      {canManage && <Button label="New job post" variant="primary" style={{ marginTop: 12 }} icon={<Feather name="plus" size={15} color="#fff" />} onPress={() => setAdding(true)} />}
       <SearchField value={query} onChangeText={setQuery} placeholder="Search job, client or place" />
       <ChipRow options={FILTERS} value={status} onChange={setStatus} />
       <View style={{ gap: 10 }}>
@@ -42,11 +51,12 @@ export function JobsScreen() {
                   <View key={st.id} style={{ flex: counts[st.id], backgroundColor: st.color }} />
                 ))}
               </View>
-              <Text style={[ui.subtitle, { marginTop: 8 }]}>{total} candidates · {j.openings} opening{j.openings === 1 ? '' : 's'} · posted {j.posted}</Text>
+              <Text style={[ui.subtitle, { marginTop: 8 }]}>{total} candidates · {j.openings} opening{j.openings === 1 ? '' : 's'} · posted {j.posted}{j.shares?.length ? ` · shared ${j.shares.length}×` : ''}</Text>
             </Pressable>
           )
         })}
       </View>
+      {canManage && <JobFormSheet visible={adding} onClose={() => setAdding(false)} onSaved={(id) => router.push(`/job/${id}`)} />}
     </ScrollView>
   )
 }

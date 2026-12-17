@@ -50,6 +50,21 @@ export interface Job {
   owner: string
   summary: string
   requirements: Requirement[]
+  /** Hide the client's name when the post is shared publicly. */
+  confidential?: boolean
+  /** YYYY-MM-DD applications close, if set. */
+  closes?: string
+  /** Where and when the post was shared, newest first. */
+  shares?: JobShare[]
+}
+
+export type SocialNetwork = 'LinkedIn' | 'Facebook' | 'X' | 'WhatsApp' | 'Email' | 'Link'
+
+export interface JobShare {
+  network: SocialNetwork
+  /** ISO date-time */
+  at: string
+  by: string
 }
 
 export type CandidateStatus = 'Available' | 'Interviewing' | 'Placed' | 'Not looking'
