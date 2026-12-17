@@ -15,6 +15,7 @@ function href(n: AppNotification): Href {
   if (t.kind === 'message') return `/message/${t.id}`
   if (t.kind === 'interview') return `/interview/${t.id}`
   if (t.kind === 'call') return `/call/${t.id}`
+  if (t.kind === 'lead') return `/lead/${t.id}`
   return '/calendar'
 }
 

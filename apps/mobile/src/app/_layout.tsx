@@ -43,6 +43,9 @@ export default function RootLayout() {
           <Stack.Screen name="call/[id]" options={{ headerShown: true, title: 'Call' }} />
           <Stack.Screen name="helpers" options={{ headerShown: true, title: 'Smart Helpers' }} />
           <Stack.Screen name="leaderboard" options={{ headerShown: true, title: 'Leaderboard' }} />
+          <Stack.Screen name="lead/[id]" options={{ headerShown: true, title: 'Lead' }} />
+          <Stack.Screen name="client/[id]" options={{ headerShown: true, title: 'Client' }} />
+          <Stack.Screen name="campaigns" options={{ headerShown: true, title: 'Campaigns' }} />
         </Stack>
         </CallProvider>
       </ToastProvider>

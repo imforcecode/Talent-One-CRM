@@ -175,7 +175,7 @@ export interface MatchResult {
 
 /** Something a record is about: a candidate or a job. */
 export interface LinkRef {
-  kind: 'candidate' | 'job'
+  kind: 'candidate' | 'job' | 'lead' | 'client'
   id: string
 }
 
@@ -316,4 +316,111 @@ export interface CallRecord {
   actions?: string[]
   transcript?: TranscriptLine[]
   notes: string
+}
+
+// ---------------------------------------------------------------------------
+// Sales
+
+export type LeadStage = 'new' | 'contacted' | 'qualified' | 'proposal' | 'negotiation' | 'won' | 'lost'
+
+/** Where a lead came from. HR and managers hand leads over to Sales. */
+export type LeadSource = 'HR handoff' | 'Manager' | 'Market search' | 'Inbound' | 'Referral' | 'Import'
+
+export interface Contact {
+  name: string
+  title: string
+  email: string
+  /** Empty when we don't have a number yet. */
+  phone: string
+}
+
+export type ActivityKind = 'note' | 'call' | 'email' | 'meeting' | 'stage' | 'created'
+
+export interface Activity {
+  id: string
+  /** ISO date-time */
+  at: string
+  kind: ActivityKind
+  text: string
+  /** Who did it */
+  by: string
+}
+
+export interface Lead {
+  id: string
+  company: string
+  sector: string
+  city: string
+  contact: Contact
+  stage: LeadStage
+  /** Expected fee value in rand, before VAT */
+  value: number
+  /** The roles the company wants to fill, e.g. "6 artisans" */
+  roles: string
+  nextStep: string
+  /** YYYY-MM-DD, or empty when there's no next step */
+  nextDue: string
+  /** HH:MM, optional */
+  nextTime?: string
+  ownerId: string
+  source: LeadSource
+  /** Who handed it over, for HR and manager handoffs */
+  handedOverBy?: string
+  hot: boolean
+  /** YYYY-MM-DD */
+  createdAt: string
+  /** YYYY-MM-DD, set when won or lost */
+  closedAt?: string
+  lostReason?: string
+  activity: Activity[]
+}
+
+export type ClientHealth = 'Healthy' | 'Watch' | 'At risk'
+
+export interface Client {
+  id: string
+  company: string
+  sector: string
+  city: string
+  contacts: Contact[]
+  /** YYYY-MM-DD */
+  since: string
+  ownerId: string
+  /** Fee terms, e.g. "12% of annual salary · 60-day guarantee" */
+  terms: string
+  /** YYYY-MM-DD the service agreement is up for renewal */
+  renewal: string
+  placementsYtd: number
+  /** Rand invoiced this year */
+  revenueYtd: number
+  health: ClientHealth
+  /** Roles asked for that Recruitment hasn't opened as jobs yet */
+  requestedRoles: string[]
+  leadId?: string
+  activity: Activity[]
+}
+
+export type CampaignStatus = 'Draft' | 'Scheduled' | 'Sent'
+
+/** Who a campaign goes to: leads in these stages (and sector), plus clients if ticked. */
+export interface CampaignAudience {
+  stages: LeadStage[]
+  sector: string
+  clients: boolean
+}
+
+export interface Campaign {
+  id: string
+  name: string
+  subject: string
+  /** Plain text. {{first_name}} and {{company}} are filled in per recipient. */
+  body: string
+  audience: CampaignAudience
+  status: CampaignStatus
+  /** ISO date-time it was or will be sent */
+  sendAt?: string
+  recipients: number
+  opened: number
+  replied: number
+  ownerId: string
 }

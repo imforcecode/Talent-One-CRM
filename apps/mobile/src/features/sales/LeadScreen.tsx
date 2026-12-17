@@ -1,0 +1,235 @@
+import { useState } from 'react'
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { Feather } from '@expo/vector-icons'
+import { TODAY } from '@shared/comms-data'
+import { LEAD_STAGES, isOpen, randCompact, repOf, stageInfo } from '@shared/sales'
+import { SALES_TEAM } from '@shared/sales-data'
+import { colors, tones } from '@shared/theme'
+import type { Lead, LeadStage } from '@shared/types'
+import { useRecruitment } from '../../state/recruitment'
+import { useUser } from '../../auth/session'
+import { useToast } from '../../components/Toast'
+import { useCall } from '../../calls/CallProvider'
+import { Button, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
+import { ChipRow, fields } from '../../components/kit'
+import { CompanyTile, StagePill, dueText } from './bits'
+import { Timeline } from './Timeline'
+import { newId, nowStamp } from './ids'
+
+const LOST_REASONS = ['Went with another agency', 'Hiring freeze', 'Fees too high', 'No reply', 'Hiring in-house']
+
+export function LeadScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const { state, dispatch } = useRecruitment()
+  const user = useUser()
+  const router = useRouter()
+  const toast = useToast()
+  const { dial } = useCall()
+  const [editing, setEditing] = useState(false)
+  const [losing, setLosing] = useState(false)
+  const lead = state.leads.find((l) => l.id === id)
+
+  if (!lead) return <View style={{ padding: 24 }}><Text style={ui.subtitle}>Lead not found.</Text></View>
+
+  const open = isOpen(lead)
+  const client = state.clients.find((c) => c.leadId === lead.id)
+  const owner = repOf(lead.ownerId)
+
+  function move(stage: LeadStage) {
+    if (!lead || stage === lead.stage) return
+    if (stage === 'lost') return setLosing(true)
+    dispatch({ type: 'moveLead', leadId: lead.id, stage, at: nowStamp(), byName: user.name, clientId: newId('cl'), taskId: newId('t') })
+    toast(stage === 'won' ? `${lead.company} is now a client. Recruitment has a hand-over task.` : `Moved to ${stageInfo(stage).label}`)
+  }
+
+  function done() {
+    if (!lead) return
+    dispatch({ type: 'logActivity', target: { kind: 'lead', id: lead.id }, kind: 'note', text: `Done: ${lead.nextStep}`, id: newId('a'), at: nowStamp(), byName: user.name })
+    dispatch({ type: 'setNextStep', leadId: lead.id, nextStep: '', nextDue: '' })
+    setEditing(true)
+  }
+
+  return (
+    <>
+      <Stack.Screen options={{ title: lead.company }} />
+      <ScrollView style={{ flex: 1, backgroundColor: colors.canvas }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <CompanyTile name={lead.company} size={56} />
+          <View style={{ flex: 1 }}>
+            <Text style={s.name}>{lead.company}</Text>
+            <Text style={ui.subtitle}>{[lead.sector, lead.city].filter(Boolean).join(' · ')}</Text>
+            <View style={{ flexDirection: 'row', gap: 6, marginTop: 6, flexWrap: 'wrap' }}>
+              <StagePill stage={lead.stage} />
+              {lead.hot && <Pill label="Hot" tone="amber" />}
+              <Pill label={lead.handedOverBy ? `From ${lead.handedOverBy}` : lead.source} />
+            </View>
+          </View>
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 8, marginTop: 16 }}>
+          {!!lead.contact.phone && (
+            <Button label="Call" style={{ flex: 1 }} icon={<Feather name="phone" size={15} color={colors.ink} />}
+              onPress={() => dial(lead.contact.phone, lead.contact.name)} />
+          )}
+          {!!lead.contact.email && (
+            <Button label="Email" style={{ flex: 1 }} icon={<Feather name="mail" size={15} color={colors.ink} />}
+              onPress={() => router.push({ pathname: '/compose', params: { to: lead.contact.email } })} />
+          )}
+          <Button label={lead.hot ? 'Hot' : 'Mark hot'} style={{ flex: 1 }} accessibilityState={{ selected: lead.hot }}
+            icon={<Feather name="zap" size={15} color={lead.hot ? '#EA580C' : colors.ink} />}
+            onPress={() => dispatch({ type: 'toggleHot', leadId: lead.id })} />
+        </View>
+
+        {client && (
+          <Pressable onPress={() => router.push(`/client/${client.id}`)} style={[s.banner, { backgroundColor: tones.green.bg }]}>
+            <Feather name="check-circle" size={16} color={tones.green.fg} />
+            <Text style={[s.bannerText, { color: tones.green.fg }]}>Won {lead.closedAt}. Open the client record</Text>
+            <Feather name="chevron-right" size={16} color={tones.green.fg} />
+          </Pressable>
+        )}
+        {lead.stage === 'lost' && (
+          <View style={[s.banner, { backgroundColor: tones.red.bg }]}>
+            <Feather name="x-circle" size={16} color={tones.red.fg} />
+            <Text style={[s.bannerText, { color: tones.red.fg }]}>Lost {lead.closedAt}: {lead.lostReason}</Text>
+          </View>
+        )}
+
+        <View style={s.section}>
+          <SectionHeader title="Stage" />
+          <ChipRow options={LEAD_STAGES.map((x) => x.id)} value={lead.stage} onChange={move} label={(x) => stageInfo(x).label} />
+        </View>
+
+        {open && (
+          <View style={s.section}>
+            <SectionHeader title="Next step" action={lead.nextStep ? 'Change' : 'Add'} onAction={() => setEditing(true)} />
+            <Card style={{ padding: 16 }}>
+              {lead.nextStep ? (
+                <>
+                  <Text style={ui.title}>{lead.nextStep}</Text>
+                  <Text style={[ui.subtitle, lead.nextDue <= TODAY && { color: '#B91C1C' }]}>{dueText(lead)}</Text>
+                  <Button label="Mark done" style={{ marginTop: 12 }} icon={<Feather name="check" size={15} color={colors.ink} />} onPress={done} />
+                </>
+              ) : (
+                <Text style={[ui.subtitle, { color: '#B45309' }]}>No next step. Every open lead needs one.</Text>
+              )}
+            </Card>
+          </View>
+        )}
+
+        <View style={s.section}>
+          <SectionHeader title="Details" />
+          <Card>
+            <Row label="Contact" value={`${lead.contact.name}${lead.contact.title ? `, ${lead.contact.title}` : ''}`} first />
+            {!!lead.contact.email && <Row label="Email" value={lead.contact.email} />}
+            <Row label="Phone" value={lead.contact.phone || 'No number yet'} />
+            <Row label="Roles" value={lead.roles || '—'} />
+            <Row label="Expected fee" value={`${randCompact(lead.value)} (${Math.round(stageInfo(lead.stage).probability * 100)}% likely)`} />
+            <Row label="Created" value={lead.createdAt} />
+          </Card>
+        </View>
+
+        <View style={s.section}>
+          <SectionHeader title={`Owner · ${owner?.name ?? 'Unassigned'}`} />
+          <ChipRow options={SALES_TEAM.map((r) => r.id)} value={lead.ownerId} label={(rid) => SALES_TEAM.find((r) => r.id === rid)!.name.split(' ')[0]!}
+            onChange={(rid) => { dispatch({ type: 'assignLead', leadId: lead.id, ownerId: rid, at: nowStamp(), byName: user.name }); toast(`Assigned to ${repOf(rid)?.name}`) }} />
+        </View>
+
+        <Timeline target={{ kind: 'lead', id: lead.id }} activity={lead.activity} />
+      </ScrollView>
+      <NextStepSheet lead={lead} visible={editing} onClose={() => setEditing(false)} />
+      <LostSheet visible={losing} onClose={() => setLosing(false)} onPick={(reason) => {
+        dispatch({ type: 'moveLead', leadId: lead.id, stage: 'lost', at: nowStamp(), byName: user.name, lostReason: reason })
+        setLosing(false)
+        toast('Marked as lost')
+      }} />
+    </>
+  )
+}
+
+function Row({ label, value, first }: { label: string; value: string; first?: boolean }) {
+  return (
+    <View style={[ui.row, !first && ui.rowDivider]}>
+      <Text style={[ui.subtitle, { width: 96, marginTop: 0 }]}>{label}</Text>
+      <Text style={[s.value, { flex: 1 }]} selectable>{value}</Text>
+    </View>
+  )
+}
+
+function NextStepSheet({ lead, visible, onClose }: { lead: Lead; visible: boolean; onClose: () => void }) {
+  const { dispatch } = useRecruitment()
+  const toast = useToast()
+  const [text, setText] = useState(lead.nextStep)
+  const [due, setDue] = useState(lead.nextDue || TODAY)
+  const [time, setTime] = useState(lead.nextTime ?? '')
+  const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(due) && !Number.isNaN(Date.parse(due))
+  const timeOk = !time || /^\d{2}:\d{2}$/.test(time)
+  const valid = !!text.trim() && dateOk && timeOk
+
+  function save() {
+    if (!valid) return
+    dispatch({ type: 'setNextStep', leadId: lead.id, nextStep: text.trim(), nextDue: due, nextTime: time || undefined })
+    toast('Next step saved')
+    onClose()
+  }
+
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} onShow={() => { setText(lead.nextStep); setDue(lead.nextDue || TODAY); setTime(lead.nextTime ?? '') }}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
+        <View style={fields.sheetHeader}>
+          <Pressable onPress={onClose} hitSlop={10}><Text style={ui.link}>Cancel</Text></Pressable>
+          <Text style={ui.title}>Next step</Text>
+          <Pressable onPress={save} hitSlop={10} disabled={!valid}><Text style={[ui.link, { color: valid ? colors.link : colors.placeholder }]}>Save</Text></Pressable>
+        </View>
+        <View style={{ padding: 16, gap: 14 }}>
+          <View>
+            <Text style={fields.label}>What happens next</Text>
+            <TextInput value={text} onChangeText={setText} placeholder="e.g. Send revised rates" placeholderTextColor={colors.placeholder} style={fields.input} autoFocus />
+          </View>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <View style={{ flex: 1.4 }}>
+              <Text style={fields.label}>Due (YYYY-MM-DD)</Text>
+              <TextInput value={due} onChangeText={setDue} style={fields.input} keyboardType="numbers-and-punctuation" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={fields.label}>Time (optional)</Text>
+              <TextInput value={time} onChangeText={setTime} placeholder="10:00" placeholderTextColor={colors.placeholder} style={fields.input} keyboardType="numbers-and-punctuation" />
+            </View>
+          </View>
+          {!dateOk && <Text style={{ color: '#B91C1C', fontSize: 12 }}>Enter the date as YYYY-MM-DD.</Text>}
+          {!timeOk && <Text style={{ color: '#B91C1C', fontSize: 12 }}>Enter the time as HH:MM.</Text>}
+        </View>
+      </SafeAreaView>
+    </Modal>
+  )
+}
+
+function LostSheet({ visible, onClose, onPick }: { visible: boolean; onClose: () => void; onPick: (reason: string) => void }) {
+  return (
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
+        <View style={fields.sheetHeader}>
+          <Pressable onPress={onClose} hitSlop={10}><Text style={ui.link}>Cancel</Text></Pressable>
+          <Text style={ui.title}>Why was it lost?</Text>
+          <View style={{ width: 44 }} />
+        </View>
+        <Text style={[ui.subtitle, { padding: 16, paddingBottom: 4 }]}>The reason helps the team see patterns. You can reopen the lead later.</Text>
+        {LOST_REASONS.map((r, i) => (
+          <Pressable key={r} onPress={() => onPick(r)} style={({ pressed }) => [ui.row, i > 0 && ui.rowDivider, pressed && { backgroundColor: colors.surfaceMuted }]}>
+            <Text style={[ui.title, { flex: 1, fontWeight: '500' }]}>{r}</Text>
+            <Feather name="chevron-right" size={16} color={colors.placeholder} />
+          </Pressable>
+        ))}
+      </SafeAreaView>
+    </Modal>
+  )
+}
+
+const s = StyleSheet.create({
+  name: { fontSize: 20, fontWeight: '700', color: colors.ink, letterSpacing: -0.3 },
+  section: { marginTop: 20 },
+  value: { fontSize: 13.5, color: colors.ink },
+  banner: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, padding: 12, marginTop: 14 },
+  bannerText: { flex: 1, fontSize: 13, fontWeight: '600' },
+})

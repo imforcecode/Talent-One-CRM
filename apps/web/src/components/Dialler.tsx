@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Delete, Phone, PhoneIncoming, X } from 'lucide-react'
 import { TODAY } from '@shared/comms-data'
-import { KEYPAD, cleanNumber, formatNumber, phoneBook, sampleIncoming, searchPhoneBook } from '@shared/dialler'
+import { KEYPAD, cleanNumber, formatNumber, sampleIncoming, searchPhoneBook } from '@shared/dialler'
+import { phoneBookFor } from '@shared/recruitment'
 import { relativeDay } from '@shared/recruitment'
 import { useRecruitment } from '../state/recruitment'
 import { useDial } from '../calls/useDial'
@@ -12,7 +13,7 @@ export function Dialler({ onClose }: { onClose: () => void }) {
   const { state } = useRecruitment()
   const dial = useDial()
   const [text, setText] = useState('')
-  const book = useMemo(() => phoneBook(state.candidates), [state.candidates])
+  const book = useMemo(() => phoneBookFor(state), [state])
   const matches = searchPhoneBook(text, book)
   const number = cleanNumber(text)
   const canCall = number.replace(/\D/g, '').length >= 3

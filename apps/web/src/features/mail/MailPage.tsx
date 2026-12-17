@@ -1,4 +1,5 @@
 import { accountSignature } from '@shared/recruitment'
+import { linksForEmail } from '@shared/sales'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
 import {
@@ -48,11 +49,11 @@ export function MailPage() {
     const toEmail = params.get('to')
     const to = toEmail ? [contacts(state).find((c) => c.email === toEmail) ?? { name: '', email: toEmail }] : []
     const candidate = state.candidates.find((c) => c.email === toEmail)
-    pane = <Compose key="new" title="New email" initial={emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : [], accountSignature(state.account))} onDone={done} />
+    pane = <Compose key="new" title="New email" initial={emptyDraft(to, candidate ? [{ kind: 'candidate', id: candidate.id }] : linksForEmail(state, toEmail ?? undefined), accountSignature(state.account))} onDone={done} />
   } else if (selected && REPLY_MODES.includes(composeParam as ReplyMode)) {
     const mode = composeParam as ReplyMode
     pane = <Compose key={`${mode}-${selected.id}`} title={mode === 'forward' ? 'Forward' : mode === 'replyAll' ? 'Reply all' : 'Reply'}
-      initial={composeFrom(selected, mode, accountSignature(state.account))} onDone={done} />
+      initial={composeFrom(selected, mode, accountSignature(state.account), state.me)} onDone={done} />
   } else if (editingDraft && selected) {
     pane = <Compose key={`draft-${selected.id}`} title="Draft" draftId={selected.id} initial={draftFromMessage(selected)} onDone={() => setParams({ folder: 'drafts' })} />
   } else if (selected) {
@@ -101,7 +102,7 @@ export function MailPage() {
                       <div className="flex-1 min-w-0">
                         <div className="flex items-baseline gap-2">
                           <span className={`flex-1 truncate text-[13px] ${m.unread ? 'font-semibold' : 'font-medium'}`}>
-                            {m.folder === 'drafts' && <span className="text-[#B91C1C]">[Draft] </span>}{listName(m)}
+                            {m.folder === 'drafts' && <span className="text-[#B91C1C]">[Draft] </span>}{listName(m, state.me)}
                           </span>
                           {m.attachments.length > 0 && <Paperclip size={12} className="text-[#8A877F] shrink-0" />}
                           <span className="text-[11px] text-[#8A877F] shrink-0">{mailTime(m.at, TODAY)}</span>

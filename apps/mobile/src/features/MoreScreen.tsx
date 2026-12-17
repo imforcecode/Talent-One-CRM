@@ -10,7 +10,16 @@ import { ScreenTitle } from '../components/kit'
 
 type Item = { icon: React.ComponentProps<typeof Feather>['name']; label: string; href?: Href }
 
-const ITEMS: Item[] = [
+const SALES_ITEMS: Item[] = [
+  { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
+  { icon: 'send', label: 'Campaigns', href: '/campaigns' },
+  { icon: 'phone', label: 'Calls', href: '/calls' },
+  { icon: 'grid', label: 'Dialler', href: '/dialler' },
+  { icon: 'zap', label: 'Smart Helpers', href: '/helpers' },
+  { icon: 'award', label: 'Leaderboard', href: '/leaderboard' },
+]
+
+const RECRUITMENT_ITEMS: Item[] = [
   { icon: 'briefcase', label: 'Jobs', href: '/jobs' },
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'video', label: 'Interviews', href: '/interviews' },
@@ -24,6 +33,7 @@ export function MoreScreen() {
   const router = useRouter()
   const user = useUser()
   const { signOut } = useSession()
+  const ITEMS = user.role === 'sales' ? SALES_ITEMS : RECRUITMENT_ITEMS
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.canvas }} edges={['top']}>
       <ScrollView contentContainerStyle={{ padding: 16 }}>

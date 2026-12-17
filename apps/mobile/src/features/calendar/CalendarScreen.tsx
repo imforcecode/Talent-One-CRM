@@ -5,10 +5,18 @@ import { Feather } from '@expo/vector-icons'
 import { TODAY } from '@shared/comms-data'
 import { EVENT_COLOURS, addDays, dayLabel, dayNumber, eventsOn, relativeDay, shortDay, taskGroups, weekOf } from '@shared/recruitment'
 import { colors } from '@shared/theme'
-import type { Task } from '@shared/types'
+import type { CalendarEvent, Task } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
 import { Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
 import { LinkChips } from '../../components/LinkChips'
+import { useUser } from '../../auth/session'
+
+/** Where tapping an event goes: its interview, or the lead or client it's about. */
+function openEvent(e: CalendarEvent): string | null {
+  if (e.interviewId) return `/interview/${e.interviewId}`
+  const link = e.links.find((l) => l.kind === 'lead' || l.kind === 'client')
+  return link ? `/${link.kind}/${link.id}` : null
+}
 
 export function CalendarScreen() {
   const { state, dispatch } = useRecruitment()
@@ -18,6 +26,7 @@ export function CalendarScreen() {
   const [dueTomorrow, setDueTomorrow] = useState(false)
   const week = weekOf(day)
   const events = eventsOn(state, day)
+  const isSales = useUser().role === 'sales'
 
   function addTask() {
     if (!title.trim()) return
@@ -51,7 +60,7 @@ export function CalendarScreen() {
       <Card>
         {events.length === 0 && <Text style={[ui.subtitle, { padding: 24, textAlign: 'center' }]}>Nothing booked on {dayLabel(day)}</Text>}
         {events.map((e, i) => (
-          <Pressable key={e.id} disabled={!e.interviewId} onPress={() => e.interviewId && router.push(`/interview/${e.interviewId}`)}
+          <Pressable key={e.id} disabled={!openEvent(e)} onPress={() => { const to = openEvent(e); if (to) router.push(to as never) }}
             style={({ pressed }) => [ui.row, { alignItems: 'stretch' }, i > 0 && ui.rowDivider, pressed && { backgroundColor: colors.surfaceMuted }]}>
             <View style={{ width: 46 }}>
               <Text style={{ fontSize: 13, fontWeight: '700', color: colors.ink }}>{e.start}</Text>
@@ -63,13 +72,13 @@ export function CalendarScreen() {
               <Text style={[ui.subtitle, { color: colors.textMuted }]}>{e.with}</Text>
               {e.where && <Text style={ui.subtitle}>{e.where}</Text>}
             </View>
-            {e.interviewId && <Feather name="chevron-right" size={16} color={colors.placeholder} style={{ alignSelf: 'center' }} />}
+            {!!openEvent(e) && <Feather name="chevron-right" size={16} color={colors.placeholder} style={{ alignSelf: 'center' }} />}
           </Pressable>
         ))}
       </Card>
 
       <View style={{ marginTop: 22 }}>
-        <SectionHeader title={`Tasks · ${state.tasks.filter((t) => !t.done).length} open`} action="Schedule interview" onAction={() => router.push('/interviews?schedule=1')} />
+        <SectionHeader title={`Tasks · ${state.tasks.filter((t) => !t.done).length} open`} {...(isSales ? {} : { action: 'Schedule interview', onAction: () => router.push('/interviews?schedule=1') })} />
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <TextInput value={title} onChangeText={setTitle} onSubmitEditing={addTask} placeholder="Add a task" returnKeyType="done"
             placeholderTextColor={colors.placeholder} style={s.input} accessibilityLabel="New task" />

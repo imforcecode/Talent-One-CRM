@@ -3,6 +3,7 @@ import { Lock, Sparkles, Target, UserRound } from 'lucide-react'
 import { NAV_BY_ROLE, NAV_FOOTER, NAV_SECTIONS_BY_ROLE, NAV_TINT, ROLE_LABELS, type NavItem } from '../config/navigation'
 import { useRecruitment } from '../state/recruitment'
 import { useUser } from '../auth/session'
+import { TODAY } from '@shared/comms-data'
 
 export function Logo() {
   return (
@@ -24,7 +25,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { state } = useRecruitment()
   const sections = NAV_SECTIONS_BY_ROLE[currentUser.role]
   const unread = state.messages.filter((m) => m.folder === 'inbox' && m.unread).length
-  const badges: Record<string, number> = { '/inbox': unread }
+  const followUps = state.leads.filter((l) => l.ownerId === state.userId && l.stage !== 'won' && l.stage !== 'lost' && l.nextDue && l.nextDue <= TODAY).length
+  const badges: Record<string, number> = { '/inbox': unread, ...(currentUser.role === 'sales' ? { '/leads': followUps } : {}) }
+  const queue = currentUser.role === 'sales'
+    ? { label: 'Lead enrichment', left: state.leads.filter((l) => l.ownerId === state.userId && l.stage === 'new').length, pct: 64 }
+    : { label: 'CV parsing queue', left: 3, pct: 78 }
   const footer = NAV_FOOTER.filter((p) => NAV_BY_ROLE[currentUser.role].includes(p))
 
   return (
@@ -62,10 +67,10 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         </div>
         <div className="px-2.5 text-[11.5px] text-[#686661]">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1.5"><Sparkles size={13} className="text-[#4F46E5]" /> CV parsing queue</span>
-            <span className="font-semibold text-[#141413] tabular-nums">3 left</span>
+            <span className="flex items-center gap-1.5"><Sparkles size={13} className="text-[#4F46E5]" /> {queue.label}</span>
+            <span className="font-semibold text-[#141413] tabular-nums">{queue.left} left</span>
           </div>
-          <div className="mt-1.5 h-1 rounded-full bg-[#ECEAE6]"><div className="h-1 rounded-full bg-[#4F46E5] w-[78%]" /></div>
+          <div className="mt-1.5 h-1 rounded-full bg-[#ECEAE6]"><div className="h-1 rounded-full bg-[#4F46E5]" style={{ width: `${queue.pct}%` }} /></div>
         </div>
       </div>
     </aside>

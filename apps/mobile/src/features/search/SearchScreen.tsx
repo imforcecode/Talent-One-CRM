@@ -5,15 +5,18 @@ import { Feather } from '@expo/vector-icons'
 import { SEARCH_GROUPS, searchAll, type SearchHit, type SearchKind } from '@shared/search'
 import { colors } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
+import { useUser } from '../../auth/session'
 import { SectionHeader, styles as ui } from '../../components/ui'
 import { SearchField } from '../../components/kit'
 import { listItem } from '../candidates/CandidatesScreen'
 
-const ICON: Record<SearchKind, React.ComponentProps<typeof Feather>['name']> = { candidate: 'user', job: 'briefcase', message: 'mail', call: 'phone' }
+const ICON: Record<SearchKind, React.ComponentProps<typeof Feather>['name']> = { candidate: 'user', job: 'briefcase', lead: 'target', client: 'home', message: 'mail', call: 'phone' }
 
 function href(h: SearchHit): Href {
   if (h.kind === 'candidate') return `/candidate/${h.id}`
   if (h.kind === 'job') return `/job/${h.id}`
+  if (h.kind === 'lead') return `/lead/${h.id}`
+  if (h.kind === 'client') return `/client/${h.id}`
   if (h.kind === 'message') return `/message/${h.id}`
   return `/call/${h.id}`
 }
@@ -21,9 +24,10 @@ function href(h: SearchHit): Href {
 /** Search the whole CRM: candidates, jobs, emails and calls. */
 export function SearchScreen() {
   const { state } = useRecruitment()
+  const { role } = useUser()
   const router = useRouter()
   const [q, setQ] = useState('')
-  const hits = useMemo(() => searchAll(state, q), [state, q])
+  const hits = useMemo(() => searchAll(state, q, 4, role), [state, q, role])
 
   return (
     <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">

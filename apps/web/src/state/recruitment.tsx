@@ -1,15 +1,18 @@
 import { createContext, useContext, useReducer, type Dispatch, type ReactNode } from 'react'
+import { useUser } from '../auth/session'
 import {
-  initialRecruitmentState, recruitmentReducer, type RecruitmentAction, type RecruitmentState,
+  initialStateFor, recruitmentReducer, type RecruitmentAction, type RecruitmentState,
 } from '@shared/recruitment'
 
 type Store = { state: RecruitmentState; dispatch: Dispatch<RecruitmentAction> }
 
 const RecruitmentContext = createContext<Store | null>(null)
 
-/** Holds candidates, jobs and applications for every recruitment page. */
+/** Holds the CRM's records and the signed-in person's workspace for every page. */
 export function RecruitmentProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(recruitmentReducer, initialRecruitmentState)
+  const user = useUser()
+  // Each person starts from their own mailbox, calendar, calls and records.
+  const [state, dispatch] = useReducer(recruitmentReducer, user, initialStateFor)
   return <RecruitmentContext.Provider value={{ state, dispatch }}>{children}</RecruitmentContext.Provider>
 }
 

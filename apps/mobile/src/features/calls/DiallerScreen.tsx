@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { Feather } from '@expo/vector-icons'
-import { KEYPAD, cleanNumber, formatNumber, phoneBook, searchPhoneBook } from '@shared/dialler'
+import { KEYPAD, cleanNumber, formatNumber, searchPhoneBook } from '@shared/dialler'
+import { phoneBookFor } from '@shared/recruitment'
 import { colors } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
 import { useCall } from '../../calls/CallProvider'
@@ -12,7 +13,7 @@ export function DiallerScreen() {
   const { state } = useRecruitment()
   const { dial, testIncoming, busy } = useCall()
   const [entry, setEntry] = useState('')
-  const book = useMemo(() => phoneBook(state.candidates), [state.candidates])
+  const book = useMemo(() => phoneBookFor(state), [state])
   const matches = searchPhoneBook(entry, book)
   const number = cleanNumber(entry)
   const canCall = number.replace(/\D/g, '').length >= 3

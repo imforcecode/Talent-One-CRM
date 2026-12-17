@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useNavigate } from 'react-router'
 import {
-  Bell, Briefcase, CalendarCheck, ChevronDown, LogOut, Mail, Phone, Search, Settings, User, Users, Video,
+  Bell, Briefcase, Building2, CalendarCheck, Target, ChevronDown, LogOut, Mail, Phone, Search, Settings, User, Users, Video,
 } from 'lucide-react'
 import { TODAY } from '@shared/comms-data'
 import { SEARCH_GROUPS, searchAll, type SearchHit, type SearchKind } from '@shared/search'
@@ -25,19 +25,22 @@ function useDismiss(open: boolean, close: () => void) {
   return ref
 }
 
-const HIT_ICON: Record<SearchKind, typeof Users> = { candidate: Users, job: Briefcase, message: Mail, call: Phone }
+const HIT_ICON: Record<SearchKind, typeof Users> = { candidate: Users, job: Briefcase, lead: Target, client: Building2, message: Mail, call: Phone }
+
+const PLACEHOLDER: Partial<Record<string, string>> = { sales: 'Search leads, clients, emails, calls…' }
 
 // ---------------------------------------------------------------- Search
 
 export function GlobalSearch() {
   const { state } = useRecruitment()
+  const { role } = useUser()
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const ref = useDismiss(open, () => setOpen(false))
-  const hits = useMemo(() => searchAll(state, q), [state, q])
+  const hits = useMemo(() => searchAll(state, q, 4, role), [state, q, role])
 
   // Ctrl+K or Cmd+K jumps to search from anywhere.
   useEffect(() => {
@@ -51,6 +54,8 @@ export function GlobalSearch() {
   function go(hit: SearchHit) {
     if (hit.kind === 'candidate') navigate(`/candidates/${hit.id}`)
     else if (hit.kind === 'job') navigate(`/jobs/${hit.id}`)
+    else if (hit.kind === 'lead') navigate(`/leads/${hit.id}`)
+    else if (hit.kind === 'client') navigate(`/clients/${hit.id}`)
     else if (hit.kind === 'call') navigate(`/calls/${hit.id}`)
     else {
       const m = state.messages.find((x) => x.id === hit.id)
@@ -74,7 +79,7 @@ export function GlobalSearch() {
             if (e.key === 'Enter' && hits[active]) go(hits[active])
           }}
           className="flex-1 min-w-0 bg-transparent outline-none text-[#141413] placeholder:text-[#9C9991]"
-          placeholder="Search candidates, jobs, emails, calls…" />
+          placeholder={PLACEHOLDER[role] ?? 'Search candidates, jobs, emails, calls…'} />
         <kbd className="hidden md:inline text-[10px] px-1.5 py-0.5 rounded border border-[#E3E0DA] bg-white">Ctrl K</kbd>
       </label>
       {open && q.trim() !== '' && (
@@ -126,7 +131,7 @@ export function NotificationsMenu() {
     dispatch({ type: 'markNotificationsRead', ids: [n.id] })
     setOpen(false)
     const t = n.target
-    navigate(t.kind === 'message' ? `/inbox?m=${t.id}` : t.kind === 'interview' ? `/interviews/${t.id}` : t.kind === 'call' ? `/calls/${t.id}` : '/calendar')
+    navigate(t.kind === 'message' ? `/inbox?m=${t.id}` : t.kind === 'interview' ? `/interviews/${t.id}` : t.kind === 'call' ? `/calls/${t.id}` : t.kind === 'lead' ? `/leads/${t.id}` : '/calendar')
   }
 
   return (

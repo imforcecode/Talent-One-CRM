@@ -20,7 +20,7 @@ export const colors = {
   trend: '#2563EB',
 } as const
 
-export type Tone = 'blue' | 'lime' | 'lavender' | 'teal' | 'amber' | 'green' | 'neutral'
+export type Tone = 'blue' | 'lime' | 'lavender' | 'teal' | 'amber' | 'green' | 'red' | 'neutral'
 
 /** Background, border and text colour for each tone (KPI cards, pills). */
 export const tones: Record<Tone, { bg: string; border: string; fg: string }> = {
@@ -30,5 +30,6 @@ export const tones: Record<Tone, { bg: string; border: string; fg: string }> = {
   teal: { bg: '#EAF8F2', border: '#CFE8DE', fg: '#0F766E' },
   amber: { bg: '#FEF3C7', border: '#FDE68A', fg: '#92400E' },
   green: { bg: '#F0FDF4', border: '#BBF7D0', fg: '#15803D' },
+  red: { bg: '#FEF2F2', border: '#FECACA', fg: '#B91C1C' },
   neutral: { bg: '#F1EFEB', border: '#E3E0DA', fg: '#57554F' },
 }

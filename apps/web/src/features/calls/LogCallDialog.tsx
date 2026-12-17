@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { phoneBookFor } from '@shared/recruitment'
+import { useUser } from '../../auth/session'
 import { TODAY } from '@shared/comms-data'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
@@ -10,20 +12,25 @@ import { TextArea } from '../../components/TextArea'
 export function LogCallDialog({ onClose }: { onClose: () => void }) {
   const { state, dispatch } = useRecruitment()
   const toast = useToast()
-  const [candidateId, setCandidateId] = useState('')
+  const { role } = useUser()
+  // Recruiters log calls with candidates; Sales with lead and client contacts.
+  const people = useMemo(() => phoneBookFor(state).filter((p) =>
+    role === 'recruitment' ? p.links[0]?.kind === 'candidate' : p.links[0]?.kind === 'lead' || p.links[0]?.kind === 'client'), [state, role])
+  const [pick, setPick] = useState('')
   const [contact, setContact] = useState('')
   const [direction, setDirection] = useState<'Outgoing' | 'Incoming'>('Outgoing')
   const [minutes, setMinutes] = useState('5')
   const [notes, setNotes] = useState('')
-  const candidate = state.candidates.find((c) => c.id === candidateId)
-  const name = candidate?.name ?? contact
+  const person = people.find((p) => p.number === pick)
+  const candidate = person?.links[0]?.kind === 'candidate' ? state.candidates.find((c) => c.id === person.links[0]!.id) : undefined
+  const name = person ? (candidate ? person.name : `${person.name} · ${person.detail}`) : contact
   const valid = name.trim().length > 1 && Number(minutes) >= 0
 
   function save() {
     if (!valid) return
     dispatch({
       type: 'logCall', id: `call-${Date.now()}`,
-      call: { direction, candidateId: candidate?.id, contact: name, number: candidate?.phone ?? '', date: TODAY, time: new Date().toTimeString().slice(0, 5), minutes: Number(minutes), notes },
+      call: { direction, candidateId: candidate?.id, contact: name, number: person?.number ?? '', date: TODAY, time: new Date().toTimeString().slice(0, 5), minutes: Number(minutes), notes },
     })
     toast(`Call with ${name} logged`)
     onClose()
@@ -33,13 +40,13 @@ export function LogCallDialog({ onClose }: { onClose: () => void }) {
     <Dialog title="Log a call" onClose={onClose}
       footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={save} disabled={!valid}>Save call</Button></>}>
       <div className="space-y-3">
-        <Field label="Candidate">
-          <Select value={candidateId} onChange={(e) => setCandidateId(e.target.value)} className="w-full">
-            <option value="">Someone else (client or contact)</option>
-            {state.candidates.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+        <Field label={role === 'recruitment' ? 'Candidate' : 'Contact'}>
+          <Select value={pick} onChange={(e) => setPick(e.target.value)} className="w-full">
+            <option value="">Someone else</option>
+            {people.map((p) => <option key={p.number} value={p.number}>{p.name} · {p.detail}</option>)}
           </Select>
         </Field>
-        {!candidate && <Field label="Who"><TextInput value={contact} onChange={(e) => setContact(e.target.value)} placeholder="e.g. Thandi Dlamini · Midlands Dairy Co." /></Field>}
+        {!person && <Field label="Who"><TextInput value={contact} onChange={(e) => setContact(e.target.value)} placeholder="e.g. Thandi Dlamini · Midlands Dairy Co." /></Field>}
         <div className="grid grid-cols-2 gap-3">
           <Field label="Direction">
             <Select value={direction} onChange={(e) => setDirection(e.target.value as 'Outgoing' | 'Incoming')} className="w-full">
