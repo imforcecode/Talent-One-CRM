@@ -19,7 +19,7 @@ export interface DirectoryUser extends User {
 /** People IT admin has added to the CRM. Fictional for now. */
 export const DIRECTORY: DirectoryUser[] = [
   { ...RECRUITER, email: 'sne.magubane@talentone.example', active: true },
-  { id: 'u-kabelo', name: 'Kabelo Mokoena', title: 'Sales Executive', initials: 'KM', role: 'sales', color: '#0F766E', email: 'kabelo.mokoena@talentone.example', active: true },
+  { id: 'u-kabelo', name: 'Cora-Lee', title: 'Sales Executive', initials: 'CL', role: 'sales', color: '#0F766E', email: 'cora-lee@talentone.example', active: true },
   { id: 'u-naledi', name: 'Naledi Khumalo', title: 'HR Manager', initials: 'NK', role: 'hr', color: '#6D28D9', email: 'naledi.khumalo@talentone.example', active: true },
   { id: 'u-ruth', name: 'Ruth Pillay', title: 'Managing Director', initials: 'RP', role: 'management', color: '#B45309', email: 'ruth.pillay@talentone.example', active: true },
   { id: 'u-thabo', name: 'Thabo Nkosi', title: 'IT Administrator', initials: 'TN', role: 'it_admin', color: '#BE123C', email: 'thabo.nkosi@talentone.example', active: true },

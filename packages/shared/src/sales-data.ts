@@ -14,18 +14,18 @@ export interface SalesRep {
   team: string
 }
 
-/** The Sales team. Kabelo is the signed-in sales executive in the demo. */
+/** The Sales team. Cora-Lee is the signed-in sales executive in the demo. */
 export const SALES_TEAM: SalesRep[] = [
-  { id: 'u-kabelo', name: 'Kabelo Mokoena', initials: 'KM', color: '#0F766E', team: 'Sales Team A' },
+  { id: 'u-kabelo', name: 'Cora-Lee', initials: 'CL', color: '#0F766E', team: 'Sales Team A' },
   { id: 'u-lesedi', name: 'Lesedi Dlamini', initials: 'LD', color: '#7C3AED', team: 'Sales Team A' },
   { id: 'u-zinhle', name: 'Zinhle Mahlangu', initials: 'ZM', color: '#B45309', team: 'Sales Team B' },
   { id: 'u-ryan', name: 'Ryan Govender', initials: 'RG', color: '#BE185D', team: 'Sales Team B' },
 ]
 
-export const SALES_ME: Recipient = { name: 'Kabelo Mokoena', email: 'kabelo.mokoena@talentone.example' }
-export const SALES_SIGNATURE = 'Kind regards,\nKabelo Mokoena\nSales Executive · Talent One'
+export const SALES_ME: Recipient = { name: 'Cora-Lee', email: 'cora-lee@talentone.example' }
+export const SALES_SIGNATURE = 'Kind regards,\nCora-Lee\nSales Executive · Talent One'
 
-const act = (id: string, at: string, kind: Activity['kind'], text: string, by = 'Kabelo Mokoena'): Activity => ({ id, at, kind, text, by })
+const act = (id: string, at: string, kind: Activity['kind'], text: string, by = 'Cora-Lee'): Activity => ({ id, at, kind, text, by })
 
 export const LEADS: Lead[] = [
   {
@@ -227,37 +227,37 @@ export const SALES_MESSAGES: MailMessage[] = [
     id: 'sm-1', folder: 'inbox', from: 'Zanele Khumalo · Highveld Forge Works', fromEmail: 'zanele.khumalo@highveldforge.example',
     to: [SALES_ME], cc: [], attachments: [{ name: 'Highveld Forge redlines.pdf', size: 184000 }],
     subject: 'Re: Service agreement draft', at: '2026-12-16T08:40',
-    body: 'Hi Kabelo,\n\nOur legal team has marked up the agreement. The main point is the guarantee period: we need 90 days for the senior roles. Can we go through it tomorrow at 10:00?\n\nRegards,\nZanele',
+    body: 'Hi Cora-Lee,\n\nOur legal team has marked up the agreement. The main point is the guarantee period: we need 90 days for the senior roles. Can we go through it tomorrow at 10:00?\n\nRegards,\nZanele',
     unread: true, flagged: true, category: 'Client', links: [{ kind: 'lead', id: 'ld-101' }],
-    draft: 'Hi Zanele,\n\nThanks for the redlines. 10:00 tomorrow works. I will bring a proposal for a 90-day guarantee on the senior roles and 60 days for the rest.\n\nKind regards,\nKabelo',
+    draft: 'Hi Zanele,\n\nThanks for the redlines. 10:00 tomorrow works. I will bring a proposal for a 90-day guarantee on the senior roles and 60 days for the rest.\n\nKind regards,\nCora-Lee',
   },
   {
     id: 'sm-2', folder: 'inbox', from: 'Naledi Khumalo', fromEmail: 'naledi.khumalo@talentone.example',
     to: [SALES_ME], cc: [], attachments: [],
     subject: 'Two new leads for you', at: '2026-12-16T07:55',
-    body: 'Hi Kabelo,\n\nI have handed over Cape Orchard Foods and Dragon Peaks Agro. Both contacts are verified. Dragon Peaks has no phone number yet, so email is best.\n\nNaledi',
+    body: 'Hi Cora-Lee,\n\nI have handed over Cape Orchard Foods and Dragon Peaks Agro. Both contacts are verified. Dragon Peaks has no phone number yet, so email is best.\n\nNaledi',
     unread: true, flagged: false, category: 'Internal', links: [{ kind: 'lead', id: 'ld-106' }, { kind: 'lead', id: 'ld-107' }],
   },
   {
     id: 'sm-3', folder: 'inbox', from: 'Mark Reddy · Hilton Engineering', fromEmail: 'mark.reddy@hiltoneng.example',
     to: [SALES_ME], cc: [], attachments: [],
     subject: 'Revised rates for the expansion', at: '2026-12-15T14:10',
-    body: 'Hi Kabelo,\n\nCould you send revised rates for the six artisan roles for our 2027 expansion? We are finalising the budget this week.\n\nThanks,\nMark',
+    body: 'Hi Cora-Lee,\n\nCould you send revised rates for the six artisan roles for our 2027 expansion? We are finalising the budget this week.\n\nThanks,\nMark',
     unread: true, flagged: false, category: 'Client', links: [{ kind: 'client', id: 'cl-2' }],
-    draft: 'Hi Mark,\n\nHappy to. For six roles we can offer 12% instead of 13%, with the 90-day guarantee unchanged. I will send the full rate card today.\n\nKind regards,\nKabelo',
+    draft: 'Hi Mark,\n\nHappy to. For six roles we can offer 12% instead of 13%, with the 90-day guarantee unchanged. I will send the full rate card today.\n\nKind regards,\nCora-Lee',
   },
   {
     id: 'sm-4', folder: 'inbox', from: 'Gugu Ntuli · Tugela Paper Mills', fromEmail: 'gugu.ntuli@tugelapaper.example',
     to: [SALES_ME], cc: [], attachments: [],
     subject: 'Re: Artisan rates', at: '2026-12-12T09:25',
-    body: 'Hi Kabelo,\n\nThanks for the rates. We are reviewing them with finance and will come back to you next week.\n\nGugu',
+    body: 'Hi Cora-Lee,\n\nThanks for the rates. We are reviewing them with finance and will come back to you next week.\n\nGugu',
     unread: false, flagged: false, category: 'Client', links: [{ kind: 'lead', id: 'ld-105' }],
   },
   {
     id: 'sm-5', folder: 'inbox', from: 'Rajesh Govender · Coastal Packaging', fromEmail: 'rajesh.govender@coastalpack.example',
     to: [SALES_ME], cc: [], attachments: [],
     subject: 'Agreement renewal', at: '2026-12-11T16:00',
-    body: 'Hi Kabelo,\n\nOur agreement ends at the end of the month. Before we renew, can you send last year\'s placement report?\n\nRajesh',
+    body: 'Hi Cora-Lee,\n\nOur agreement ends at the end of the month. Before we renew, can you send last year\'s placement report?\n\nRajesh',
     unread: false, flagged: true, category: 'Client', links: [{ kind: 'client', id: 'cl-3' }],
   },
   {
@@ -290,13 +290,13 @@ export const SALES_CALLS: CallRecord[] = [
   {
     id: 'scall-1', direction: 'Outgoing', contact: 'Derrick van Wyk · Karoo Freightlines', number: '+27 53 555 0184',
     date: '2026-12-16', time: '10:45', duration: 738, links: [{ kind: 'lead', id: 'ld-103' }], recorded: true,
-    summary: 'Karoo Freightlines needs 15 operations and dispatch hires across their Gauteng and KZN depots before February. Kabelo promised an SLA proposal this afternoon.',
+    summary: 'Karoo Freightlines needs 15 operations and dispatch hires across their Gauteng and KZN depots before February. Cora-Lee promised an SLA proposal this afternoon.',
     actions: ['Send the SLA proposal to Derrick', 'Ask Recruitment for dispatch candidate availability'],
     transcript: [
-      { at: 0, speaker: 'Kabelo', text: 'Hi Derrick, Kabelo from Talent One. This call is recorded for our notes, as we agreed. How is the Q1 ramp-up looking?' },
+      { at: 0, speaker: 'Cora-Lee', text: 'Hi Derrick, Cora-Lee from Talent One. This call is recorded for our notes, as we agreed. How is the Q1 ramp-up looking?' },
       { at: 9, speaker: 'Derrick', text: 'Busy. We need fifteen operations and dispatch people before February.' },
       { at: 134, speaker: 'Derrick', text: 'Mostly Gauteng, but four of them for the Durban depot.' },
-      { at: 590, speaker: 'Kabelo', text: 'I will share a tailored SLA proposal this afternoon.' },
+      { at: 590, speaker: 'Cora-Lee', text: 'I will share a tailored SLA proposal this afternoon.' },
     ],
     notes: '',
   },
@@ -306,10 +306,10 @@ export const SALES_CALLS: CallRecord[] = [
     summary: 'Budget is approved for the full maintenance team. Zanele wants monthly placement reports and a longer guarantee on senior roles.',
     actions: ['Prepare a 90-day guarantee option'],
     transcript: [
-      { at: 0, speaker: 'Zanele', text: 'Kabelo, good news, the budget is approved.' },
-      { at: 15, speaker: 'Kabelo', text: 'Great. For all eight roles?' },
+      { at: 0, speaker: 'Zanele', text: 'Cora-Lee, good news, the budget is approved.' },
+      { at: 15, speaker: 'Cora-Lee', text: 'Great. For all eight roles?' },
       { at: 20, speaker: 'Zanele', text: 'Yes. We would like monthly placement reports.' },
-      { at: 270, speaker: 'Kabelo', text: 'Noted, we will include weekly progress snapshots too.' },
+      { at: 270, speaker: 'Cora-Lee', text: 'Noted, we will include weekly progress snapshots too.' },
     ],
     notes: '',
   },
@@ -323,7 +323,7 @@ export const SALES_CALLS: CallRecord[] = [
     summary: 'Three C&I technician vacancies for the new treatment works opening in March. Discovery meeting booked for Friday.',
     actions: ['Send meeting invite for Friday 11:00'],
     transcript: [
-      { at: 0, speaker: 'Kabelo', text: 'Hi Nadia, Kabelo from Talent One. Do you have a few minutes?' },
+      { at: 0, speaker: 'Cora-Lee', text: 'Hi Nadia, Cora-Lee from Talent One. Do you have a few minutes?' },
       { at: 7, speaker: 'Nadia', text: 'Yes, go ahead.' },
       { at: 60, speaker: 'Nadia', text: 'We need three C&I technicians for the new works.' },
     ],
