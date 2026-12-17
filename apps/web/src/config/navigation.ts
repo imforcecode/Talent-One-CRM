@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   House, Users, Briefcase, Heart, Mail, Calendar, Video, Phone, Sparkles,
-  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings, Radar,
+  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings, Radar, FileSignature,
 } from 'lucide-react'
 
 import type { Role } from '@shared/types'
@@ -27,6 +27,7 @@ const PAGES = {
   hiring: { path: '/hiring', label: 'Companies hiring', icon: Radar },
   leads: { path: '/leads', label: 'Leads', icon: Target },
   clients: { path: '/clients', label: 'Clients', icon: Briefcase },
+  proposals: { path: '/proposals', label: 'SLA proposals', icon: FileSignature },
   inbox: { path: '/inbox', label: 'Inbox', icon: Mail },
   calendar: { path: '/calendar', label: 'Calendar & Tasks', icon: Calendar },
   interviews: { path: '/interviews', label: 'Interviews', icon: Video },
@@ -60,7 +61,7 @@ export const NAV_SECTIONS_BY_ROLE: Record<Role, NavSection[]> = {
   ],
   sales: [
     { items: [P.dashboard] },
-    { title: 'Records', items: [P.leads, P.clients, P.hiring] },
+    { title: 'Records', items: [P.leads, P.clients, P.proposals, P.hiring] },
     { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
     { title: 'Outreach', items: [P.campaigns] },
     { title: 'Insights', items: [P.helpers, P.leaderboard] },
@@ -68,13 +69,13 @@ export const NAV_SECTIONS_BY_ROLE: Record<Role, NavSection[]> = {
   // HR finds companies that are hiring and hands them to Sales. No candidates or CVs.
   hr: [
     { items: [P.dashboard] },
-    { title: 'Find work', items: [P.hiring, P.leads] },
+    { title: 'Find work', items: [P.hiring, P.leads, P.proposals] },
     { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
     { title: 'Insights', items: [P.reports, P.helpers] },
   ],
   management: [
     { items: [P.dashboard] },
-    { title: 'Records', items: [P.leads, P.hiring] },
+    { title: 'Records', items: [P.leads, P.proposals, P.hiring] },
     { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
     { title: 'Outreach', items: [P.campaigns] },
     { title: 'Insights', items: [P.reports, P.helpers, P.leaderboard] },
@@ -106,6 +107,7 @@ export const NAV_TINT: Partial<Record<string, { bg: string; fg: string }>> = {
   '/leads': { bg: '#F0EAFE', fg: '#6D3FD6' },
   '/hiring': { bg: '#E6F4FB', fg: '#0B6E99' },
   '/clients': { bg: '#E3F4EE', fg: '#0F7A5C' },
+  '/proposals': { bg: '#FDF2E3', fg: '#B45309' },
   '/admin/users': { bg: '#E8EEFF', fg: '#3B5BDB' },
   '/admin/permissions': { bg: '#E3F4EE', fg: '#0F7A5C' },
   '/admin/audit': { bg: '#FDEEDC', fg: '#C2610C' },

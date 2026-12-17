@@ -19,6 +19,7 @@ import { Button, Card, CardHeader, Pill } from '../../components/ui'
 import { newId, nowStamp } from '../../lib/id'
 import { openExternal } from '../../lib/openExternal'
 import { CompanyTile } from '../sales/bits'
+import { BulkHandDialog } from './BulkHandDialog'
 
 const NOW = `${TODAY}T${new Date().toTimeString().slice(0, 5)}`
 
@@ -32,6 +33,14 @@ export function HiringPage() {
   const selected = state.signals.find((s) => s.id === selectedId)
   const stats = scoutStats(state, TODAY)
   const [alerts, setAlerts] = useState(typeof Notification !== 'undefined' ? Notification.permission : 'denied')
+  const user = useUser()
+  const canHand = can(user.role, 'leads.add')
+  const [picked, setPicked] = useState<string[]>([])
+  const [bulk, setBulk] = useState(false)
+  const pickable = list.filter((s) => s.status === 'new' || s.status === 'contacted')
+  const chosen = state.signals.filter((s) => picked.includes(s.id) && (s.status === 'new' || s.status === 'contacted'))
+  const allOn = pickable.length > 0 && pickable.every((s) => picked.includes(s.id))
+  const toggle = (id: string) => setPicked(picked.includes(id) ? picked.filter((x) => x !== id) : [...picked, id])
 
   return (
     <div className="max-w-375 mx-auto">
@@ -46,14 +55,34 @@ export function HiringPage() {
 
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-4 items-start">
         <Card>
+          {canHand && pickable.length > 0 && (
+            <div className="flex items-center gap-3 px-4 py-2.5 border-b border-[#ECEAE6] bg-[#FBFAF8] rounded-t-2xl">
+              <label className="flex items-center gap-2 text-[12.5px] text-[#57554F]">
+                <input type="checkbox" checked={allOn} onChange={() => setPicked(allOn ? [] : pickable.map((s) => s.id))} className="w-4 h-4 accent-[#141413]" aria-label="Select all" />
+                {chosen.length ? `${chosen.length} selected` : 'Select companies to hand over together'}
+              </label>
+              {chosen.length > 0 && (
+                <span className="ml-auto flex gap-2">
+                  <Button onClick={() => setPicked([])} className="h-8!">Clear</Button>
+                  <Button variant="primary" onClick={() => setBulk(true)} className="h-8!"><Users size={14} /> Hand {chosen.length} to Sales</Button>
+                </span>
+              )}
+            </div>
+          )}
           {list.length === 0 && <p className="p-10 text-center text-[13px] text-[#686661]">Nothing here. New posts show up the moment they're found.</p>}
           <ul>
             {list.map((s) => {
               const on = s.id === selected?.id
               return (
-                <li key={s.id} className="border-t border-[#F3F1ED] first:border-t-0">
+                <li key={s.id} className={`flex items-stretch border-t border-[#F3F1ED] first:border-t-0 ${on ? 'bg-[#F5F4F1]' : 'hover:bg-[#FBFAF8]'}`}>
+                  {canHand && (
+                    <span className="pl-4 pt-4">
+                      <input type="checkbox" checked={picked.includes(s.id)} onChange={() => toggle(s.id)} disabled={s.status === 'handed' || s.status === 'dismissed'}
+                        className="w-4 h-4 accent-[#141413] disabled:opacity-30" aria-label={`Select ${s.company}`} />
+                    </span>
+                  )}
                   <button type="button" onClick={() => setParams({ s: s.id })} aria-current={on}
-                    className={`w-full text-left flex gap-3 px-4 py-3.5 ${on ? 'bg-[#F5F4F1]' : 'hover:bg-[#FBFAF8]'}`}>
+                    className="flex-1 min-w-0 text-left flex gap-3 px-4 py-3.5">
                     <CompanyTile name={s.company} size={38} />
                     <span className="flex-1 min-w-0">
                       <span className="flex items-center gap-1.5">
@@ -75,6 +104,7 @@ export function HiringPage() {
         </Card>
         {selected ? <SignalDetail key={selected.id} s={selected} /> : <Card><p className="p-10 text-center text-[13px] text-[#686661]">Pick a company to see who to contact and what to say.</p></Card>}
       </div>
+      {bulk && <BulkHandDialog signals={chosen} onClose={() => setBulk(false)} onDone={() => { setBulk(false); setPicked([]) }} />}
     </div>
   )
 }

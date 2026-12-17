@@ -21,6 +21,7 @@ import { CompanyTile, StagePill } from './bits'
 import { dueText, dueTone } from './format'
 import { Timeline } from './Timeline'
 import { BookMeetingDialog } from './BookMeetingDialog'
+import { SlaCard } from '../sla/SlaCard'
 
 export function LeadDetailPage() {
   const { id } = useParams()
@@ -92,6 +93,7 @@ function LeadView({ lead }: { lead: Lead }) {
       <div className="grid xl:grid-cols-[1fr_360px] gap-4 items-start mt-4">
         <div className="space-y-4 min-w-0">
           {isOpen(lead) && <NextStepCard lead={lead} readOnly={!canEdit} />}
+          {(isOpen(lead) || state.proposals.some((p) => p.leadId === lead.id)) && <SlaCard lead={lead} />}
           {lead.stage === 'won' && (
             <Card className="p-5 flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl bg-[#F0FDF4] text-[#15803D] grid place-items-center"><Trophy size={17} /></span>

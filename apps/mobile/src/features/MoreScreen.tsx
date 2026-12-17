@@ -12,6 +12,7 @@ type Item = { icon: React.ComponentProps<typeof Feather>['name']; label: string;
 
 const SALES_ITEMS: Item[] = [
   { icon: 'radio', label: 'Companies hiring', href: '/hiring' },
+  { icon: 'file-text', label: 'SLA proposals', href: '/proposals' },
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'send', label: 'Campaigns', href: '/campaigns' },
   { icon: 'phone', label: 'Calls', href: '/calls' },
@@ -31,6 +32,7 @@ const RECRUITMENT_ITEMS: Item[] = [
 ]
 
 const HR_ITEMS: Item[] = [
+  { icon: 'file-text', label: 'SLA proposals', href: '/proposals' },
   { icon: 'bar-chart-2', label: 'Reports', href: '/reports' },
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'phone', label: 'Calls', href: '/calls' },
@@ -38,7 +40,7 @@ const HR_ITEMS: Item[] = [
   { icon: 'zap', label: 'Smart Helpers', href: '/helpers' },
 ]
 
-const MANAGEMENT_ITEMS: Item[] = [{ icon: 'radio', label: 'Companies hiring', href: '/hiring' }, { icon: 'bar-chart-2', label: 'Reports', href: '/reports' }, ...RECRUITMENT_ITEMS]
+const MANAGEMENT_ITEMS: Item[] = [{ icon: 'radio', label: 'Companies hiring', href: '/hiring' }, { icon: 'bar-chart-2', label: 'Reports', href: '/reports' }, { icon: 'file-text', label: 'SLA proposals', href: '/proposals' }, ...RECRUITMENT_ITEMS]
 
 export function MoreScreen() {
   const router = useRouter()

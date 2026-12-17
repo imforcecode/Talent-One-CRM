@@ -17,6 +17,7 @@ import { Button, Card, Pill, SectionHeader, styles as ui } from '../../component
 import { ChipRow, fields } from '../../components/kit'
 import { CompanyTile, StagePill, dueText } from './bits'
 import { Timeline } from './Timeline'
+import { SlaSection } from '../sla/SlaSection'
 import { newId, nowStamp } from './ids'
 
 const LOST_REASONS = ['Went with another agency', 'Hiring freeze', 'Fees too high', 'No reply', 'Hiring in-house']
@@ -128,6 +129,8 @@ export function LeadScreen() {
             </Card>
           </View>
         )}
+
+        {(open || state.proposals.some((p) => p.leadId === lead.id)) && <SlaSection lead={lead} />}
 
         <View style={s.section}>
           <SectionHeader title="Details" />

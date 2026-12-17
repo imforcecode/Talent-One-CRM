@@ -9,7 +9,7 @@ import { useUser } from '../../auth/session'
 import { styles as ui } from '../../components/ui'
 import { listItem } from '../candidates/CandidatesScreen'
 
-const ICON: Record<NotifyKind, React.ComponentProps<typeof Feather>['name']> = { email: 'mail', interviews: 'video', tasks: 'check-square', calls: 'phone', signals: 'radio' }
+const ICON: Record<NotifyKind, React.ComponentProps<typeof Feather>['name']> = { email: 'mail', interviews: 'video', tasks: 'check-square', calls: 'phone', signals: 'radio', proposals: 'file-text' }
 
 function href(n: AppNotification): Href {
   const t = n.target

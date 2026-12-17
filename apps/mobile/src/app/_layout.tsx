@@ -48,6 +48,7 @@ export default function RootLayout() {
           <Stack.Screen name="lead/[id]" options={{ headerShown: true, title: 'Lead' }} />
           <Stack.Screen name="client/[id]" options={{ headerShown: true, title: 'Client' }} />
           <Stack.Screen name="signal/[id]" options={{ headerShown: true, title: 'Company hiring' }} />
+          <Stack.Screen name="proposals" options={{ headerShown: true, title: 'SLA proposals' }} />
           <Stack.Screen name="reports" options={{ headerShown: true, title: 'Reports' }} />
           <Stack.Screen name="campaigns" options={{ headerShown: true, title: 'Campaigns' }} />
         </Stack>
