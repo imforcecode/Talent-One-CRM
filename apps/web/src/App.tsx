@@ -31,6 +31,12 @@ import { ReportsPage } from './features/hiring/ReportsPage'
 import { ProposalsPage } from './features/sla/ProposalsPage'
 import { RequirePermission } from './auth/RequirePermission'
 import { RequireNav } from './auth/RequireNav'
+import { SecurityPage } from './features/admin/SecurityPage'
+import { TicketsPage } from './features/admin/TicketsPage'
+import { UsersPage } from './features/admin/UsersPage'
+import { PermissionsPage } from './features/admin/PermissionsPage'
+import { AuditPage } from './features/admin/AuditPage'
+import { SupportPage } from './features/support/SupportPage'
 
 const recruitmentOnly = (page: ReactNode) => <RequirePermission permission="candidates.view">{page}</RequirePermission>
 
@@ -51,6 +57,12 @@ const BUILT: Record<string, ReactNode> = {
   '/hiring': <RequirePermission permission="signals.view"><HiringPage /></RequirePermission>,
   '/proposals': <ProposalsPage />,
   '/reports': <RequirePermission permission="signals.view"><ReportsPage /></RequirePermission>,
+  '/security': <RequirePermission permission="admin.manage"><SecurityPage /></RequirePermission>,
+  '/tickets': <RequirePermission permission="tickets.manage"><TicketsPage /></RequirePermission>,
+  '/admin/users': <RequirePermission permission="admin.manage"><UsersPage /></RequirePermission>,
+  '/admin/permissions': <RequirePermission permission="admin.manage"><PermissionsPage /></RequirePermission>,
+  '/admin/audit': <RequirePermission permission="admin.manage"><AuditPage /></RequirePermission>,
+  '/support': <SupportPage />,
 }
 
 export default function App() {

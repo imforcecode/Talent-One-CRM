@@ -51,6 +51,13 @@ export default function RootLayout() {
           <Stack.Screen name="proposals" options={{ headerShown: true, title: 'SLA proposals' }} />
           <Stack.Screen name="reports" options={{ headerShown: true, title: 'Reports' }} />
           <Stack.Screen name="campaigns" options={{ headerShown: true, title: 'Campaigns' }} />
+          <Stack.Screen name="security" options={{ headerShown: true, title: 'Security' }} />
+          <Stack.Screen name="tickets" options={{ headerShown: true, title: 'Tickets' }} />
+          <Stack.Screen name="ticket/[id]" options={{ headerShown: true, title: 'Ticket' }} />
+          <Stack.Screen name="support" options={{ headerShown: true, title: 'Help & support' }} />
+          <Stack.Screen name="users" options={{ headerShown: true, title: 'Users & Roles' }} />
+          <Stack.Screen name="audit" options={{ headerShown: true, title: 'Audit log' }} />
+          <Stack.Screen name="permissions" options={{ headerShown: true, title: 'Permissions' }} />
         </Stack>
         </CallProvider>
       </ToastProvider>

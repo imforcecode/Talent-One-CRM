@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   House, Users, Briefcase, Heart, Mail, Calendar, Video, Phone, Sparkles,
-  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings, Radar, FileSignature,
+  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings, Radar, FileSignature, ShieldAlert, LifeBuoy,
 } from 'lucide-react'
 
 import type { Role } from '@shared/types'
@@ -40,6 +40,9 @@ const PAGES = {
   users: { path: '/admin/users', label: 'Users & Roles', icon: UserCog },
   permissions: { path: '/admin/permissions', label: 'Permissions', icon: Shield },
   audit: { path: '/admin/audit', label: 'Audit Log', icon: FileText },
+  security: { path: '/security', label: 'Security', icon: ShieldAlert },
+  tickets: { path: '/tickets', label: 'Tickets', icon: LifeBuoy },
+  support: { path: '/support', label: 'Help & support', icon: LifeBuoy },
   settings: { path: '/settings', label: 'Settings', icon: Settings },
 } satisfies Record<string, NavItem>
 
@@ -83,6 +86,7 @@ export const NAV_SECTIONS_BY_ROLE: Record<Role, NavSection[]> = {
   ],
   it_admin: [
     { items: [P.dashboard] },
+    { title: 'Control room', items: [P.security, P.tickets] },
     { title: 'Administration', items: [P.users, P.permissions, P.audit] },
     { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
     { title: 'Insights', items: [P.helpers] },
@@ -90,13 +94,13 @@ export const NAV_SECTIONS_BY_ROLE: Record<Role, NavSection[]> = {
 }
 
 /** Pages pinned to the bottom of the menu, when the role has them. */
-export const NAV_FOOTER: NavItem[] = [P.settings]
+export const NAV_FOOTER: NavItem[] = [P.support, P.settings]
 
 // Which pages each department can open, in menu order.
 export const NAV_BY_ROLE: Record<Role, NavItem[]> = Object.fromEntries(
   (Object.keys(NAV_SECTIONS_BY_ROLE) as Role[]).map((role) => [
     role,
-    [...NAV_SECTIONS_BY_ROLE[role].flatMap((sec) => sec.items), ...(role === 'it_admin' ? [P.settings] : [])],
+    [...NAV_SECTIONS_BY_ROLE[role].flatMap((sec) => sec.items), ...(role === 'it_admin' ? [P.settings] : [P.support])],
   ]),
 ) as Record<Role, NavItem[]>
 
@@ -112,6 +116,8 @@ export const NAV_TINT: Partial<Record<string, { bg: string; fg: string }>> = {
   '/admin/users': { bg: '#E8EEFF', fg: '#3B5BDB' },
   '/admin/permissions': { bg: '#E3F4EE', fg: '#0F7A5C' },
   '/admin/audit': { bg: '#FDEEDC', fg: '#C2610C' },
+  '/security': { bg: '#FDE8E8', fg: '#C81E1E' },
+  '/tickets': { bg: '#F3EFFF', fg: '#6D28D9' },
 }
 
 export const ALL_PAGES: NavItem[] = Object.values(PAGES)

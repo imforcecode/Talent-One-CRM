@@ -4,7 +4,7 @@
 
 import type { Role } from './types'
 
-export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view' | 'leads.edit' | 'sla.create' | 'sla.approve' | 'leaderboard.manage'
+export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view' | 'leads.edit' | 'sla.create' | 'sla.approve' | 'leaderboard.manage' | 'admin.manage' | 'tickets.manage'
 
 /** Who may do what. The server checks the same table on every request. */
 export const MATRIX: Record<Permission, Role[]> = {
@@ -28,6 +28,10 @@ export const MATRIX: Record<Permission, Role[]> = {
   'sla.approve': ['hr', 'management'],
   /** Managers add, correct and remove people on the leaderboard. */
   'leaderboard.manage': ['management'],
+  /** Users, roles, security agents and alerts, and the audit log. */
+  'admin.manage': ['it_admin'],
+  /** See every ticket and answer it. Everyone else sees only their own. */
+  'tickets.manage': ['it_admin'],
 }
 
 export function can(role: Role | undefined, permission: Permission): boolean {
@@ -45,6 +49,8 @@ export const PERMISSION_DENIED: Record<Permission, string> = {
   'sla.create': 'Only Sales and managers write SLA proposals.',
   'sla.approve': 'Only HR or a manager can approve SLA proposals.',
   'leaderboard.manage': 'Only managers can change the leaderboard.',
+  'admin.manage': 'Only IT Admin can manage users and security.',
+  'tickets.manage': 'Only IT Admin answers tickets.',
 }
 
 /** Plain names for the permissions table IT admin sees. */
@@ -59,4 +65,6 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   'sla.create': 'Write SLA proposals',
   'sla.approve': 'Approve SLA proposals',
   'leaderboard.manage': 'Add, edit and remove people on the leaderboard',
+  'admin.manage': 'Manage users, security agents and the audit log',
+  'tickets.manage': 'Answer support tickets',
 }

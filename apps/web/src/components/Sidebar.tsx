@@ -28,12 +28,14 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const unread = state.messages.filter((m) => m.folder === 'inbox' && m.unread).length
   const followUps = state.leads.filter((l) => l.ownerId === state.userId && l.stage !== 'won' && l.stage !== 'lost' && l.nextDue && l.nextDue <= TODAY).length
   const newSignals = state.signals.filter((s) => s.status === 'new').length
-  const badges: Record<string, number> = { '/inbox': unread, '/hiring': newSignals, '/proposals': slaInbox(state, currentUser.role, currentUser.name).length, ...(currentUser.role === 'sales' ? { '/leads': followUps } : {}) }
+  const badges: Record<string, number> = { '/security': state.alerts.filter((a) => a.status === 'open').length, '/tickets': state.tickets.filter((t) => t.status === 'open').length, '/inbox': unread, '/hiring': newSignals, '/proposals': slaInbox(state, currentUser.role, currentUser.name).length, ...(currentUser.role === 'sales' ? { '/leads': followUps } : {}) }
   const queue = currentUser.role === 'sales'
     ? { label: 'Lead enrichment', left: state.leads.filter((l) => l.ownerId === state.userId && l.stage === 'new').length, pct: 64 }
     : currentUser.role === 'recruitment'
       ? { label: 'CV parsing queue', left: 3, pct: 78 }
-      : { label: 'Job post scout', left: newSignals, pct: 100 }
+      : currentUser.role === 'it_admin'
+        ? { label: 'Security agents', left: Object.values(state.agentsOn).filter(Boolean).length, pct: 100, unit: 'on' }
+        : { label: 'Job post scout', left: newSignals, pct: 100 }
   const footer = NAV_FOOTER.filter((p) => NAV_BY_ROLE[currentUser.role].includes(p))
 
   return (
@@ -72,7 +74,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <div className="px-2.5 text-[11.5px] text-[#686661]">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1.5"><Sparkles size={13} className="text-[#4F46E5]" /> {queue.label}</span>
-            <span className="font-semibold text-[#141413] tabular-nums">{queue.left} left</span>
+            <span className="font-semibold text-[#141413] tabular-nums">{queue.left} {'unit' in queue ? queue.unit : 'left'}</span>
           </div>
           <div className="mt-1.5 h-1 rounded-full bg-[#ECEAE6]"><div className="h-1 rounded-full bg-[#4F46E5]" style={{ width: `${queue.pct}%` }} /></div>
         </div>

@@ -14,6 +14,9 @@ import { CAMPAIGNS, CLIENTS, LEADS, SALES_CALLS, SALES_EVENTS, SALES_ME, SALES_M
 import { isJobAction, jobsReducer, type JobAction } from './jobs'
 import { isScoutAction, scoutReducer, type ScoutAction } from './scout'
 import { isBoardAction, boardReducer, type BoardAction } from './leaderboard'
+import { isSecurityAction, securityReducer, type AuditEntry, type SecurityAction, type SecurityAlert, type Ticket, type WatchSource } from './security'
+import { AUDIT_LOG, SECURITY_AGENTS, SECURITY_ALERTS, TICKETS, WATCH_SOURCES } from './security-data'
+import { DIRECTORY, type DirectoryUser } from './auth'
 import { SLA_PROPOSALS, isSlaAction, slaReducer, type SlaAction, type SlaProposal } from './sla'
 import { HR_EVENTS, HR_ME, HR_MESSAGES, HR_SIGNATURE, HR_TASKS, JOB_SIGNALS } from './scout-data'
 import { IT_EVENTS, IT_ME, IT_MESSAGES, IT_SIGNATURE, IT_TASKS, MGMT_EVENTS, MGMT_ME, MGMT_MESSAGES, MGMT_SIGNATURE, MGMT_TASKS } from './office-data'
@@ -43,6 +46,14 @@ export interface RecruitmentState {
   proposals: SlaProposal[]
   /** The Sales leaderboard. Managers can change it. */
   board: BoardEntry[]
+  /** Support tickets: every one for IT Admin, only your own for everyone else. */
+  tickets: Ticket[]
+  /** IT Admin only: the control room. Empty for everyone else. */
+  alerts: SecurityAlert[]
+  agentsOn: Record<string, boolean>
+  watchSources: WatchSource[]
+  users: DirectoryUser[]
+  audit: AuditEntry[]
   /** The signed-in person's mailbox address and user id. */
   me: Recipient
   userId: string
@@ -77,6 +88,12 @@ export const initialRecruitmentState: RecruitmentState = {
   signals: JOB_SIGNALS,
   proposals: SLA_PROPOSALS,
   board: SALES_BOARD,
+  tickets: TICKETS,
+  alerts: SECURITY_ALERTS,
+  agentsOn: Object.fromEntries(SECURITY_AGENTS.map((a) => [a.id, true])),
+  watchSources: WATCH_SOURCES,
+  users: DIRECTORY,
+  audit: AUDIT_LOG,
   me: ME,
   userId: 'u-sne',
   helpersOn: initialHelpersOn,
@@ -90,7 +107,7 @@ export const initialRecruitmentState: RecruitmentState = {
  * campaigns. When the API exists, this is loaded from the server instead.
  */
 export function initialStateFor(user: Pick<User, 'id' | 'name' | 'role' | 'title'> & { email: string }): RecruitmentState {
-  const base = can(user.role, 'candidates.view') ? initialRecruitmentState : withoutCandidates(initialRecruitmentState)
+  const base = withoutAdmin(can(user.role, 'candidates.view') ? initialRecruitmentState : withoutCandidates(initialRecruitmentState), user)
   if (user.role === 'hr') {
     const signature = user.email === HR_ME.email ? HR_SIGNATURE : `Kind regards,\n${user.name}\n${user.title} · Talent One`
     return {
@@ -131,6 +148,19 @@ export function initialStateFor(user: Pick<User, 'id' | 'name' | 'role' | 'title
     calls: SALES_CALLS,
     interviews: [],
     account: { ...base.account, signature, callerId: '+27 31 555 0120' },
+  }
+}
+
+/** Everyone but IT Admin: no control room, and only their own tickets. The server sends the same. */
+function withoutAdmin(state: RecruitmentState, user: { role: Role; email: string }): RecruitmentState {
+  const it = can(user.role, 'admin.manage')
+  return {
+    ...state,
+    tickets: can(user.role, 'tickets.manage') ? state.tickets : state.tickets.filter((t) => t.from.email.toLowerCase() === user.email.toLowerCase()),
+    alerts: it ? state.alerts : [],
+    watchSources: it ? state.watchSources : [],
+    users: it ? state.users : [],
+    audit: it ? state.audit : [],
   }
 }
 
@@ -201,6 +231,7 @@ export type RecruitmentAction =
   | ScoutAction
   | SlaAction
   | BoardAction
+  | SecurityAction
 
 export interface NewTask {
   title: string
@@ -244,6 +275,7 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
   if (isScoutAction(action)) return scoutReducer(state, action)
   if (isSlaAction(action)) return slaReducer(state, action)
   if (isBoardAction(action)) return boardReducer(state, action)
+  if (isSecurityAction(action)) return securityReducer(state, action)
   switch (action.type) {
     case 'moveApplication':
       return {
