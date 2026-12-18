@@ -4,6 +4,7 @@
 // or an email to a lead's contact lands on that lead's timeline.
 
 import { can } from './permissions'
+import { LIMITS, cleanText, isEmail, phoneChars } from './limits'
 import { rand } from './insights'
 import { SALES_TEAM, SALES_TREND, type SalesRep } from './sales-data'
 import type { RecruitmentState } from './recruitment'
@@ -120,13 +121,13 @@ export function salesReducer(state: RecruitmentState, action: SalesAction): Recr
   switch (action.type) {
     case 'addLead': {
       if (!can(action.by, 'leads.add') || !action.lead.company.trim()) return state
-      return { ...state, leads: [newLead(action.lead, action.id, action.at, action.byName), ...state.leads] }
+      return { ...state, leads: [newLead(safeLead(action.lead), action.id, action.at, action.byName), ...state.leads] }
     }
     case 'importLeads': {
       if (!can(action.by, 'leads.add')) return state
       const known = new Set(state.leads.map((l) => l.company.toLowerCase()))
-      const fresh = action.leads
-        .map((l, i) => ({ l, id: action.ids[i]! }))
+      const fresh = action.leads.slice(0, MAX_IMPORT_ROWS)
+        .map((l, i) => ({ l: safeLead(l), id: action.ids[i]! }))
         .filter(({ l }) => l.company.trim() && !known.has(l.company.trim().toLowerCase()))
         .map(({ l, id }) => newLead(l, id, action.at, action.byName))
       return { ...state, leads: [...fresh, ...state.leads] }
@@ -408,8 +409,25 @@ export function linksForEmail(state: RecruitmentState, email: string | undefined
 const CSV_COLUMNS = ['Company', 'Sector', 'City', 'Contact', 'Title', 'Email', 'Phone', 'Value', 'Roles', 'Stage', 'Next step', 'Due', 'Owner', 'Source'] as const
 
 function csvCell(v: string | number): string {
-  const s = String(v)
+  // A cell starting with = + - @ runs as a formula in Excel: neutralise it.
+  const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? `'${v}` : String(v)
   return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s
+}
+
+/** The most rows one CSV import may add. */
+export const MAX_IMPORT_ROWS = 1000
+
+/** Trims every field of a new lead to its limit, drops control characters, and keeps only a valid email and phone. */
+export function safeLead(l: NewLead): NewLead {
+  const c = (v: string, n: number) => cleanText(v, n).trim()
+  const email = c(l.contact.email, LIMITS.email)
+  return {
+    ...l,
+    company: c(l.company, LIMITS.company), sector: c(l.sector, LIMITS.short), city: c(l.city, LIMITS.short), roles: c(l.roles, LIMITS.short),
+    contact: { name: c(l.contact.name, LIMITS.name), title: c(l.contact.title, LIMITS.title), email: email && isEmail(email) ? email : '', phone: phoneChars(l.contact.phone).trim() },
+    value: Math.max(0, Math.min(Number.isFinite(l.value) ? l.value : 0, 999_999_999)),
+    nextStep: c(l.nextStep, LIMITS.short),
+  }
 }
 
 export function leadsToCsv(leads: Lead[]): string {
@@ -458,15 +476,16 @@ export function leadsFromCsv(text: string, ownerId: string): { leads: NewLead[];
   const get = (r: string[], i: number) => (i >= 0 ? (r[i] ?? '').trim() : '')
   let skipped = 0
   const leads: NewLead[] = []
+  if (rows.length - 1 > MAX_IMPORT_ROWS) return { leads: [], skipped: 0, error: `That file has ${rows.length - 1} rows. Import ${MAX_IMPORT_ROWS} at most at a time.` }
   for (const r of rows.slice(1)) {
     const company = get(r, ci.company)
     if (!company) { skipped++; continue }
-    leads.push({
+    leads.push(safeLead({
       company, sector: get(r, ci.sector), city: get(r, ci.city),
       contact: { name: get(r, ci.contact), title: get(r, ci.title), email: get(r, ci.email), phone: get(r, ci.phone) },
       value: Number(get(r, ci.value).replace(/[^\d.]/g, '')) || 0, roles: get(r, ci.roles),
       source: 'Import', ownerId, nextStep: 'First call', nextDue: '',
-    })
+    }))
   }
   return { leads, skipped }
 }

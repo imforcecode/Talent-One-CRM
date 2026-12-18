@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent } from 'react'
 import { X } from 'lucide-react'
 import { isEmail, parseRecipients, suggestContacts } from '@shared/mail'
 import type { Recipient } from '@shared/types'
+import { LIMITS } from '@shared/limits'
 
 /** Address field with chips and suggestions from candidates and past mail. */
 export function RecipientInput({ label, value, onChange, contacts, autoFocus }: {
@@ -51,7 +52,7 @@ export function RecipientInput({ label, value, onChange, contacts, autoFocus }: 
               className="w-5 h-5 grid place-items-center rounded-full hover:bg-white/70"><X size={12} /></button>
           </span>
         ))}
-        <input value={text} autoFocus={autoFocus} aria-label={label}
+        <input value={text} maxLength={LIMITS.email} autoFocus={autoFocus} aria-label={label}
           onChange={(e) => { setText(e.target.value); setActive(0) }}
           onKeyDown={onKey}
           onBlur={() => window.setTimeout(() => commit(), 120)}

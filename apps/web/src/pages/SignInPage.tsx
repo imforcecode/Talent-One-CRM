@@ -1,9 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Navigate, useNavigate, useSearchParams } from 'react-router'
 import { ArrowLeft, Loader2, Lock, ShieldCheck, Smartphone } from 'lucide-react'
-import { SIGN_IN_FINE_PRINT, approvalNumber, checkWorkAccount, type DirectoryUser } from '@shared/auth'
+import { SIGN_IN_FINE_PRINT, approvalNumber, checkWorkAccount, safeNext, signInWait, type DirectoryUser } from '@shared/auth'
 import { useSession } from '../auth/session'
 import { Logo } from '../components/Sidebar'
+import { LIMITS } from '@shared/limits'
 
 type Step = { kind: 'email' } | { kind: 'microsoft'; user: DirectoryUser } | { kind: 'approve'; user: DirectoryUser }
 
@@ -16,10 +17,11 @@ export function SignInPage() {
   const { user, signIn } = useSession()
   const navigate = useNavigate()
   const [params] = useSearchParams()
-  const next = params.get('next') || '/'
+  const next = safeNext(params.get('next'))
   const [email, setEmail] = useState('')
   const [error, setError] = useState('')
   const [step, setStep] = useState<Step>({ kind: 'email' })
+  const [failures, setFailures] = useState<number[]>([])
 
   // Stand-in for Microsoft's sign-in window: a short pause, then two-step approval.
   useEffect(() => {
@@ -28,19 +30,21 @@ export function SignInPage() {
     return () => window.clearTimeout(t)
   }, [step])
 
-  if (user) return <Navigate to={next.startsWith('/') ? next : '/'} replace />
+  if (user) return <Navigate to={next} replace />
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    const wait = signInWait(failures, Date.now())
+    if (wait > 0) { setError(`Too many tries. Wait ${wait} seconds and try again.`); return }
     const check = checkWorkAccount(email)
-    if (!check.ok) { setError(check.message); return }
+    if (!check.ok) { setFailures((f) => [...f, Date.now()]); setError(check.message); return }
     setError('')
     setStep({ kind: 'microsoft', user: check.user })
   }
 
   function approved(u: DirectoryUser) {
     signIn(u)
-    navigate(next.startsWith('/') ? next : '/', { replace: true })
+    navigate(next, { replace: true })
   }
 
   return (
@@ -53,7 +57,7 @@ export function SignInPage() {
               <h1 className="text-[20px] font-semibold tracking-tight">Sign in</h1>
               <p className="mt-1 text-[13px] text-[#686661]">Use your Talent One work account.</p>
               <label htmlFor="email" className="block mt-6 text-[12px] font-semibold text-[#3D3B37]">Work email</label>
-              <input id="email" type="email" autoComplete="username" autoFocus value={email}
+              <input id="email" type="email" autoComplete="username" autoFocus value={email} maxLength={LIMITS.email}
                 onChange={(e) => { setEmail(e.target.value); setError('') }} placeholder="name@talentone.example"
                 aria-invalid={!!error} aria-describedby={error ? 'email-error' : undefined}
                 className={`mt-1.5 w-full h-11 px-3 rounded-xl border bg-white text-[14px] outline-none focus:ring-2 focus:ring-[#141413]/10 ${error ? 'border-[#DC2626]' : 'border-[#E3E0DA] focus:border-[#141413]'}`} />

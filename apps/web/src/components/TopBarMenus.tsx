@@ -11,6 +11,7 @@ import { ROLE_LABELS } from '../config/navigation'
 import { useRecruitment } from '../state/recruitment'
 import { useSession, useUser } from '../auth/session'
 import { Avatar } from './ui'
+import { LIMITS } from '@shared/limits'
 
 /** Closes a popover on a click outside it or on Escape. */
 function useDismiss(open: boolean, close: () => void) {
@@ -71,7 +72,7 @@ export function GlobalSearch() {
     <div ref={ref} className="relative hidden sm:block flex-1 max-w-115 mx-auto">
       <label className="flex items-center gap-2 h-9 px-3 rounded-lg border border-[#ECEAE6] bg-[#FBFAF8] text-[13px] text-[#9C9991] focus-within:border-[#141413] focus-within:bg-white">
         <Search size={16} />
-        <input ref={input} value={q} role="combobox" aria-expanded={open && q.trim() !== ''} aria-controls="search-results" aria-label="Search the CRM"
+        <input ref={input} value={q} maxLength={LIMITS.search} role="combobox" aria-expanded={open && q.trim() !== ''} aria-controls="search-results" aria-label="Search the CRM"
           onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(0) }}
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => {

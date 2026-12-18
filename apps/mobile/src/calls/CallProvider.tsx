@@ -7,6 +7,7 @@ import { AUTO_RECORD, KEYPAD, RECORDING_NOTICE, findContact, formatNumber, sampl
 import { clock, phoneBookFor } from '@shared/recruitment'
 import { useRecruitment } from '../state/recruitment'
 import { useToast } from '../components/Toast'
+import { LIMITS } from '@shared/limits'
 
 type Phase = 'ringing' | 'dialling' | 'connected' | 'ended'
 
@@ -161,7 +162,7 @@ function CallSheet({ setup, onLogged, onClose }: { setup: CallSetup; onLogged: (
         ))}
 
         {(phase === 'connected' || phase === 'ended') && !keypad && (
-          <TextInput value={notes} onChangeText={setNotes} editable={phase !== 'ended'} multiline
+          <TextInput maxLength={LIMITS.message} value={notes} onChangeText={setNotes} editable={phase !== 'ended'} multiline
             placeholder="Notes for the call log" placeholderTextColor="rgba(255,255,255,0.4)" style={s.notes} accessibilityLabel="Call notes" />
         )}
       </View>

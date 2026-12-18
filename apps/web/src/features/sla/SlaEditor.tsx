@@ -10,6 +10,7 @@ import { Dialog } from '../../components/Dialog'
 import { Field, TextInput } from '../../components/form'
 import { Button } from '../../components/ui'
 import { newId, nowStamp } from '../../lib/id'
+import { LIMITS } from '@shared/limits'
 
 export function SlaEditor({ lead, proposal, onClose }: { lead: Lead; proposal?: SlaProposal; onClose: () => void }) {
   const { dispatch } = useRecruitment()
@@ -41,7 +42,7 @@ export function SlaEditor({ lead, proposal, onClose }: { lead: Lead; proposal?: 
         <Field label="Exclusive search (days, 0 = no)"><TextInput type="number" min={0} value={t.exclusiveDays} onChange={num('exclusiveDays')} /></Field>
         <div className="col-span-2">
           <Field label="Notes for the client (optional)">
-            <textarea value={t.notes} onChange={(e) => setT({ ...t, notes: e.target.value })} rows={2}
+            <textarea value={t.notes} onChange={(e) => setT({ ...t, notes: e.target.value })} rows={2} maxLength={LIMITS.note}
               className="w-full rounded-xl border border-[#E3E0DA] px-3 py-2 text-[13px] outline-none focus:border-[#141413]" />
           </Field>
         </div>

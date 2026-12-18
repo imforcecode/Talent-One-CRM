@@ -1,5 +1,6 @@
-import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
+import type { ChangeEvent, InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from 'react'
 import { Search } from 'lucide-react'
+import { LIMITS, phoneChars } from '@shared/limits'
 
 export function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -10,9 +11,30 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   )
 }
 
-export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
+/** Longest text each kind of field takes, unless the field says otherwise. */
+const DEFAULT_MAX: Record<string, number> = { email: LIMITS.email, url: LIMITS.url, tel: LIMITS.phone, number: LIMITS.money, search: LIMITS.search }
+
+/**
+ * A text field with safe defaults: a character limit on every field, and
+ * number fields that only ever hold digits (plus one decimal point where
+ * the field allows fractions). Phone fields keep digits, spaces and a +.
+ */
+export function TextInput({ type = 'text', onChange, maxLength, ...props }: InputHTMLAttributes<HTMLInputElement>) {
+  const numeric = type === 'number'
+  const decimal = numeric && props.step !== undefined && !Number.isInteger(Number(props.step))
+  const max = numeric && props.max !== undefined ? Number(props.max) : undefined
+  const handle = (e: ChangeEvent<HTMLInputElement>) => {
+    let v = e.target.value
+    if (numeric) {
+      v = decimal ? v.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1') : v.replace(/\D/g, '')
+      if (max !== undefined && v !== '' && Number(v) > max) v = String(max)
+    } else if (type === 'tel') v = phoneChars(v)
+    if (v !== e.target.value) e.target.value = v
+    onChange?.(e)
+  }
   return (
-    <input {...props}
+    <input {...props} type={numeric ? 'text' : type} inputMode={numeric ? (decimal ? 'decimal' : 'numeric') : type === 'tel' ? 'tel' : props.inputMode}
+      maxLength={maxLength ?? DEFAULT_MAX[type] ?? 200} onChange={onChange ? handle : undefined}
       className={`w-full h-10 rounded-xl border border-[#E3E0DA] bg-white px-3 text-[13px] outline-none focus:border-[#4F46E5] ${props.className ?? ''}`} />
   )
 }
@@ -21,7 +43,7 @@ export function SearchInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="flex items-center gap-2 h-10 px-3 rounded-xl border border-[#E3E0DA] bg-white text-[13px] focus-within:border-[#4F46E5]">
       <Search size={16} className="text-[#9C9991] shrink-0" />
-      <input {...props} className="flex-1 min-w-0 bg-transparent outline-none placeholder:text-[#9C9991]" />
+      <input maxLength={LIMITS.search} {...props} className="flex-1 min-w-0 bg-transparent outline-none placeholder:text-[#9C9991]" />
     </label>
   )
 }

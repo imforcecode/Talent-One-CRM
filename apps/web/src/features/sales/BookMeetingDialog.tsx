@@ -10,6 +10,7 @@ import { Dialog } from '../../components/Dialog'
 import { Field, Select, TextInput } from '../../components/form'
 import { Button } from '../../components/ui'
 import { newId, nowStamp } from '../../lib/id'
+import { LIMITS } from '@shared/limits'
 
 const KINDS: { kind: EventKind; label: string }[] = [
   { kind: 'client', label: 'Meeting' }, { kind: 'call', label: 'Call' }, { kind: 'review', label: 'Review' }, { kind: 'admin', label: 'Internal' },
@@ -54,7 +55,7 @@ export function BookMeetingDialog({ onClose, initial }: { onClose: () => void; i
           </Select>
         </Field>
         <div className="grid grid-cols-[1fr_140px] gap-3">
-          <Field label="Title"><TextInput value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
+          <Field label="Title"><TextInput maxLength={LIMITS.title} value={title} onChange={(e) => setTitle(e.target.value)} /></Field>
           <Field label="Type"><Select value={kind} onChange={(e) => setKind(e.target.value as EventKind)} className="w-full">{KINDS.map((x) => <option key={x.kind} value={x.kind}>{x.label}</option>)}</Select></Field>
         </div>
         <div className="grid grid-cols-3 gap-3">

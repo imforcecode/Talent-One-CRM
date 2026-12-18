@@ -16,6 +16,7 @@ import { useToast } from '../../components/Toast'
 import { Button, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
 import { fields } from '../../components/kit'
 import { newId, nowStamp } from '../sales/ids'
+import { LIMITS, digitsOnly } from '@shared/limits'
 
 /** The lead's SLA proposal on the phone: draft, approve, send, and the client's answer. */
 export function SlaSection({ lead }: { lead: Lead }) {
@@ -155,15 +156,15 @@ function EditorSheet({ lead, proposal, visible, onClose }: { lead: Lead; proposa
   }
   return (
     <Sheet title={proposal ? 'Edit SLA' : 'Draft SLA'} visible={visible} onClose={onClose} action={save} actionLabel="Save" disabled={errors.length > 0}>
-      <View><Text style={fields.label}>Roles</Text><TextInput value={t.roles} onChangeText={(v) => setT({ ...t, roles: v })} style={fields.input} /></View>
+      <View><Text style={fields.label}>Roles</Text><TextInput maxLength={LIMITS.short} value={t.roles} onChangeText={(v) => setT({ ...t, roles: v })} style={fields.input} /></View>
       {NUMS.map(([k, label]) => (
         <View key={k}>
           <Text style={fields.label}>{label}</Text>
-          <TextInput value={String(t[k])} keyboardType="decimal-pad" onChangeText={(v) => setT({ ...t, [k]: Number(v.replace(',', '.')) || 0 })} style={fields.input} />
+          <TextInput maxLength={LIMITS.money} value={String(t[k])} keyboardType={k === 'feePct' ? 'decimal-pad' : 'number-pad'} onChangeText={(v) => setT({ ...t, [k]: Number(k === 'feePct' ? v.replace(',', '.').replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1') : digitsOnly(v)) || 0 })} style={fields.input} />
         </View>
       ))}
       <View><Text style={fields.label}>Notes for the client (optional)</Text>
-        <TextInput value={t.notes} onChangeText={(v) => setT({ ...t, notes: v })} multiline style={[fields.input, { minHeight: 70, textAlignVertical: 'top', paddingTop: 10 }]} /></View>
+        <TextInput maxLength={LIMITS.message} value={t.notes} onChangeText={(v) => setT({ ...t, notes: v })} multiline style={[fields.input, { minHeight: 70, textAlignVertical: 'top', paddingTop: 10 }]} /></View>
       <Text style={s.body}>Estimated fees: <Text style={{ fontWeight: '700' }}>{randCompact(estimatedFees(t))}</Text>, paid only when someone starts.</Text>
       {errors.length > 0 && <Text style={{ color: '#B91C1C', fontSize: 12.5 }}>{errors.join('. ')}.</Text>}
       {flags.length > 0 && <Text style={{ color: '#9A3412', fontSize: 12.5 }}>{flags.join(', ')}: a manager has to approve this, not HR.</Text>}
@@ -184,7 +185,7 @@ function ReviewSheet({ p, decision, onClose }: { p: SlaProposal; decision: 'appr
       <Text style={s.body}>{approve
         ? `${p.company}: ${p.terms.feePct}% fee, ${p.terms.guaranteeDays}-day guarantee, about ${randCompact(estimatedFees(p.terms))} in fees. ${p.createdBy} can then email it to the client.`
         : `Tell ${p.createdBy} what to change on the ${p.company} proposal.`}</Text>
-      <TextInput value={note} onChangeText={setNote} multiline placeholder={approve ? 'Note (optional)' : 'What needs to change'} placeholderTextColor={colors.placeholder}
+      <TextInput maxLength={LIMITS.message} value={note} onChangeText={setNote} multiline placeholder={approve ? 'Note (optional)' : 'What needs to change'} placeholderTextColor={colors.placeholder}
         style={[fields.input, { minHeight: 90, textAlignVertical: 'top', paddingTop: 10 }]} />
     </Sheet>
   )

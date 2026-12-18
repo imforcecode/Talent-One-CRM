@@ -7,6 +7,7 @@ import { colors } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
 import { useCall } from '../../calls/CallProvider'
 import { styles as ui } from '../../components/ui'
+import { LIMITS } from '@shared/limits'
 
 /** On-screen dialler: type a number or a name, or tap the keypad. */
 export function DiallerScreen() {
@@ -31,7 +32,7 @@ export function DiallerScreen() {
       <Text style={ui.subtitle}>Calls open on top of the app. Tap “Keep browsing” during a call to use the rest of the CRM.</Text>
 
       <View style={s.entryRow}>
-        <TextInput value={entry} onChangeText={setEntry} placeholder="Number or name" placeholderTextColor={colors.placeholder}
+        <TextInput maxLength={LIMITS.short} value={entry} onChangeText={setEntry} placeholder="Number or name" placeholderTextColor={colors.placeholder}
           style={s.entry} autoCorrect={false} accessibilityLabel="Number or name to call" />
         {!!entry && (
           <Pressable onPress={() => setEntry((e) => e.slice(0, -1))} onLongPress={() => setEntry('')} hitSlop={8} accessibilityLabel="Delete">

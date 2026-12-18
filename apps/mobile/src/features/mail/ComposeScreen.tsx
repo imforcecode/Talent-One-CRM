@@ -18,6 +18,7 @@ import { useToast } from '../../components/Toast'
 import { styles as ui } from '../../components/ui'
 import { SignatureImages } from '../../components/RichText'
 import { LinkChips } from '../../components/LinkChips'
+import { LIMITS } from '@shared/limits'
 
 const nowStamp = () => `${TODAY}T${new Date().toTimeString().slice(0, 5)}`
 
@@ -95,11 +96,11 @@ export function ComposeScreen() {
           {showCc && <RecipientField label="Cc" value={draft.cc} onChange={(v) => set('cc', v)} contacts={contacts} />}
           <View style={row}>
             <Text style={label}>Subject</Text>
-            <TextInput value={draft.subject} onChangeText={(v) => set('subject', v)} placeholderTextColor={colors.placeholder}
+            <TextInput maxLength={LIMITS.subject} value={draft.subject} onChangeText={(v) => set('subject', v)} placeholderTextColor={colors.placeholder}
               style={{ flex: 1, fontSize: 15, fontWeight: '600', color: colors.ink, paddingVertical: 6 }} accessibilityLabel="Subject" />
           </View>
           {draft.links.length > 0 && <View style={{ paddingHorizontal: 16, paddingTop: 12 }}><LinkChips links={draft.links} /></View>}
-          <TextInput value={draft.body} onChangeText={(v) => set('body', v)} multiline textAlignVertical="top" placeholder="Write your message"
+          <TextInput maxLength={LIMITS.message} value={draft.body} onChangeText={(v) => set('body', v)} multiline textAlignVertical="top" placeholder="Write your message"
             placeholderTextColor={colors.placeholder} accessibilityLabel="Message"
             style={{ minHeight: 280, padding: 16, fontSize: 15, lineHeight: 22, color: colors.ink }} />
           {!!draft.signatureImages?.length && (
@@ -153,7 +154,7 @@ function RecipientField({ label: text, value, onChange, contacts, right }: {
               <Feather name="x" size={12} color="#3730A3" />
             </Pressable>
           ))}
-          <TextInput value={input} accessibilityLabel={text} autoCapitalize="none" keyboardType="email-address" autoCorrect={false}
+          <TextInput maxLength={LIMITS.email} value={input} accessibilityLabel={text} autoCapitalize="none" keyboardType="email-address" autoCorrect={false}
             onChangeText={(v) => { if (/[,;\s]$/.test(v) && isEmail(v.slice(0, -1))) commit(v); else setInput(v) }}
             onSubmitEditing={() => commit()} onBlur={() => commit()}
             style={{ flex: 1, minWidth: 120, fontSize: 15, color: colors.ink, paddingVertical: 6 }} />

@@ -7,6 +7,7 @@ import { useRecruitment } from '../../state/recruitment'
 import { Button, Card, CardHeader, Pill } from '../../components/ui'
 import { Dialog } from '../../components/Dialog'
 import { useToast } from '../../components/Toast'
+import { LIMITS } from '@shared/limits'
 
 type Draft = ReturnType<typeof replyDrafts>[number]
 
@@ -62,7 +63,7 @@ export function RepliesToReview() {
             <p className="mt-1 text-[#3D3B37]">{open.preview}</p>
           </div>
           <label className="block mt-4 text-[12px] font-medium text-[#3D3B37]">Your reply (drafted for you, edit before sending)</label>
-          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8}
+          <textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} maxLength={LIMITS.message}
             className="mt-1.5 w-full rounded-xl border border-[#E3E0DA] p-3 text-[13px] leading-relaxed outline-none focus:border-[#4F46E5]" />
         </Dialog>
       )}

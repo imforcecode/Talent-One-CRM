@@ -17,6 +17,7 @@ import { Chips, Field, TextInput } from '../../components/form'
 import { TextArea } from '../../components/TextArea'
 import { Button, Card, Pill } from '../../components/ui'
 import { newId, nowStamp } from '../../lib/id'
+import { LIMITS } from '@shared/limits'
 
 const STATUS_TONE: Record<CampaignStatus, 'neutral' | 'amber' | 'green'> = { Draft: 'neutral', Scheduled: 'amber', Sent: 'green' }
 const FILTERS = ['All', 'Sent', 'Scheduled', 'Draft'] as const
@@ -169,7 +170,7 @@ function CampaignDialog({ campaign, onClose }: { campaign?: Campaign; onClose: (
         </>
       )}>
       <div className="space-y-3">
-        <Field label="Campaign name (only you see this)"><TextInput value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} placeholder="e.g. January shutdown crews" /></Field>
+        <Field label="Campaign name (only you see this)"><TextInput maxLength={LIMITS.name} value={c.name} onChange={(e) => setC({ ...c, name: e.target.value })} placeholder="e.g. January shutdown crews" /></Field>
         <div>
           <span className="text-[12px] font-medium text-[#3D3B37]">Who it goes to</span>
           <div className="flex flex-wrap gap-1.5 mt-1.5">
@@ -192,7 +193,7 @@ function CampaignDialog({ campaign, onClose }: { campaign?: Campaign; onClose: (
             <span className="inline-flex items-center gap-1.5 text-[12.5px] text-[#57554F] whitespace-nowrap"><Users size={14} /> {people.length} {people.length === 1 ? 'person' : 'people'}</span>
           </div>
         </div>
-        <Field label="Subject"><TextInput value={c.subject} onChange={(e) => setC({ ...c, subject: e.target.value })} /></Field>
+        <Field label="Subject"><TextInput maxLength={LIMITS.subject} value={c.subject} onChange={(e) => setC({ ...c, subject: e.target.value })} /></Field>
         <Field label="Message">
           <TextArea ref={bodyRef} rows={7} value={c.body} onChange={(e) => setC({ ...c, body: e.target.value })} />
         </Field>

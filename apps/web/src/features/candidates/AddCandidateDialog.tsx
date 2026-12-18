@@ -5,6 +5,7 @@ import { useToast } from '../../components/Toast'
 import { Dialog } from '../../components/Dialog'
 import { Field, TextInput } from '../../components/form'
 import { Button } from '../../components/ui'
+import { LIMITS } from '@shared/limits'
 
 const EMPTY = { name: '', headline: '', location: '', email: '', phone: '', skills: '' }
 
@@ -40,7 +41,7 @@ export function AddCandidateDialog({ onClose, onAdded }: { onClose: () => void; 
         <Button variant="primary" onClick={() => submit()} disabled={!valid}>Add candidate</Button>
       </>}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label="Full name"><TextInput value={form.name} onChange={set('name')} autoFocus placeholder="e.g. Thandeka Zulu" /></Field>
+        <Field label="Full name"><TextInput maxLength={LIMITS.name} value={form.name} onChange={set('name')} autoFocus placeholder="e.g. Thandeka Zulu" /></Field>
         <Field label="Headline"><TextInput value={form.headline} onChange={set('headline')} placeholder="e.g. Fitter & Turner" /></Field>
         <div className="grid sm:grid-cols-2 gap-3">
           <Field label="Email"><TextInput type="email" value={form.email} onChange={set('email')} placeholder="name@example.co.za" /></Field>

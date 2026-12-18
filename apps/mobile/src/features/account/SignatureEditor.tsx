@@ -11,6 +11,7 @@ import { useToast } from '../../components/Toast'
 import { Button, Card, styles as ui } from '../../components/ui'
 import { TextBox, fields } from '../../components/kit'
 import { LinkifiedText, SignatureImages } from '../../components/RichText'
+import { LIMITS } from '@shared/limits'
 
 type Sig = Pick<AccountSettings, 'signature' | 'signatureLinks' | 'signatureImages'>
 
@@ -58,9 +59,9 @@ export function SignatureEditor() {
         {sig.signatureLinks.map((l, i) => (
           <View key={i} style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
             <View style={{ flex: 1, gap: 6 }}>
-              <TextInput value={l.label} onChangeText={(t) => setLinks(sig.signatureLinks.map((x, j) => j === i ? { ...x, label: t } : x))}
+              <TextInput maxLength={LIMITS.short} value={l.label} onChangeText={(t) => setLinks(sig.signatureLinks.map((x, j) => j === i ? { ...x, label: t } : x))}
                 placeholder="Label, e.g. LinkedIn" placeholderTextColor={colors.placeholder} style={[fields.input, { height: 40 }]} accessibilityLabel={`Link ${i + 1} label`} />
-              <TextInput value={l.url} onChangeText={(t) => setLinks(sig.signatureLinks.map((x, j) => j === i ? { ...x, url: t } : x))}
+              <TextInput maxLength={LIMITS.url} value={l.url} onChangeText={(t) => setLinks(sig.signatureLinks.map((x, j) => j === i ? { ...x, url: t } : x))}
                 placeholder="Paste a web address" placeholderTextColor={colors.placeholder} autoCapitalize="none" autoCorrect={false} keyboardType="url"
                 style={[fields.input, { height: 40 }]} accessibilityLabel={`Link ${i + 1} address`} />
             </View>
@@ -93,7 +94,7 @@ export function SignatureEditor() {
                 </Pressable>
               ))}
             </View>
-            <TextInput value={img.href ?? ''} onChangeText={(t) => setImages(sig.signatureImages.map((x) => x.id === img.id ? { ...x, href: t } : x))}
+            <TextInput maxLength={LIMITS.url} value={img.href ?? ''} onChangeText={(t) => setImages(sig.signatureImages.map((x) => x.id === img.id ? { ...x, href: t } : x))}
               placeholder="Link when tapped (optional)" placeholderTextColor={colors.placeholder} autoCapitalize="none" keyboardType="url"
               style={[fields.input, { height: 38, fontSize: 13 }]} accessibilityLabel={`${img.name} link`} />
           </Card>

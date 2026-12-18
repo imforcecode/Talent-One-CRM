@@ -19,6 +19,7 @@ import { CompanyTile, StagePill, dueText } from './bits'
 import { Timeline } from './Timeline'
 import { SlaSection } from '../sla/SlaSection'
 import { newId, nowStamp } from './ids'
+import { LIMITS } from '@shared/limits'
 
 const LOST_REASONS = ['Went with another agency', 'Hiring freeze', 'Fees too high', 'No reply', 'Hiring in-house']
 
@@ -199,16 +200,16 @@ function NextStepSheet({ lead, visible, onClose }: { lead: Lead; visible: boolea
         <View style={{ padding: 16, gap: 14 }}>
           <View>
             <Text style={fields.label}>What happens next</Text>
-            <TextInput value={text} onChangeText={setText} placeholder="e.g. Send revised rates" placeholderTextColor={colors.placeholder} style={fields.input} autoFocus />
+            <TextInput maxLength={LIMITS.short} value={text} onChangeText={setText} placeholder="e.g. Send revised rates" placeholderTextColor={colors.placeholder} style={fields.input} autoFocus />
           </View>
           <View style={{ flexDirection: 'row', gap: 10 }}>
             <View style={{ flex: 1.4 }}>
               <Text style={fields.label}>Due (YYYY-MM-DD)</Text>
-              <TextInput value={due} onChangeText={setDue} style={fields.input} keyboardType="numbers-and-punctuation" />
+              <TextInput maxLength={10} value={due} onChangeText={(v) => setDue(v.replace(/[^\d-]/g, ''))} style={fields.input} keyboardType="numbers-and-punctuation" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={fields.label}>Time (optional)</Text>
-              <TextInput value={time} onChangeText={setTime} placeholder="10:00" placeholderTextColor={colors.placeholder} style={fields.input} keyboardType="numbers-and-punctuation" />
+              <TextInput maxLength={5} value={time} onChangeText={(v) => setTime(v.replace(/[^\d:]/g, ''))} placeholder="10:00" placeholderTextColor={colors.placeholder} style={fields.input} keyboardType="numbers-and-punctuation" />
             </View>
           </View>
           {!dateOk && <Text style={{ color: '#B91C1C', fontSize: 12 }}>Enter the date as YYYY-MM-DD.</Text>}

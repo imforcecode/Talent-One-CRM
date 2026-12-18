@@ -9,6 +9,7 @@ import { Button } from '../../components/ui'
 import { TextArea } from '../../components/TextArea'
 import { LinkifiedText, SignatureImages } from '../../components/RichText'
 import { newId } from '../../lib/id'
+import { LIMITS } from '@shared/limits'
 
 type Sig = Pick<AccountSettings, 'signature' | 'signatureLinks' | 'signatureImages'>
 
@@ -72,9 +73,9 @@ export function SignatureEditor() {
         <ul className="space-y-2">
           {sig.signatureLinks.map((l, i) => (
             <li key={i} className="flex gap-2">
-              <input value={l.label} onChange={(e) => { const v = e.target.value; setSig((s) => ({ ...s, signatureLinks: s.signatureLinks.map((x, j) => j === i ? { ...x, label: v } : x) })) }}
+              <input value={l.label} maxLength={LIMITS.short} onChange={(e) => { const v = e.target.value; setSig((s) => ({ ...s, signatureLinks: s.signatureLinks.map((x, j) => j === i ? { ...x, label: v } : x) })) }}
                 placeholder="Label, e.g. LinkedIn" aria-label={`Link ${i + 1} label`} className={`${input} w-40`} />
-              <input value={l.url} onChange={(e) => { const v = e.target.value; setSig((s) => ({ ...s, signatureLinks: s.signatureLinks.map((x, j) => j === i ? { ...x, url: v } : x) })) }}
+              <input value={l.url} maxLength={LIMITS.url} onChange={(e) => { const v = e.target.value; setSig((s) => ({ ...s, signatureLinks: s.signatureLinks.map((x, j) => j === i ? { ...x, url: v } : x) })) }}
                 onPaste={(e) => {
                   // A pasted LinkedIn address labels itself. The address itself goes in through onChange.
                   if (/linkedin\.com/i.test(e.clipboardData.getData('text'))) {
@@ -110,7 +111,7 @@ export function SignatureEditor() {
                     onChange={(e) => setImages(sig.signatureImages.map((x) => x.id === img.id ? { ...x, height: Number(e.target.value) } : x))} className="flex-1 accent-[#4F46E5]" />
                   <span className="tabular-nums w-10">{img.height}px</span>
                 </label>
-                <input value={img.href ?? ''} onChange={(e) => setImages(sig.signatureImages.map((x) => x.id === img.id ? { ...x, href: e.target.value } : x))}
+                <input value={img.href ?? ''} maxLength={LIMITS.url} onChange={(e) => setImages(sig.signatureImages.map((x) => x.id === img.id ? { ...x, href: e.target.value } : x))}
                   placeholder="Link when clicked (optional)" aria-label={`${img.name} link`} className={`${input} w-full h-8`} />
               </div>
               <button type="button" onClick={() => setImages(sig.signatureImages.filter((x) => x.id !== img.id))} aria-label={`Remove ${img.name}`}

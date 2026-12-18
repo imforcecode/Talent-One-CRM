@@ -21,7 +21,7 @@ export const LIMITS = {
 export const digitsOnly = (v: string, max: number = LIMITS.money) => v.replace(/\D/g, '').slice(0, max)
 
 /** Phone numbers: digits, one leading +, spaces. */
-export const phoneChars = (v: string) => v.replace(/[^\d+ ]/g, '').replace(/(?!^)\+/g, '').slice(0, LIMITS.phone)
+export const phoneChars = (v: string) => v.replace(/[^\d+ ]/g, '').replace(/(?!^)\+/g, '').replace(/ {2,}/g, ' ').slice(0, LIMITS.phone)
 
 /** Removes control characters and trims to a length. */
 export const cleanText = (v: string, max: number) => v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').slice(0, max)

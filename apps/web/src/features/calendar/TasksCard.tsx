@@ -6,6 +6,7 @@ import type { Task } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
 import { Card, CardHeader, Pill } from '../../components/ui'
 import { LinkChips } from '../../components/LinkChips'
+import { LIMITS } from '@shared/limits'
 
 export function TasksCard() {
   const { state, dispatch } = useRecruitment()
@@ -27,7 +28,7 @@ export function TasksCard() {
       <CardHeader title={`Tasks · ${open} open`} />
       <form onSubmit={add} className="px-5 pb-3 space-y-2">
         <div className="flex gap-2">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Add a task" aria-label="New task"
+          <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={LIMITS.short} placeholder="Add a task" aria-label="New task"
             className="flex-1 min-w-0 h-9 rounded-lg border border-[#E3E0DA] px-3 text-[13px] outline-none focus:border-[#4F46E5]" />
           <button type="submit" disabled={!title.trim()} aria-label="Add task"
             className="w-9 h-9 grid place-items-center rounded-lg bg-[#141413] text-white disabled:opacity-40"><Plus size={16} /></button>
