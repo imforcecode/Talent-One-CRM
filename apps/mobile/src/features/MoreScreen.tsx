@@ -34,6 +34,7 @@ const RECRUITMENT_ITEMS: Item[] = [
 const HR_ITEMS: Item[] = [
   { icon: 'file-text', label: 'SLA proposals', href: '/proposals' },
   { icon: 'bar-chart-2', label: 'Reports', href: '/reports' },
+  { icon: 'phone-call', label: 'Call records', href: '/call-records' },
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'phone', label: 'Calls', href: '/calls' },
   { icon: 'grid', label: 'Dialler', href: '/dialler' },
@@ -44,6 +45,7 @@ const MANAGEMENT_ITEMS: Item[] = [
   { icon: 'file-text', label: 'SLA proposals', href: '/proposals' },
   { icon: 'radio', label: 'Companies hiring', href: '/hiring' },
   { icon: 'bar-chart-2', label: 'Reports', href: '/reports' },
+  { icon: 'phone-call', label: 'Call records', href: '/call-records' },
   { icon: 'send', label: 'Campaigns', href: '/campaigns' },
   { icon: 'calendar', label: 'Calendar & Tasks', href: '/calendar' },
   { icon: 'phone', label: 'Calls', href: '/calls' },

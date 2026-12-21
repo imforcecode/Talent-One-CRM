@@ -33,7 +33,8 @@
           "photosPermission": "Talent One uses your photos to add a logo or picture to your email signature.",
           "cameraPermission": false
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "scheme": "talentone",
     "splash": {

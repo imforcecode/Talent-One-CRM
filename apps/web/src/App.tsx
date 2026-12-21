@@ -37,6 +37,7 @@ import { UsersPage } from './features/admin/UsersPage'
 import { PermissionsPage } from './features/admin/PermissionsPage'
 import { AuditPage } from './features/admin/AuditPage'
 import { SupportPage } from './features/support/SupportPage'
+import { CallRecordsPage } from './features/callrecords/CallRecordsPage'
 
 const recruitmentOnly = (page: ReactNode) => <RequirePermission permission="candidates.view">{page}</RequirePermission>
 
@@ -63,6 +64,7 @@ const BUILT: Record<string, ReactNode> = {
   '/admin/permissions': <RequirePermission permission="admin.manage"><PermissionsPage /></RequirePermission>,
   '/admin/audit': <RequirePermission permission="admin.manage"><AuditPage /></RequirePermission>,
   '/support': <SupportPage />,
+  '/call-records': <RequirePermission permission="calls.records"><CallRecordsPage /></RequirePermission>,
 }
 
 export default function App() {
