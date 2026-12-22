@@ -1,0 +1,265 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Talent One web app hosting: private S3 bucket, CloudFront with a shared
+  preview password, and a deploy role for GitHub Actions. Create this stack in
+  US East (N. Virginia), because CloudFront only accepts certificates from there.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: Preview password }
+        Parameters: [PreviewUser, PreviewPassword]
+      - Label: { default: 'Domain (leave both empty until it is registered)' }
+        Parameters: [DomainName, HostedZoneId]
+      - Label: { default: GitHub }
+        Parameters: [GitHubSubject]
+
+Parameters:
+  PreviewUser:
+    Type: String
+    Default: talentone
+    AllowedPattern: '[A-Za-z0-9_-]+'
+    Description: User name people type to open the preview.
+  PreviewPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 16
+    MaxLength: 64
+    AllowedPattern: '[A-Za-z0-9_-]+'
+    ConstraintDescription: Use 16 to 64 letters, numbers, dashes or underscores.
+    Description: Shared password, at least 16 letters, numbers, dashes or underscores. Don't reuse one.
+  DomainName:
+    Type: String
+    Default: ''
+    AllowedPattern: '([a-z0-9-]+(\.[a-z0-9-]+)+)?'
+    Description: For example talentone.co.za. The app opens at app. in front of it.
+  HostedZoneId:
+    Type: String
+    Default: ''
+    AllowedPattern: '(Z[A-Z0-9]+)?'
+    Description: The domain's hosted zone ID from Route 53, starting with Z.
+  GitHubSubject:
+    Type: String
+    # GitHub adds the owner and repository IDs for repositories created after 15 July 2026.
+    Default: repo:imforcecode@353276458/Talent-One-CRM@1499351372:ref:refs/heads/dev
+    Description: The only repository and branch that may publish the site. Leave as it is.
+
+Rules:
+  DomainNeedsZone:
+    RuleCondition: !Not [!Equals [!Ref DomainName, '']]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref HostedZoneId, '']]
+        AssertDescription: Fill in the hosted zone ID as well as the domain.
+
+Conditions:
+  HasDomain: !Not [!Equals [!Ref DomainName, '']]
+
+Resources:
+  SiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: remove-old-versions
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 30
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SiteBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: OnlyThisDistributionReads
+            Effect: Allow
+            Principal: { Service: cloudfront.amazonaws.com }
+            Action: s3:GetObject
+            Resource: !Sub '${SiteBucket.Arn}/*'
+            Condition:
+              StringEquals:
+                AWS:SourceArn: !Sub 'arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${Distribution}'
+
+  OriginAccess:
+    Type: AWS::CloudFront::OriginAccessControl
+    Properties:
+      OriginAccessControlConfig:
+        Name: !Sub '${AWS::StackName}-s3'
+        OriginAccessControlOriginType: s3
+        SigningBehavior: always
+        SigningProtocol: sigv4
+
+  # Runs before the cache on every request, so nothing is served without the password.
+  ViewerRequest:
+    Type: AWS::CloudFront::Function
+    Properties:
+      Name: !Sub '${AWS::StackName}-viewer-request'
+      AutoPublish: true
+      FunctionConfig:
+        Comment: Preview password, bare domain redirect and app routes
+        Runtime: cloudfront-js-2.0
+      FunctionCode: !Sub
+        - |
+          function handler(event) {
+            var request = event.request;
+            var headers = request.headers;
+            var domain = '${DomainName}';
+            var host = headers.host ? headers.host.value : '';
+
+            if (domain && (host === domain || host === 'www.' + domain)) {
+              return {
+                statusCode: 302,
+                statusDescription: 'Found',
+                headers: { location: { value: 'https://app.' + domain + '/' } }
+              };
+            }
+
+            if (!headers.authorization || headers.authorization.value !== 'Basic ${Token}') {
+              return {
+                statusCode: 401,
+                statusDescription: 'Unauthorized',
+                headers: {
+                  'www-authenticate': { value: 'Basic realm="Talent One preview"' },
+                  'cache-control': { value: 'no-store' }
+                }
+              };
+            }
+
+            // App routes such as /candidates/12 have no file: React Router handles them.
+            if (request.uri.split('/').pop().indexOf('.') === -1) request.uri = '/index.html';
+            return request;
+          }
+        - Token: !Base64
+            Fn::Sub: '${PreviewUser}:${PreviewPassword}'
+
+  SecurityHeaders:
+    Type: AWS::CloudFront::ResponseHeadersPolicy
+    Properties:
+      ResponseHeadersPolicyConfig:
+        Name: !Sub '${AWS::StackName}-headers'
+        SecurityHeadersConfig:
+          ContentSecurityPolicy:
+            Override: true
+            ContentSecurityPolicy: >-
+              default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline';
+              font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self';
+              form-action 'self'; frame-ancestors 'none'
+          ContentTypeOptions: { Override: true }
+          FrameOptions: { FrameOption: DENY, Override: true }
+          ReferrerPolicy: { ReferrerPolicy: strict-origin-when-cross-origin, Override: true }
+          StrictTransportSecurity: { AccessControlMaxAgeSec: 31536000, Override: true }
+        CustomHeadersConfig:
+          Items:
+            - { Header: X-Robots-Tag, Value: 'noindex, nofollow', Override: true }
+
+  Certificate:
+    Type: AWS::CertificateManager::Certificate
+    Condition: HasDomain
+    Properties:
+      DomainName: !Ref DomainName
+      SubjectAlternativeNames:
+        - !Sub 'app.${DomainName}'
+        - !Sub 'www.${DomainName}'
+      ValidationMethod: DNS
+      DomainValidationOptions:
+        - { DomainName: !Ref DomainName, HostedZoneId: !Ref HostedZoneId }
+        - { DomainName: !Sub 'app.${DomainName}', HostedZoneId: !Ref HostedZoneId }
+        - { DomainName: !Sub 'www.${DomainName}', HostedZoneId: !Ref HostedZoneId }
+
+  Distribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Talent One web app
+        DefaultRootObject: index.html
+        HttpVersion: http2and3
+        IPV6Enabled: true
+        PriceClass: PriceClass_200 # includes South Africa
+        Aliases: !If
+          - HasDomain
+          - [!Ref DomainName, !Sub 'app.${DomainName}', !Sub 'www.${DomainName}']
+          - !Ref AWS::NoValue
+        ViewerCertificate: !If
+          - HasDomain
+          - AcmCertificateArn: !Ref Certificate
+            MinimumProtocolVersion: TLSv1.2_2021
+            SslSupportMethod: sni-only
+          - CloudFrontDefaultCertificate: true
+        Origins:
+          - Id: site
+            DomainName: !GetAtt SiteBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt OriginAccess.Id
+            S3OriginConfig: { OriginAccessIdentity: '' }
+        DefaultCacheBehavior:
+          TargetOriginId: site
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods: [GET, HEAD]
+          Compress: true
+          CachePolicyId: 658327ea-f89d-4fab-a63d-7e88639e58f6 # AWS managed: CachingOptimized
+          ResponseHeadersPolicyId: !Ref SecurityHeaders
+          FunctionAssociations:
+            - { EventType: viewer-request, FunctionARN: !GetAtt ViewerRequest.FunctionARN }
+
+  DnsRecords:
+    Type: AWS::Route53::RecordSetGroup
+    Condition: HasDomain
+    Properties:
+      HostedZoneId: !Ref HostedZoneId
+      # Z2FDTNDATAQYW2 is CloudFront's own zone ID, the same for every customer.
+      RecordSets:
+        - { Name: !Ref DomainName, Type: A, AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 } }
+        - { Name: !Ref DomainName, Type: AAAA, AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 } }
+        - { Name: !Sub 'app.${DomainName}', Type: A, AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 } }
+        - { Name: !Sub 'app.${DomainName}', Type: AAAA, AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 } }
+        - { Name: !Sub 'www.${DomainName}', Type: A, AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 } }
+        - { Name: !Sub 'www.${DomainName}', Type: AAAA, AliasTarget: { DNSName: !GetAtt Distribution.DomainName, HostedZoneId: Z2FDTNDATAQYW2 } }
+
+  GitHubProvider:
+    Type: AWS::IAM::OIDCProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList: [sts.amazonaws.com]
+
+  # GitHub gets short-lived access for each publish. No AWS keys are stored anywhere.
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Federated: !Ref GitHubProvider }
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                token.actions.githubusercontent.com:aud: sts.amazonaws.com
+                token.actions.githubusercontent.com:sub: !Ref GitHubSubject
+      Policies:
+        - PolicyName: publish-site
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - { Effect: Allow, Action: s3:ListBucket, Resource: !GetAtt SiteBucket.Arn }
+              - { Effect: Allow, Action: s3:PutObject, Resource: !Sub '${SiteBucket.Arn}/*' }
+
+Outputs:
+  SiteUrl:
+    Description: Where the CRM opens
+    Value: !If [HasDomain, !Sub 'https://app.${DomainName}', !Sub 'https://${Distribution.DomainName}']
+  DeployRoleArn:
+    Description: GitHub variable AWS_DEPLOY_ROLE_ARN
+    Value: !GetAtt DeployRole.Arn
+  SiteBucketName:
+    Description: GitHub variable AWS_SITE_BUCKET
+    Value: !Ref SiteBucket

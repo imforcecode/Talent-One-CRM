@@ -45,3 +45,9 @@ Press `a` for an Android emulator, `i` for the iOS simulator (Mac only) or `w` t
 ## Where the data comes from
 
 Everything on screen comes from `packages/shared/src/recruiter-dashboard.ts`. Screens only call its `get...()` and `searchTalent()` functions, so when the API and database are added, only those functions change.
+
+## Hosting (AWS)
+
+`infra/web-hosting.yaml` is a CloudFormation template for the web app: a private S3 bucket behind CloudFront, with one shared preview password because the data and sign-in are still simulated. Create the stack in **US East (N. Virginia)**. The domain fields can stay empty at first and be filled in later with a stack update.
+
+After that, `.github/workflows/deploy-web.yml` publishes every merge into `dev`. It needs two repository variables, both shown in the stack's Outputs: `AWS_DEPLOY_ROLE_ARN` and `AWS_SITE_BUCKET`. GitHub signs in to AWS with short-lived access, so there are no AWS keys to store.
