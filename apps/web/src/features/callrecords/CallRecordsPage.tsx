@@ -116,7 +116,7 @@ export function CallRecordsPage() {
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 mt-4 items-start">
         <Card className="xl:col-span-2 min-w-0">
-          <CardHeader title={<>Calls <span className="text-[#8A877F] font-normal">· {list.length}</span></>} icon={<Phone size={15} className="text-[#1D4ED8]" />}
+          <CardHeader title={<>Calls <span className="text-[#6B6862] font-normal">· {list.length}</span></>} icon={<Phone size={15} className="text-[#1D4ED8]" />}
             action={pickedHere.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[12px] text-[#686661] mr-1">{pickedHere.length} selected</span>
@@ -133,7 +133,7 @@ export function CallRecordsPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
               <thead>
-                <tr className="text-left text-[11.5px] text-[#8A877F] border-y border-[#F3F1ED]">
+                <tr className="text-left text-[12px] text-[#6B6862] border-y border-[#F3F1ED]">
                   <th className="pl-5 py-2 w-8"><input type="checkbox" aria-label="Select all shown" checked={allPicked} onChange={() => setSelected(allPicked ? [] : allShown.map((c) => c.id))} className="accent-[#141413]" /></th>
                   <th className="font-medium py-2">When</th>
                   <th className="font-medium py-2">Ext</th>
@@ -161,7 +161,7 @@ export function CallRecordsPage() {
             action={exts.length > 0 && <button type="button" onClick={() => setExts([])} className="text-[12.5px] font-semibold text-[#1D4ED8]">All extensions</button>} />
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="text-left text-[11.5px] text-[#8A877F] border-y border-[#F3F1ED]">
+              <tr className="text-left text-[12px] text-[#6B6862] border-y border-[#F3F1ED]">
                 <th className="font-medium pl-5 py-2">Ext</th><th className="font-medium py-2">Person</th>
                 <th className="font-medium py-2 text-right">Calls</th><th className="font-medium py-2 text-right">Missed</th><th className="font-medium py-2 pr-5 text-right">Talk</th>
               </tr>
@@ -171,7 +171,7 @@ export function CallRecordsPage() {
               {byExt.map((e) => (
                 <tr key={e.ext} className="hover:bg-[#FBFAF8] cursor-pointer" onClick={() => setExts([e.ext])} title={`Show only extension ${e.ext}`}>
                   <td className="pl-5 py-2 font-semibold tabular-nums">{e.ext}</td>
-                  <td className="py-2"><div className="font-medium truncate max-w-40">{e.name}</div><div className="text-[11.5px] text-[#8A877F]">{departmentLabel(e.department)}{e.active ? '' : ' · inactive'}</div></td>
+                  <td className="py-2"><div className="font-medium truncate max-w-40">{e.name}</div><div className="text-[12px] text-[#6B6862]">{departmentLabel(e.department)}{e.active ? '' : ' · inactive'}</div></td>
                   <td className="py-2 text-right tabular-nums">{e.calls}</td>
                   <td className={`py-2 text-right tabular-nums ${e.missed ? 'text-[#B91C1C]' : ''}`}>{e.missed}</td>
                   <td className="py-2 pr-5 text-right tabular-nums whitespace-nowrap">{talkTime(e.talkSeconds)}</td>
@@ -190,7 +190,7 @@ export function CallRecordsPage() {
           footer={<><Button onClick={() => print(true)}>Totals only</Button><Button variant="primary" onClick={() => print(false)}><Printer size={15} /> Totals and every call</Button></>}>
           <p className="text-[13px] text-[#3D3B37]">{rangeLabel(range)} · {scope}</p>
           <p className="text-[13px] text-[#686661] mt-2">{list.length} calls, {byExt.length} extensions. Prints on A4 landscape. To save a PDF, choose <b>Save as PDF</b> or <b>Microsoft Print to PDF</b> as the printer.</p>
-          <p className="text-[12px] text-[#8A877F] mt-3">The printout holds personal information. It is noted in the activity log.</p>
+          <p className="text-[12px] text-[#6B6862] mt-3">The printout holds personal information. It is noted in the activity log.</p>
         </Dialog>
       )}
       {dialog === 'history' && (
@@ -221,14 +221,14 @@ function Row({ call: c, picked, onPick, onOpen }: { call: CallLogEntry; picked: 
       <td className="py-2.5 whitespace-nowrap">
         <div className="flex items-center gap-2">
           <span className={`w-7 h-7 grid place-items-center rounded-full shrink-0 ${missed ? 'bg-[#FEF2F2] text-[#DC2626]' : c.direction === 'Internal' ? 'bg-[#F1EFEB] text-[#57554F]' : 'bg-[#EAF8F2] text-[#0F766E]'}`}><Icon size={13} /></span>
-          <div><div className="tabular-nums">{shortDate(c.date).replace(/ \d{4}$/, '')} · {c.time}</div><div className="text-[11.5px] text-[#8A877F]">{c.direction}</div></div>
+          <div><div className="tabular-nums">{shortDate(c.date).replace(/ \d{4}$/, '')} · {c.time}</div><div className="text-[12px] text-[#6B6862]">{c.direction}</div></div>
         </div>
       </td>
-      <td className="py-2.5"><div className="font-semibold tabular-nums">{c.ext}</div><div className="text-[11.5px] text-[#8A877F] truncate max-w-28">{c.staffName}</div></td>
+      <td className="py-2.5"><div className="font-semibold tabular-nums">{c.ext}</div><div className="text-[12px] text-[#6B6862] truncate max-w-28">{c.staffName}</div></td>
       <td className="py-2.5 min-w-0">
         <div className={`font-medium truncate max-w-56 ${missed ? 'text-[#B91C1C]' : ''}`}>{c.party}</div>
         <div className="flex items-center gap-1 flex-wrap mt-0.5">
-          {c.company && <span className="text-[11.5px] text-[#686661] truncate max-w-48">{c.company}</span>}
+          {c.company && <span className="text-[12px] text-[#686661] truncate max-w-48">{c.company}</span>}
           {c.flagged && <Pill tone="red"><Flag size={9} className="mr-0.5" />Flagged</Pill>}
           {c.tags.map((t) => <Pill key={t} tone={t === 'Complaint' || t === 'Dispute' ? 'amber' : 'lavender'}>{t}</Pill>)}
           {c.note && <Pill tone="neutral">Note</Pill>}
@@ -252,7 +252,7 @@ function ExtensionPicker({ extensions, value, onChange }: { extensions: Extensio
     <div className="relative">
       <button type="button" onClick={() => setOpen(!open)} aria-expanded={open}
         className="h-10 px-3 rounded-xl border border-[#E3E0DA] bg-white text-[13px] font-medium inline-flex items-center gap-2 max-w-64">
-        <span className="truncate">{label}</span><ChevronDown size={14} className="text-[#8A877F] shrink-0" />
+        <span className="truncate">{label}</span><ChevronDown size={14} className="text-[#6B6862] shrink-0" />
       </button>
       {open && <>
         <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
@@ -262,13 +262,13 @@ function ExtensionPicker({ extensions, value, onChange }: { extensions: Extensio
           </button>
           {depts.map((d) => (
             <div key={d}>
-              <div className="px-2.5 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-[#8A877F]">{departmentLabel(d)}</div>
+              <div className="px-2.5 pt-2 pb-1 text-[12px] font-semibold uppercase tracking-wide text-[#6B6862]">{departmentLabel(d)}</div>
               {extensions.filter((e) => e.department === d).map((e) => (
                 <label key={e.ext} className="flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] hover:bg-[#F7F6F3] cursor-pointer">
                   <input type="checkbox" checked={value.includes(e.ext)} className="accent-[#141413]"
                     onChange={() => onChange(value.includes(e.ext) ? value.filter((x) => x !== e.ext) : [...value, e.ext].sort())} />
                   <span className="font-semibold tabular-nums w-8">{e.ext}</span>
-                  <span className={`truncate ${e.active ? '' : 'text-[#8A877F]'}`}>{e.name}{e.label ? ` · ${e.label}` : ''}</span>
+                  <span className={`truncate ${e.active ? '' : 'text-[#6B6862]'}`}>{e.name}{e.label ? ` · ${e.label}` : ''}</span>
                 </label>
               ))}
             </div>

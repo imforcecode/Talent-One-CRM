@@ -39,7 +39,7 @@ function RecruitmentLeaderboard() {
       <Card>
         <table className="hidden md:table w-full text-[13px]">
           <thead>
-            <tr className="text-left text-[11px] text-[#8A877F] border-b border-[#ECEAE6]">
+            <tr className="text-left text-[12px] text-[#6B6862] border-b border-[#ECEAE6]">
               <th className="font-medium px-5 py-2.5 w-14">#</th>
               <th className="font-medium">Recruiter</th>
               <th className="font-medium text-right">Interviews</th>
@@ -79,7 +79,7 @@ function RecruitmentLeaderboard() {
                 <Avatar initials={r.member.initials} color={r.member.color} />
                 <div className="flex-1 min-w-0">
                   <div className="text-[13.5px] font-semibold truncate">{r.member.name}</div>
-                  <div className="text-[11.5px] text-[#8A877F]">{r.placements} {r.placements === 1 ? "placement" : "placements"} · {r.interviews} interviews</div>
+                  <div className="text-[12px] text-[#6B6862]">{r.placements} {r.placements === 1 ? "placement" : "placements"} · {r.interviews} interviews</div>
                 </div>
                 <span className="text-[13px] font-semibold tabular-nums">{randShort(r.revenue)}</span>
               </div>
@@ -120,7 +120,7 @@ function GoalBar({ r }: { r: Ranked }) {
       <div className="flex-1 h-1.5 rounded-full bg-[#ECEAE6] overflow-hidden">
         <div className="h-full rounded-full bg-[#10B981]" style={{ width: `${r.goalPct}%` }} />
       </div>
-      <span className="text-[11.5px] text-[#686661] tabular-nums w-14 text-right">{r.placements}/{r.goal}</span>
+      <span className="text-[12px] text-[#686661] tabular-nums w-14 text-right">{r.placements}/{r.goal}</span>
     </div>
   )
 }

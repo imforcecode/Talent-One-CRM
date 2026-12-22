@@ -14,7 +14,7 @@ export function Logo() {
       </span>
       <div className="leading-tight">
         <div className="text-[15px] font-bold tracking-tight">Talent One</div>
-        <div className="text-[10px] text-[#8A877F]">by IMFORCE</div>
+        <div className="text-[11px] text-[#6B6862]">by IMFORCE</div>
       </div>
     </div>
   )
@@ -46,8 +46,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="px-3 pt-3 pb-2 flex-1 overflow-y-auto">
         <div className="flex items-center justify-between px-2.5 mb-1">
-          <span className="text-[12px] font-medium text-[#8A877F]">{ROLE_LABELS[currentUser.role]}</span>
-          <span className="text-[9.5px] font-medium px-1.5 py-0.5 rounded bg-[#EEF4FF] text-[#1D4ED8] inline-flex items-center gap-1">
+          <span className="text-[12px] font-medium text-[#6B6862]">{ROLE_LABELS[currentUser.role]}</span>
+          <span className="text-[11px] font-medium px-1.5 py-0.5 rounded bg-[#EEF4FF] text-[#1D4ED8] inline-flex items-center gap-1">
             <Lock size={10} /> Scoped
           </span>
         </div>
@@ -55,7 +55,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <nav aria-label="Main menu">
           {sections.map((section, i) => (
             <div key={section.title ?? i} className={section.title ? 'mt-5' : 'mt-1'}>
-              {section.title && <div className="px-2.5 mb-1 text-[12px] font-medium text-[#8A877F]">{section.title}</div>}
+              {section.title && <div className="px-2.5 mb-1 text-[12px] font-medium text-[#6B6862]">{section.title}</div>}
               <ul className="space-y-px">
                 {section.items.map((item) => (
                   <li key={item.path}><MenuLink item={item} badge={badges[item.path]} onNavigate={onNavigate} /></li>
@@ -71,7 +71,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           {footer.map((item) => <MenuLink key={item.path} item={item} onNavigate={onNavigate} compact />)}
           <MenuLink item={{ path: '/account', label: 'My account', icon: UserRound }} onNavigate={onNavigate} compact />
         </div>
-        <div className="px-2.5 text-[11.5px] text-[#686661]">
+        <div className="px-2.5 text-[12px] text-[#686661]">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-1.5"><Sparkles size={13} className="text-[#4F46E5]" /> {queue.label}</span>
             <span className="font-semibold text-[#141413] tabular-nums">{queue.left} {'unit' in queue ? queue.unit : 'left'}</span>
@@ -101,7 +101,7 @@ function MenuLink({ item, badge, onNavigate, compact }: { item: NavItem; badge?:
       )}
       <span className="flex-1 truncate">{label}</span>
       {!!badge && (
-        <span className="min-w-5 h-5 px-1.5 rounded-md bg-[#141413] text-white text-[10.5px] font-semibold grid place-items-center tabular-nums">
+        <span className="min-w-5 h-5 px-1.5 rounded-md bg-[#141413] text-white text-[11px] font-semibold grid place-items-center tabular-nums">
           {badge > 99 ? '99+' : badge}
         </span>
       )}

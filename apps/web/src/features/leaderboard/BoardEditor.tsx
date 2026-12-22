@@ -63,12 +63,12 @@ export function BoardEditor({ entry, onClose }: { entry?: BoardEntry; onClose: (
             <Field key={f.key} label={f.label}>
               <TextInput type="number" min={boardMin(state.board, draft.rep.id, period, f.key)} step={f.rand ? 1000 : 1} inputMode="numeric" aria-label={`${f.label}, ${period}`}
                 value={String(draft.stats[period][f.key])} onChange={(e) => setStat(f.key, e.target.value)} />
-              {f.neverDown && entry && <span className="block text-[11.5px] text-[#8A877F] mt-1">Can't go below {boardMin(state.board, draft.rep.id, period, f.key)}</span>}
+              {f.neverDown && entry && <span className="block text-[12px] text-[#6B6862] mt-1">Can't go below {boardMin(state.board, draft.rep.id, period, f.key)}</span>}
             </Field>
           ))}
         </div>
         {errors.length > 0 && draft.rep.name !== '' && <p className="text-[12.5px] text-[#B91C1C]">{errors.join(' ')}</p>}
-        <p className="text-[12px] text-[#8A877F]">The CRM fills these in from won leads and logged calls. Changes here correct the board for everyone.</p>
+        <p className="text-[12px] text-[#6B6862]">The CRM fills these in from won leads and logged calls. Changes here correct the board for everyone.</p>
       </div>
     </Dialog>
   )

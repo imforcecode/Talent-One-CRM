@@ -4,7 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
 import { TODAY } from '@shared/comms-data'
-import { LEAD_STAGES, isOpen, randCompact, repOf, stageInfo } from '@shared/sales'
+import { LEAD_STAGES, isOpen, randCompact, reopenBlock, repOf, stageInfo, wonBlock } from '@shared/sales'
 import { SALES_TEAM } from '@shared/sales-data'
 import { colors, tones } from '@shared/theme'
 import { PERMISSION_DENIED, can } from '@shared/permissions'
@@ -14,6 +14,7 @@ import { useUser } from '../../auth/session'
 import { useToast } from '../../components/Toast'
 import { useCall } from '../../calls/CallProvider'
 import { Button, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
+import { ConfirmSheet } from '../../components/ConfirmSheet'
 import { ChipRow, fields } from '../../components/kit'
 import { CompanyTile, StagePill, dueText } from './bits'
 import { Timeline } from './Timeline'
@@ -32,6 +33,8 @@ export function LeadScreen() {
   const { dial } = useCall()
   const [editing, setEditing] = useState(false)
   const [losing, setLosing] = useState(false)
+  /** The stage waiting for a yes: a win, or a won deal being reopened. */
+  const [confirming, setConfirming] = useState<LeadStage | null>(null)
   const lead = state.leads.find((l) => l.id === id)
   const canEdit = can(user.role, 'leads.edit')
 
@@ -43,7 +46,16 @@ export function LeadScreen() {
 
   function move(stage: LeadStage) {
     if (!lead || stage === lead.stage) return
+    const block = stage === 'won' ? wonBlock(state, lead.id) : reopenBlock(state, lead.id)
+    if (block) return toast(block, 'warn')
     if (stage === 'lost') return setLosing(true)
+    if (stage === 'won' || lead.stage === 'won') return setConfirming(stage)
+    apply(stage)
+  }
+
+  function apply(stage: LeadStage) {
+    if (!lead) return
+    setConfirming(null)
     dispatch({ type: 'moveLead', leadId: lead.id, stage, at: nowStamp(), byName: user.name, clientId: newId('cl'), taskId: newId('t') })
     toast(stage === 'won' ? `${lead.company} is now a client. Recruitment has a hand-over task.` : `Moved to ${stageInfo(stage).label}`)
   }
@@ -154,6 +166,12 @@ export function LeadScreen() {
         <Timeline target={{ kind: 'lead', id: lead.id }} activity={lead.activity} />
       </ScrollView>
       <NextStepSheet lead={lead} visible={editing} onClose={() => setEditing(false)} />
+      <ConfirmSheet visible={!!confirming} onClose={() => setConfirming(null)} onConfirm={() => confirming && apply(confirming)}
+        title={confirming === 'won' ? `Mark ${lead.company} as won?` : `Reopen ${lead.company}?`}
+        action={confirming === 'won' ? 'Mark won' : 'Reopen'}
+        message={confirming === 'won'
+          ? `The SLA is signed. ${lead.company} becomes a client, and you get a task to hand it over to Recruitment.`
+          : `It goes back to ${confirming ? stageInfo(confirming).label : ''}. The client record and hand-over task made when it was won are removed.`} />
       <LostSheet visible={losing} onClose={() => setLosing(false)} onPick={(reason) => {
         dispatch({ type: 'moveLead', leadId: lead.id, stage: 'lost', at: nowStamp(), byName: user.name, lostReason: reason })
         setLosing(false)

@@ -145,7 +145,7 @@ export const dashStyles = StyleSheet.create({
   brand: { fontSize: 16, fontWeight: '700', color: colors.ink },
   iconButton: { width: 36, height: 36, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   badge: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#DC2626', borderWidth: 2, borderColor: colors.canvas, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#fff', fontSize: 9.5, fontWeight: '700' },
+  badgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   h1: { fontSize: 24, fontWeight: '700', color: colors.ink, letterSpacing: -0.4 },
   muted: { fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
   section: { marginTop: 22 },

@@ -9,6 +9,7 @@ import { useRecruitment } from '../../state/recruitment'
 import { PageHeader } from '../../components/PageHeader'
 import { Chips, SearchInput } from '../../components/form'
 import { Avatar, Button, Card, Pill } from '../../components/ui'
+import { useListParam, useRememberList } from '../../lib/listParams'
 import { AddCandidateDialog } from './AddCandidateDialog'
 
 const FILTERS = ['All', ...CANDIDATE_STATUSES] as const
@@ -16,13 +17,14 @@ const FILTERS = ['All', ...CANDIDATE_STATUSES] as const
 export function CandidatesPage() {
   const { state } = useRecruitment()
   const navigate = useNavigate()
-  const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<CandidateStatus | 'All'>('All')
+  const [query, setQuery] = useListParam<string>('q', '')
+  const [status, setStatus] = useListParam<CandidateStatus | 'All'>('status', 'All', FILTERS)
+  useRememberList()
   const user = useUser()
   const canAdd = can(user.role, 'candidates.add')
   const [params, setParams] = useSearchParams()
   const [adding, setAdding] = useState(() => canAdd && params.get('add') === '1')
-  const stopAdding = () => { setAdding(false); if (params.has('add')) setParams({}, { replace: true }) }
+  const stopAdding = () => { setAdding(false); if (params.has('add')) setParams((p) => { p.delete('add'); return p }, { replace: true }) }
 
   const list = useMemo(() => filterCandidates(state.candidates, { query, status }), [state.candidates, query, status])
   const open = (id: string) => navigate(`/candidates/${id}`)
@@ -47,7 +49,7 @@ export function CandidatesPage() {
           <>
             <table className="hidden md:table w-full text-[13px]">
               <thead>
-                <tr className="text-left text-[11px] text-[#8A877F] border-b border-[#ECEAE6]">
+                <tr className="text-left text-[12px] text-[#6B6862] border-b border-[#ECEAE6]">
                   <th className="font-medium px-5 py-2.5">Candidate</th>
                   <th className="font-medium">Location</th>
                   <th className="font-medium">Skills</th>
@@ -64,7 +66,7 @@ export function CandidatesPage() {
                         <Avatar initials={c.initials} color={c.color} />
                         <div>
                           <a href={`/candidates/${c.id}`} onClick={(e) => { e.preventDefault(); open(c.id) }} className="font-semibold hover:underline">{c.name}</a>
-                          <div className="text-[11.5px] text-[#8A877F]">{c.headline}</div>
+                          <div className="text-[12px] text-[#6B6862]">{c.headline}</div>
                         </div>
                       </div>
                     </td>
@@ -72,12 +74,12 @@ export function CandidatesPage() {
                     <td className="pr-3">
                       <div className="flex flex-wrap gap-1 max-w-80">
                         {c.skills.slice(0, 3).map((s) => <Pill key={s}>{s}</Pill>)}
-                        {c.skills.length > 3 && <span className="text-[11px] text-[#8A877F] self-center">+{c.skills.length - 3}</span>}
+                        {c.skills.length > 3 && <span className="text-[12px] text-[#6B6862] self-center">+{c.skills.length - 3}</span>}
                       </div>
                     </td>
                     <td><Pill tone={STATUS_TONE[c.status]}>{c.status}</Pill></td>
                     <td className="text-[#57554F]">{c.notice}</td>
-                    <td className="text-[#8A877F] pr-5 whitespace-nowrap">{c.updated}</td>
+                    <td className="text-[#6B6862] pr-5 whitespace-nowrap">{c.updated}</td>
                   </tr>
                 ))}
               </tbody>
@@ -90,7 +92,7 @@ export function CandidatesPage() {
                     <Avatar initials={c.initials} color={c.color} size={38} />
                     <div className="flex-1 min-w-0">
                       <div className="text-[14px] font-semibold">{c.name}</div>
-                      <div className="text-[12px] text-[#8A877F] truncate">{c.headline} · {c.location}</div>
+                      <div className="text-[12px] text-[#6B6862] truncate">{[c.headline, c.location].filter(Boolean).join(' · ')}</div>
                     </div>
                     <Pill tone={STATUS_TONE[c.status]}>{c.status}</Pill>
                   </button>

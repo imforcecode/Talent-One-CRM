@@ -1,7 +1,7 @@
 import { useMemo, useState, type DragEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { GripVertical, Heart } from 'lucide-react'
-import { STAGES, boardColumns, stageLabel } from '@shared/recruitment'
+import { STAGES, boardColumns, hasConsent, moveBlock, stageLabel } from '@shared/recruitment'
 import type { StageId } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
@@ -24,6 +24,8 @@ export function MatchesPage() {
     const app = state.applications.find((a) => a.id === applicationId)
     if (!app || app.stage === stage) return
     const name = state.candidates.find((c) => c.id === app.candidateId)?.name
+    const block = moveBlock(state, applicationId, stage)
+    if (block) { toast(block, 'warn'); return }
     dispatch({ type: 'moveApplication', applicationId, stage })
     toast(`${name} moved to ${stageLabel(stage)}`)
   }
@@ -60,7 +62,7 @@ export function MatchesPage() {
               <h2 className="flex items-center gap-2 text-[12.5px] font-semibold">
                 <span className="w-2 h-2 rounded-full" style={{ background: stage.color }} />{stage.label}
               </h2>
-              <span className="text-[11px] text-[#8A877F]">{items.length}</span>
+              <span className="text-[12px] text-[#6B6862]">{items.length}</span>
             </div>
             <ul className="space-y-2 min-h-16">
               {items.map(({ application: a, candidate: c, job }) => (
@@ -80,21 +82,22 @@ export function MatchesPage() {
                     </button>
                     <GripVertical size={14} className="text-[#C9C6BF] hidden md:block" />
                   </div>
-                  <div className="text-[11.5px] text-[#8A877F] mt-1.5 leading-snug">{job.title} · {job.client}</div>
+                  <div className="text-[12px] text-[#6B6862] mt-1.5 leading-snug">{job.title} · {job.client}</div>
                   <div className="flex items-center justify-between gap-2 mt-2">
                     {c.fit[job.id] !== undefined
-                      ? <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#EEF4FF] text-[#4338CA]">{c.fit[job.id]}% fit</span>
+                      ? <span className="text-[12px] font-semibold px-1.5 py-0.5 rounded bg-[#EEF4FF] text-[#4338CA]">{c.fit[job.id]}% fit</span>
                       : <span />}
-                    <span className="text-[11px] text-[#8A877F] truncate">{a.next}</span>
+                    <span className="text-[12px] text-[#6B6862] truncate">{a.next}</span>
                   </div>
+                  {!hasConsent(c) && <div className="mt-2 text-[12px] font-medium text-[#92400E]">POPIA consent pending</div>}
                   <select value={a.stage} onChange={(e) => move(a.id, e.target.value as StageId)} aria-label={`Stage for ${c.name}`}
-                    className="mt-2 w-full h-7 rounded-lg border border-[#ECEAE6] bg-[#FBFAF8] px-2 text-[11.5px] text-[#57554F]">
+                    className="mt-2 w-full h-7 rounded-lg border border-[#ECEAE6] bg-[#FBFAF8] px-2 text-[12px] text-[#57554F]">
                     {STAGES.map((s) => <option key={s.id} value={s.id}>Move to: {s.label}</option>)}
                   </select>
                 </li>
               ))}
               {items.length === 0 && (
-                <li className="rounded-xl border-2 border-dashed border-[#DAD7D0] h-16 grid place-items-center text-[11.5px] text-[#9C9991]">Drop here</li>
+                <li className="rounded-xl border-2 border-dashed border-[#DAD7D0] h-16 grid place-items-center text-[12px] text-[#6B6862]">Drop here</li>
               )}
             </ul>
           </section>

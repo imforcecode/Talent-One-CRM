@@ -46,7 +46,7 @@ export function UsersScreen() {
           return (
             <View key={u.id} style={i > 0 && ui.rowDivider}>
               <Pressable onPress={() => setOpen(open === u.id ? null : u.id)} style={ui.row} accessibilityRole="button">
-                <Avatar initials={u.initials} color={u.active ? u.color : '#A8A29E'} size={36} />
+                <Avatar initials={u.initials} color={u.active ? u.color : '#716E67'} size={36} />
                 <View style={{ flex: 1 }}>
                   <Text style={ui.title} numberOfLines={1}>{u.name}{self ? ' · you' : ''}</Text>
                   <Text style={ui.subtitle} numberOfLines={1}>{u.email}</Text>

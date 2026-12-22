@@ -104,7 +104,7 @@ export function SlaSection({ lead }: { lead: Lead }) {
 function Term({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <View style={{ width: '31%' }}>
-      <Text style={{ fontSize: 11.5, color: colors.textMuted }}>{label}</Text>
+      <Text style={{ fontSize: 12, color: colors.textMuted }}>{label}</Text>
       <Text style={{ fontSize: 14, fontWeight: '700', color: warn ? '#C2410C' : colors.ink }}>{value}</Text>
     </View>
   )

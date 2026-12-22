@@ -52,7 +52,7 @@ export function CalendarPage() {
             {week.map((d) => (
               <div key={d} className="border-r border-[#F3F1ED] last:border-r-0 min-h-90 p-2">
                 <div className={`flex items-baseline gap-1.5 px-1 pb-2 ${d === TODAY ? 'text-[#4F46E5]' : 'text-[#57554F]'}`}>
-                  <span className="text-[11px] font-medium">{shortDay(d)}</span>
+                  <span className="text-[12px] font-medium">{shortDay(d)}</span>
                   <span className={`text-[15px] font-semibold ${d === TODAY ? 'bg-[#4F46E5] text-white rounded-md px-1.5' : ''}`}>{dayNumber(d)}</span>
                 </div>
                 <div className="space-y-1.5">
@@ -60,9 +60,9 @@ export function CalendarPage() {
                     <button key={e.id} type="button" onClick={() => openEvent(e)} disabled={!e.interviewId}
                       className="w-full text-left rounded-lg px-2 py-1.5 bg-[#FBFAF8] border-l-[3px] hover:bg-[#F3F1ED] disabled:hover:bg-[#FBFAF8] disabled:cursor-default"
                       style={{ borderLeftColor: EVENT_COLOURS[e.kind] }}>
-                      <div className="text-[10.5px] text-[#8A877F]">{e.start}</div>
+                      <div className="text-[11px] text-[#6B6862]">{e.start}</div>
                       <div className="text-[12px] font-medium leading-tight line-clamp-2">{e.title}</div>
-                      <div className="text-[11px] text-[#686661] truncate">{e.with}</div>
+                      <div className="text-[12px] text-[#686661] truncate">{e.with}</div>
                     </button>
                   ))}
                 </div>
@@ -78,7 +78,7 @@ export function CalendarPage() {
                 return (
                   <button key={d} type="button" onClick={() => setDay(d)} aria-pressed={d === day}
                     className={`rounded-xl py-2 flex flex-col items-center ${d === day ? 'bg-[#141413] text-white' : d === TODAY ? 'text-[#4F46E5]' : 'text-[#57554F]'}`}>
-                    <span className="text-[10.5px]">{shortDay(d)}</span>
+                    <span className="text-[11px]">{shortDay(d)}</span>
                     <span className="text-[15px] font-semibold">{dayNumber(d)}</span>
                     <span className={`w-1 h-1 rounded-full mt-0.5 ${count ? (d === day ? 'bg-white' : 'bg-[#4F46E5]') : 'bg-transparent'}`} />
                   </button>
@@ -86,18 +86,18 @@ export function CalendarPage() {
               })}
             </div>
             <div className="border-t border-[#ECEAE6] px-3 py-3">
-              {todays.length === 0 ? <p className="text-center text-[13px] text-[#8A877F] py-6">Nothing booked on {dayLabel(day)}</p> : (
+              {todays.length === 0 ? <p className="text-center text-[13px] text-[#6B6862] py-6">Nothing booked on {dayLabel(day)}</p> : (
                 <ul className="space-y-2">
                   {todays.map((e) => (
                     <li key={e.id}>
                       <button type="button" onClick={() => openEvent(e)} disabled={!e.interviewId}
                         className="w-full text-left flex gap-3 rounded-xl p-2.5 hover:bg-[#FBFAF8] disabled:hover:bg-transparent">
-                        <div className="w-12 shrink-0 text-[12px] font-semibold">{e.start}<div className="text-[11px] font-normal text-[#8A877F]">{e.end}</div></div>
+                        <div className="w-12 shrink-0 text-[12px] font-semibold">{e.start}<div className="text-[12px] font-normal text-[#6B6862]">{e.end}</div></div>
                         <span className="w-1 rounded-full" style={{ background: EVENT_COLOURS[e.kind] }} />
                         <div className="min-w-0">
                           <div className="text-[13px] font-medium">{e.title}</div>
                           <div className="text-[12px] text-[#686661]">{e.with}</div>
-                          {e.where && <div className="text-[11.5px] text-[#8A877F] flex items-center gap-1 mt-0.5"><MapPin size={11} />{e.where}</div>}
+                          {e.where && <div className="text-[12px] text-[#6B6862] flex items-center gap-1 mt-0.5"><MapPin size={11} />{e.where}</div>}
                         </div>
                       </button>
                     </li>

@@ -45,7 +45,7 @@ export function CandidatesScreen() {
             <Avatar initials={c.initials} color={c.color} size={40} />
             <View style={{ flex: 1 }}>
               <Text style={ui.title}>{c.name}</Text>
-              <Text style={ui.subtitle} numberOfLines={1}>{c.headline} · {c.location}</Text>
+              <Text style={ui.subtitle} numberOfLines={1}>{[c.headline, c.location].filter(Boolean).join(' · ')}</Text>
             </View>
             <Pill label={c.status} tone={STATUS_TONE[c.status]} />
           </Pressable>

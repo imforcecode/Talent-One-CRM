@@ -24,7 +24,7 @@ export function AuditPage() {
       </div>
       <Card>
         <table className="w-full text-[13px]">
-          <thead><tr className="text-left text-[#8A877F] text-[12px]"><th className="font-medium px-5 py-3">When</th><th className="font-medium py-3">Who</th><th className="font-medium py-3">What</th><th className="font-medium py-3 hidden md:table-cell">Record</th><th className="py-3 pr-5" /></tr></thead>
+          <thead><tr className="text-left text-[#6B6862] text-[12px]"><th className="font-medium px-5 py-3">When</th><th className="font-medium py-3">Who</th><th className="font-medium py-3">What</th><th className="font-medium py-3 hidden md:table-cell">Record</th><th className="py-3 pr-5" /></tr></thead>
           <tbody>
             {rows.length === 0 && <tr><td colSpan={5} className="px-5 py-8 text-center text-[#686661]">Nothing matches.</td></tr>}
             {rows.map((e) => (

@@ -60,9 +60,9 @@ export function ExtensionsDialog({ onClose }: { onClose: () => void }) {
           <li key={e.ext}>
             <button type="button" onClick={() => { setIsNew(false); setEditing(e) }} className="w-full flex items-center gap-3 py-2.5 text-left hover:bg-[#FBFAF8] rounded-lg px-1">
               <span className="w-12 font-semibold tabular-nums">{e.ext}</span>
-              <span className="flex-1 min-w-0"><span className={`block text-[13px] font-medium truncate ${e.active ? '' : 'text-[#8A877F]'}`}>{e.name}</span>
-                <span className="block text-[11.5px] text-[#8A877F]">{departmentLabel(e.department)}{e.label ? ` · ${e.label}` : ''}</span></span>
-              <span className={`text-[11.5px] font-semibold ${e.active ? 'text-[#0F766E]' : 'text-[#8A877F]'}`}>{e.active ? 'In use' : 'Off'}</span>
+              <span className="flex-1 min-w-0"><span className={`block text-[13px] font-medium truncate ${e.active ? '' : 'text-[#6B6862]'}`}>{e.name}</span>
+                <span className="block text-[12px] text-[#6B6862]">{departmentLabel(e.department)}{e.label ? ` · ${e.label}` : ''}</span></span>
+              <span className={`text-[12px] font-semibold ${e.active ? 'text-[#0F766E]' : 'text-[#6B6862]'}`}>{e.active ? 'In use' : 'Off'}</span>
             </button>
           </li>
         ))}

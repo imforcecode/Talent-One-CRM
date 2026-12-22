@@ -144,7 +144,7 @@ function StorageLine({ c }: { c: CallRecord }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <Feather name="hard-drive" size={12} color={colors.textMuted} />
-      <Text style={{ flex: 1, fontSize: 11.5, color: colors.textMuted }}>Saved to CRM storage · {recordingPath(c)} · {recordingSize(c.duration)}</Text>
+      <Text style={{ flex: 1, fontSize: 12, color: colors.textMuted }}>Saved to CRM storage · {recordingPath(c)} · {recordingSize(c.duration)}</Text>
     </View>
   )
 }

@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { TODAY } from '@shared/comms-data'
-import { INTERVIEW_MODES, bookableApplications, dayLabel } from '@shared/recruitment'
+import { INTERVIEW_MODES, bookableApplications, clashesAt, dayLabel, firstFreeStart } from '@shared/recruitment'
 import type { InterviewMode } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
+import { ClashNotice } from '../../components/ClashNotice'
 import { Dialog } from '../../components/Dialog'
 import { Field, Select, TextInput } from '../../components/form'
 import { Button } from '../../components/ui'
 import { newId } from '../../lib/id'
+
+const STARTS = ['10:00', '09:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '08:00']
 
 export function ScheduleInterviewDialog({ applicationId, onClose, onBooked }: {
   applicationId?: string
@@ -19,13 +22,15 @@ export function ScheduleInterviewDialog({ applicationId, onClose, onBooked }: {
   const options = bookableApplications(state)
   const [appId, setAppId] = useState(applicationId ?? options[0]?.application.id ?? '')
   const [date, setDate] = useState(TODAY)
-  const [start, setStart] = useState('10:00')
+  const [start, setStart] = useState<string>(() => firstFreeStart(state, TODAY, 60, STARTS))
   const [length, setLength] = useState(60)
   const [mode, setMode] = useState<InterviewMode>('Teams')
   const [interviewers, setInterviewers] = useState('Sne Magubane')
   const picked = options.find((o) => o.application.id === appId)
   const where = mode === 'Teams' ? 'Microsoft Teams' : mode === 'Phone' ? (picked?.candidate.phone ?? 'Phone') : `${picked?.job.client ?? ''}, ${picked?.job.location ?? ''}`
   const valid = !!picked && date >= TODAY && /^\d\d:\d\d$/.test(start)
+
+  const clashes = clashesAt(state, date, start, length)
 
   function book() {
     if (!valid || !picked) return
@@ -41,7 +46,7 @@ export function ScheduleInterviewDialog({ applicationId, onClose, onBooked }: {
 
   return (
     <Dialog title="Schedule interview" onClose={onClose}
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={book} disabled={!valid}>Book and send invites</Button></>}>
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={book} disabled={!valid}>{clashes.length ? 'Book anyway' : 'Book and send invites'}</Button></>}>
       <div className="space-y-3">
         <Field label="Candidate and job">
           <Select value={appId} onChange={(e) => setAppId(e.target.value)} className="w-full">
@@ -59,6 +64,7 @@ export function ScheduleInterviewDialog({ applicationId, onClose, onBooked }: {
             </Select>
           </Field>
         </div>
+        <ClashNotice clashes={clashes} />
         <Field label="How">
           <div className="flex gap-1.5">
             {INTERVIEW_MODES.map((m) => (
@@ -69,7 +75,7 @@ export function ScheduleInterviewDialog({ applicationId, onClose, onBooked }: {
         </Field>
         <p className="text-[12px] text-[#686661]">Where: {where}</p>
         <Field label="Interviewers (comma separated)"><TextInput value={interviewers} onChange={(e) => setInterviewers(e.target.value)} /></Field>
-        <p className="text-[11.5px] text-[#8A877F]">The candidate and interviewers get a calendar invite{mode === 'Teams' ? ' with a Teams link' : ''}. The candidate moves to Interview on the board.</p>
+        <p className="text-[12px] text-[#6B6862]">The candidate and interviewers get a calendar invite{mode === 'Teams' ? ' with a Teams link' : ''}. The candidate moves to Interview on the board.</p>
       </div>
     </Dialog>
   )

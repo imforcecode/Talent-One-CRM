@@ -53,7 +53,7 @@ export function JobFormDialog({ job, onClose, onSaved }: { job?: Job; onClose: (
         <Field label="Requirements, one per line">
           <TextArea value={reqs} onChange={(e) => setReqs(e.target.value)} rows={4} placeholder={'Red Seal millwright\n5 years in manufacturing\nNice to have: PLC basics'} />
         </Field>
-        <p className="text-[12px] text-[#8A877F] -mt-1">Start a line with “Nice to have:” for a preferred skill. Fit scores use these lines.</p>
+        <p className="text-[12px] text-[#6B6862] -mt-1">Start a line with “Nice to have:” for a preferred skill. Fit scores use these lines.</p>
         <div className="grid grid-cols-2 gap-3 items-end">
           <Field label="Applications close (optional)"><TextInput type="date" value={f.closes} onChange={(e) => set('closes', e.target.value)} /></Field>
           <label className="flex items-center gap-2 text-[13px] h-10">

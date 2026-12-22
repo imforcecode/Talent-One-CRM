@@ -20,7 +20,7 @@ export function ScoutPreview({ limit = 5, toggle }: { limit?: number; toggle?: R
         action={toggle ?? <Link to="/hiring" className="text-[12.5px] font-semibold text-[#4F46E5] hover:underline">All companies</Link>} />
       <div className="px-5 pb-5">
         <p className="text-[12.5px] text-[#686661] mb-3">Companies that just posted jobs online. Each one comes with who to contact and what to say.</p>
-        {!on ? <p className="text-[13px] text-[#8A877F]">Turned off.</p> : list.length === 0 ? (
+        {!on ? <p className="text-[13px] text-[#6B6862]">Turned off.</p> : list.length === 0 ? (
           <p className="text-[13px] text-[#686661] rounded-xl bg-[#FBFAF8] p-4">Nothing new. You'll be told the moment a company posts.</p>
         ) : (
           <ul className="space-y-1">
@@ -36,8 +36,8 @@ export function ScoutPreview({ limit = 5, toggle }: { limit?: number; toggle?: R
                     <span className="block text-[12px] text-[#686661] truncate">{s.roles} · {s.city}</span>
                   </span>
                   <span className="text-right shrink-0">
-                    <span className="block text-[11.5px] text-[#8A877F]">{s.source}</span>
-                    <span className="block text-[11.5px] text-[#8A877F]">{foundAgo(s.foundAt, NOW)}</span>
+                    <span className="block text-[12px] text-[#6B6862]">{s.source}</span>
+                    <span className="block text-[12px] text-[#6B6862]">{foundAgo(s.foundAt, NOW)}</span>
                   </span>
                 </Link>
               </li>

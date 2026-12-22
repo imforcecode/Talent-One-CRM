@@ -40,7 +40,7 @@ export function TicketsPage() {
                     <span className="text-[13px] font-semibold flex-1 truncate">#{t.number} {t.subject}</span>
                     <Pill tone={TICKET_STATUS_TONE[t.status]}>{TICKET_STATUS_LABEL[t.status]}</Pill>
                   </div>
-                  <div className="text-[12px] text-[#8A877F] mt-0.5">{t.from.name} · {t.category}{t.priority === 'High' ? ' · High priority' : ''} · {whenLabel(t.createdAt, TODAY)}</div>
+                  <div className="text-[12px] text-[#6B6862] mt-0.5">{t.from.name} · {t.category}{t.priority === 'High' ? ' · High priority' : ''} · {whenLabel(t.createdAt, TODAY)}</div>
                 </button>
               </li>
             ))}
@@ -67,7 +67,7 @@ export function TicketThread({ ticket, manage = false }: { ticket: Ticket; manag
     <Card className="p-5">
       <div className="flex flex-wrap items-start gap-3">
         <div className="flex-1 min-w-0">
-          <div className="text-[12px] text-[#8A877F]">#{ticket.number} · {ticket.category} · {ticket.priority} priority</div>
+          <div className="text-[12px] text-[#6B6862]">#{ticket.number} · {ticket.category} · {ticket.priority} priority</div>
           <h2 className="text-[17px] font-bold">{ticket.subject}</h2>
           <div className="text-[12.5px] text-[#686661]">{manage ? `From ${ticket.from.name} · ${ticket.from.email}` : `Raised ${whenLabel(ticket.createdAt, TODAY)}`}</div>
         </div>
@@ -82,7 +82,7 @@ export function TicketThread({ ticket, manage = false }: { ticket: Ticket; manag
           <li key={i} className={`flex gap-3 ${m.it ? 'flex-row-reverse text-right' : ''}`}>
             <Avatar initials={m.by.split(/\s+/).map((p) => p[0]).slice(0, 2).join('')} color={m.it ? '#BE123C' : '#57534E'} size={30} />
             <div className={`max-w-[80%] rounded-2xl px-3.5 py-2.5 text-[13px] whitespace-pre-wrap text-left ${m.it ? 'bg-[#EEF4FF]' : 'bg-[#F6F5F2]'}`}>
-              <div className="text-[11.5px] text-[#8A877F] mb-0.5">{m.by}{m.it ? ' · IT' : ''} · {whenLabel(m.at, TODAY)}</div>
+              <div className="text-[12px] text-[#6B6862] mb-0.5">{m.by}{m.it ? ' · IT' : ''} · {whenLabel(m.at, TODAY)}</div>
               {m.text}
             </div>
           </li>
@@ -98,8 +98,8 @@ export function TicketThread({ ticket, manage = false }: { ticket: Ticket; manag
       <div className="mt-4">
         <TextArea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} maxLength={LIMITS.message} aria-label="Reply" placeholder={manage ? `Reply to ${ticket.from.name}…` : 'Add more detail for IT…'} />
         <div className="mt-2 flex items-center gap-3">
-          <span className="text-[11.5px] text-[#8A877F] tabular-nums">{reply.length} / {LIMITS.message}</span>
-          <span className="text-[11.5px] text-[#8A877F]">Never share passwords or codes in a ticket.</span>
+          <span className="text-[12px] text-[#6B6862] tabular-nums">{reply.length} / {LIMITS.message}</span>
+          <span className="text-[12px] text-[#6B6862]">Never share passwords or codes in a ticket.</span>
           <div className="flex-1" />
           <Button variant="primary" disabled={!reply.trim()} onClick={send}>Send reply</Button>
         </div>

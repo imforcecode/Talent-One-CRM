@@ -64,7 +64,7 @@ export const styles = StyleSheet.create({
   sectionTitle: { fontSize: 15, fontWeight: '700', color: colors.ink },
   link: { fontSize: 12.5, fontWeight: '600', color: colors.link },
   pill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
-  pillText: { fontSize: 11, fontWeight: '600' },
+  pillText: { fontSize: 12, fontWeight: '600' },
   button: { height: 42, borderRadius: 12, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
   buttonPrimary: { backgroundColor: colors.ink },
   buttonSecondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },

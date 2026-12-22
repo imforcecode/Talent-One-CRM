@@ -3,6 +3,7 @@ import { FlatList, Pressable, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { HEALTH_TONE, randCompact } from '@shared/sales'
+import { searchItems } from '@shared/text-match'
 import { colors } from '@shared/theme'
 import type { ClientHealth } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
@@ -18,12 +19,8 @@ export function ClientsScreen() {
   const router = useRouter()
   const [query, setQuery] = useState('')
   const [health, setHealth] = useState<ClientHealth | 'All'>('All')
-  const list = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return state.clients
-      .filter((c) => health === 'All' || c.health === health)
-      .filter((c) => !q || [c.company, c.sector, c.city, ...c.contacts.map((p) => p.name)].some((x) => x.toLowerCase().includes(q)))
-  }, [state.clients, query, health])
+  const list = useMemo(() => searchItems(state.clients.filter((c) => health === 'All' || c.health === health), query,
+    (c) => [c.company, c.sector, c.city, ...c.contacts.map((p) => p.name)]), [state.clients, query, health])
   const revenue = state.clients.reduce((n, c) => n + c.revenueYtd, 0)
 
   return (

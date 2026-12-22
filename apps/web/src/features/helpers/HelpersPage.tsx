@@ -38,7 +38,7 @@ export function HelpersPage() {
                 <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[#4F46E5] shrink-0" />
                 <div>
                   <div className="text-[13px]">{l.text}</div>
-                  <div className="text-[11.5px] text-[#8A877F]">{l.helper} · {l.when}</div>
+                  <div className="text-[12px] text-[#6B6862]">{l.helper} · {l.when}</div>
                 </div>
               </li>
             ))}
@@ -69,7 +69,7 @@ function ShortlistBuilder() {
         action={<Toggle id="shortlist-builder" />} />
       <div className="px-5 pb-5">
         <p className="text-[12.5px] text-[#686661] mb-3">Picks the best people in your talent pool for a job and says why each one fits.</p>
-        {!enabled ? <p className="text-[13px] text-[#8A877F]">Turned off.</p> : <>
+        {!enabled ? <p className="text-[13px] text-[#6B6862]">Turned off.</p> : <>
           <div className="flex flex-col sm:flex-row gap-2 sm:items-center mb-3">
             <Select value={jobId} onChange={(e) => setJobId(e.target.value)} aria-label="Job" className="sm:w-96">
               {open.map((j) => <option key={j.id} value={j.id}>{j.code} · {j.title} ({j.client})</option>)}
@@ -109,7 +109,7 @@ function HelperCard({ helper: h }: { helper: Helper }) {
         <span className="w-9 h-9 rounded-xl bg-[#EEF2FF] text-[#4F46E5] grid place-items-center shrink-0"><Icon size={17} /></span>
         <div className="flex-1 min-w-0">
           <div className="text-[14px] font-semibold">{h.name}</div>
-          <div className="text-[11.5px] text-[#8A877F]">Last run {h.lastRun}</div>
+          <div className="text-[12px] text-[#6B6862]">Last run {h.lastRun}</div>
         </div>
         <Toggle id={h.id} />
       </div>

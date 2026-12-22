@@ -66,7 +66,7 @@ function Detail({ call: c }: { call: CallRecord }) {
               <p className="px-5 pb-4 text-[13px] leading-relaxed text-[#3D3B37]">{c.summary}</p>
               {c.actions && c.actions.length > 0 && (
                 <div className="px-5 pb-5">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-[#8A877F] mb-1.5">Follow-ups</div>
+                  <div className="text-[12px] font-semibold uppercase tracking-wide text-[#6B6862] mb-1.5">Follow-ups</div>
                   <ul className="space-y-1.5">
                     {c.actions.map((a) => (
                       <li key={a} className="flex items-center gap-2 text-[13px]">
@@ -123,7 +123,7 @@ function Recording({ call: c }: { call: CallRecord }) {
   return (
     <Card>
       <CardHeader title="Recording" icon={<ShieldCheck size={15} className="text-[#15803D]" />}
-        action={<span className="text-[11.5px] text-[#686661]">Recorded automatically, with notice</span>} />
+        action={<span className="text-[12px] text-[#686661]">Recorded automatically, with notice</span>} />
       <div className="px-5 -mt-1 pb-3"><StorageLine call={c} /></div>
       <div className="px-5 pb-4 flex items-center gap-3">
         <button type="button" onClick={() => { if (pos >= c.duration) setPos(0); setPlaying(!playing) }} aria-label={playing ? 'Pause' : 'Play'}
@@ -135,16 +135,16 @@ function Recording({ call: c }: { call: CallRecord }) {
           className="flex-1 accent-[#4F46E5]" />
         <span className="text-[12px] tabular-nums text-[#686661] w-10 text-right">{clock(c.duration)}</span>
         <button type="button" onClick={() => setSpeed(speed === 1 ? 1.5 : speed === 1.5 ? 2 : 1)}
-          className="h-7 px-2 rounded-md border border-[#E3E0DA] text-[11.5px] font-semibold tabular-nums">{speed}×</button>
+          className="h-7 px-2 rounded-md border border-[#E3E0DA] text-[12px] font-semibold tabular-nums">{speed}×</button>
       </div>
       <div className="border-t border-[#ECEAE6]">
-        <div className="px-5 pt-3 text-[11px] font-semibold uppercase tracking-wide text-[#8A877F]">Transcript</div>
+        <div className="px-5 pt-3 text-[12px] font-semibold uppercase tracking-wide text-[#6B6862]">Transcript</div>
         <ol className="px-3 pb-3 pt-1 max-h-105 overflow-y-auto">
           {transcript.map((l, i) => (
             <li key={l.at}>
               <button type="button" onClick={() => setPos(l.at)}
                 className={`w-full text-left flex gap-3 rounded-lg px-2 py-2 ${i === current ? 'bg-[#EEF2FF]' : 'hover:bg-[#FBFAF8]'}`}>
-                <span className="text-[11px] tabular-nums text-[#8A877F] w-9 pt-0.5 shrink-0">{clock(l.at)}</span>
+                <span className="text-[12px] tabular-nums text-[#6B6862] w-9 pt-0.5 shrink-0">{clock(l.at)}</span>
                 <span className="text-[13px] leading-relaxed"><span className="font-semibold">{l.speaker}: </span>{l.text}</span>
               </button>
             </li>
@@ -157,7 +157,7 @@ function Recording({ call: c }: { call: CallRecord }) {
 
 function StorageLine({ call }: { call: CallRecord }) {
   return (
-    <p className="flex items-center gap-1.5 text-[11.5px] text-[#8A877F]">
+    <p className="flex items-center gap-1.5 text-[12px] text-[#6B6862]">
       <HardDrive size={12} /> Saved to CRM storage · <span className="font-mono">{recordingPath(call)}</span> · {recordingSize(call.duration)}
     </p>
   )

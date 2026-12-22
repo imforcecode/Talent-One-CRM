@@ -60,7 +60,7 @@ export function CampaignsPage() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2"><span className="text-[14px] font-semibold">{c.name}</span><Pill tone={STATUS_TONE[c.status]}>{c.status}</Pill></div>
                   <div className="text-[12.5px] text-[#686661] truncate">{c.subject || 'No subject yet'}</div>
-                  <div className="text-[12px] text-[#8A877F] mt-0.5">{audienceLabel(c)}{c.sendAt ? ` · ${c.status === 'Sent' ? 'Sent' : 'Sends'} ${when(c.sendAt)}` : ''}</div>
+                  <div className="text-[12px] text-[#6B6862] mt-0.5">{audienceLabel(c)}{c.sendAt ? ` · ${c.status === 'Sent' ? 'Sent' : 'Sends'} ${when(c.sendAt)}` : ''}</div>
                 </div>
                 {c.status === 'Sent' ? (
                   <div className="flex gap-6 text-[12.5px]">
@@ -101,13 +101,13 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
     <Card className="p-4">
       <div className="text-[12px] text-[#686661]">{label}</div>
       <div className="text-[22px] font-bold tabular-nums mt-1">{value}</div>
-      <div className="text-[12px] text-[#8A877F]">{note}</div>
+      <div className="text-[12px] text-[#6B6862]">{note}</div>
     </Card>
   )
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
-  return <div className="text-right"><div className="text-[15px] font-bold tabular-nums">{value}</div><div className="text-[11.5px] text-[#8A877F]">{label}</div></div>
+  return <div className="text-right"><div className="text-[15px] font-bold tabular-nums">{value}</div><div className="text-[12px] text-[#6B6862]">{label}</div></div>
 }
 
 const PICKABLE: LeadStage[] = ['new', 'contacted', 'qualified', 'proposal', 'negotiation', 'won']
@@ -199,14 +199,14 @@ function CampaignDialog({ campaign, onClose }: { campaign?: Campaign; onClose: (
         </Field>
         <div className="flex gap-1.5 text-[12px] text-[#686661] items-center">
           Insert:
-          {['{{first_name}}', '{{company}}'].map((t) => <button key={t} type="button" onClick={() => insert(t)} className="px-2 h-6 rounded-md bg-[#F1EFEB] font-mono text-[11.5px]">{t}</button>)}
+          {['{{first_name}}', '{{company}}'].map((t) => <button key={t} type="button" onClick={() => insert(t)} className="px-2 h-6 rounded-md bg-[#F1EFEB] font-mono text-[12px]">{t}</button>)}
         </div>
         {sample && c.body.trim() && (
           <div className="rounded-xl border border-[#ECEAE6] bg-[#FBFAF8] p-3 text-[12.5px]">
-            <div className="text-[11.5px] text-[#8A877F] mb-1">Preview for {sample.name}, {sample.company}</div>
+            <div className="text-[12px] text-[#6B6862] mb-1">Preview for {sample.name}, {sample.company}</div>
             <div className="font-semibold mb-1">{personalise(c.subject, sample)}</div>
             <div className="whitespace-pre-wrap text-[#3D3B37]">{personalise(c.body, sample)}</div>
-            <div className="text-[11px] text-[#8A877F] mt-2">Don’t want these emails? Unsubscribe. (Added automatically.)</div>
+            <div className="text-[12px] text-[#6B6862] mt-2">Don’t want these emails? Unsubscribe. (Added automatically.)</div>
           </div>
         )}
         <Field label="Schedule for"><TextInput type="datetime-local" value={scheduleAt} min={`${TODAY}T00:00`} onChange={(e) => setScheduleAt(e.target.value)} /></Field>

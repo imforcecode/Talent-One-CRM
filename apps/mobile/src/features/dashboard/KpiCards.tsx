@@ -42,11 +42,11 @@ const s = StyleSheet.create({
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 6 },
   label: { flex: 1, fontSize: 12.5, fontWeight: '500' },
   badge: { backgroundColor: 'rgba(255,255,255,0.9)', borderRadius: 999, paddingHorizontal: 7, paddingVertical: 2 },
-  badgeText: { fontSize: 10.5, fontWeight: '700' },
+  badgeText: { fontSize: 11, fontWeight: '700' },
   middle: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginTop: 8 },
   value: { fontSize: 26, fontWeight: '700', color: colors.ink, letterSpacing: -0.5 },
   percent: { fontSize: 12.5, fontWeight: '700', color: '#0F766E', marginBottom: 3 },
-  note: { fontSize: 11.5, color: '#57554F', marginTop: 6 },
+  note: { fontSize: 12, color: '#57554F', marginTop: 6 },
   track: { height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.8)', marginTop: 10 },
   fill: { height: 7, borderRadius: 4, backgroundColor: colors.success },
 })

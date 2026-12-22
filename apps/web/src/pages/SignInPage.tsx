@@ -85,21 +85,21 @@ export function SignInPage() {
               <h1 className="mt-3 text-[18px] font-semibold">Approve sign-in</h1>
               <p className="mt-1 text-[13px] text-[#686661]">Open Microsoft Authenticator on your phone and enter this number.</p>
               <div className="mt-4 text-[44px] font-bold tabular-nums tracking-wider" aria-label={`Number ${approvalNumber(step.user.email)}`}>{approvalNumber(step.user.email)}</div>
-              <p className="text-[12px] text-[#8A877F]">{step.user.email}</p>
+              <p className="text-[12px] text-[#6B6862]">{step.user.email}</p>
               <button type="button" onClick={() => approved(step.user)}
                 className="mt-5 w-full h-11 rounded-xl bg-[#141413] text-white text-[14px] font-semibold hover:bg-[#2A2A28]">
                 I've approved it
               </button>
-              <p className="mt-2 text-[11px] text-[#9C9991]">Demo: Microsoft's approval is simulated until the company's Microsoft 365 is connected.</p>
+              <p className="mt-2 text-[12px] text-[#6B6862]">Demo: Microsoft's approval is simulated until the company's Microsoft 365 is connected.</p>
             </div>
           )}
         </div>
 
-        <div className="mt-5 flex gap-2 text-[11.5px] leading-relaxed text-[#8A877F]">
+        <div className="mt-5 flex gap-2 text-[12px] leading-relaxed text-[#6B6862]">
           <Lock size={13} className="shrink-0 mt-0.5" />
           <p>{SIGN_IN_FINE_PRINT}</p>
         </div>
-        <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-[#8A877F]"><ShieldCheck size={13} /> Personal information is handled under POPIA.</p>
+        <p className="mt-2 flex items-center gap-1.5 text-[12px] text-[#6B6862]"><ShieldCheck size={13} /> Personal information is handled under POPIA.</p>
       </div>
     </div>
   )

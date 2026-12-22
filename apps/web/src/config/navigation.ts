@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   House, Users, Briefcase, Heart, Mail, Calendar, Video, Phone, Sparkles,
-  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings, Radar, FileSignature, ShieldAlert, LifeBuoy, PhoneCall,
+  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Radar, FileSignature, ShieldAlert, LifeBuoy, PhoneCall,
 } from 'lucide-react'
 
 import type { Role } from '@shared/types'
@@ -44,7 +44,6 @@ const PAGES = {
   security: { path: '/security', label: 'Security', icon: ShieldAlert },
   tickets: { path: '/tickets', label: 'Tickets', icon: LifeBuoy },
   support: { path: '/support', label: 'Help & support', icon: LifeBuoy },
-  settings: { path: '/settings', label: 'Settings', icon: Settings },
 } satisfies Record<string, NavItem>
 
 const P = PAGES
@@ -95,13 +94,13 @@ export const NAV_SECTIONS_BY_ROLE: Record<Role, NavSection[]> = {
 }
 
 /** Pages pinned to the bottom of the menu, when the role has them. */
-export const NAV_FOOTER: NavItem[] = [P.support, P.settings]
+export const NAV_FOOTER: NavItem[] = [P.support]
 
 // Which pages each department can open, in menu order.
 export const NAV_BY_ROLE: Record<Role, NavItem[]> = Object.fromEntries(
   (Object.keys(NAV_SECTIONS_BY_ROLE) as Role[]).map((role) => [
     role,
-    [...NAV_SECTIONS_BY_ROLE[role].flatMap((sec) => sec.items), ...(role === 'it_admin' ? [P.settings] : [P.support])],
+    [...NAV_SECTIONS_BY_ROLE[role].flatMap((sec) => sec.items), ...(role === 'it_admin' ? [] : [P.support])],
   ]),
 ) as Record<Role, NavItem[]>
 

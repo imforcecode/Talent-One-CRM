@@ -25,7 +25,7 @@ export function LeadSpotter({ toggle, limit = 6 }: { toggle?: ReactNode; limit?:
       <CardHeader title="Lead spotter" icon={<Target size={15} className="text-[#4F46E5]" />} action={toggle} />
       <div className="px-5 pb-5">
         <p className="text-[12.5px] text-[#686661] mb-3">Search your leads and handoffs from HR and managers. It shows the phone number first, and drafts an email when there is none.</p>
-        {!enabled ? <p className="text-[13px] text-[#8A877F]">Turned off.</p> : <>
+        {!enabled ? <p className="text-[13px] text-[#6B6862]">Turned off.</p> : <>
           <SearchInput value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. logistics, Naledi, Durban" aria-label="Search leads" />
           {hits.length === 0 ? (
             <p className="text-[13px] text-[#686661] rounded-xl bg-[#FBFAF8] p-4 mt-3">No open leads match.</p>

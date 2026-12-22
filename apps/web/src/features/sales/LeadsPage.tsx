@@ -18,20 +18,23 @@ import { Button, Card } from '../../components/ui'
 import { CompanyTile, HotBadge, NextStep, OwnerAvatar, StagePill } from './bits'
 import { NewLeadDialog } from './NewLeadDialog'
 import { ImportLeadsDialog } from './ImportLeadsDialog'
-import { newId, nowStamp } from '../../lib/id'
+import { useListParam, useRememberList } from '../../lib/listParams'
+import { useMoveLead } from './useMoveLead'
 
 type Layout = 'table' | 'board'
 
 export function LeadsPage() {
   const user = useUser()
-  const { state, dispatch } = useRecruitment()
+  const { state } = useRecruitment()
   const toast = useToast()
   const navigate = useNavigate()
   const [params, setParams] = useSearchParams()
   const views = leadViewsFor(user.role)
   const view: LeadView = views.find((v) => v === params.get('view')) ?? views[0]!
   const canEdit = can(user.role, 'leads.edit')
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useListParam<string>('q', '')
+  useRememberList()
+  const { move, dialog: moveDialog } = useMoveLead()
   const [layout, setLayout] = useState<Layout>('table')
   const [importing, setImporting] = useState(false)
   const canAdd = can(user.role, 'leads.add')
@@ -40,7 +43,7 @@ export function LeadsPage() {
   const list = filterLeads(state.leads, { view, query, me: state.userId, meName: user.name, today: TODAY })
   const s = pipelineSummary(state, state.userId, TODAY)
 
-  const setView = (v: LeadView) => setParams(v === views[0] ? {} : { view: v })
+  const setView = (v: LeadView) => setParams((p) => { if (v === views[0]) p.delete('view'); else p.set('view', v); return p })
 
   function exportCsv() {
     const blob = new Blob([leadsToCsv(list)], { type: 'text/csv' })
@@ -52,19 +55,13 @@ export function LeadsPage() {
     toast(`Exported ${list.length} ${list.length === 1 ? 'lead' : 'leads'}`)
   }
 
-  function move(lead: Lead, stage: LeadStage) {
-    if (lead.stage === stage) return
-    dispatch({ type: 'moveLead', leadId: lead.id, stage, at: nowStamp(), byName: user.name, clientId: newId('cl'), taskId: newId('t') })
-    toast(stage === 'won' ? `${lead.company} won. Added to Clients, with a hand-over task for Recruitment` : `${lead.company} moved to ${LEAD_STAGES.find((x) => x.id === stage)!.label}`)
-  }
-
   return (
     <div className="max-w-375 mx-auto">
       <PageHeader title="Leads" subtitle={canEdit ? `${s.openCount} open · ${randCompact(s.weighted)} weighted pipeline this quarter` : 'Companies you handed to Sales, and how they are doing. Sales owns them now.'}
         actions={<>
           {canAdd && <Button onClick={() => setImporting(true)}><Upload size={15} /> Import</Button>}
           <Button onClick={exportCsv} disabled={list.length === 0}><Download size={15} /> Export</Button>
-          {canAdd && <Button variant="primary" onClick={() => setParams({ ...Object.fromEntries(params), add: '1' })}><Plus size={15} /> New lead</Button>}
+          {canAdd && <Button variant="primary" onClick={() => setParams((p) => { p.set('add', '1'); return p })}><Plus size={15} /> New lead</Button>}
         </>} />
 
       {canEdit ? (
@@ -104,7 +101,8 @@ export function LeadsPage() {
         )}
       </Card>
 
-      {adding && <NewLeadDialog onClose={() => setParams(view === views[0] ? {} : { view })} onAdded={(id) => navigate(`/leads/${id}`)} />}
+      {adding && <NewLeadDialog onClose={() => setParams((p) => { p.delete('add'); return p })} onAdded={(id) => navigate(`/leads/${id}`)} />}
+      {moveDialog}
       {importing && <ImportLeadsDialog onClose={() => setImporting(false)} />}
     </div>
   )
@@ -128,7 +126,7 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
     <Card className="p-4">
       <div className="text-[12px] text-[#686661]">{label}</div>
       <div className="text-[22px] font-bold tracking-tight tabular-nums mt-1">{value}</div>
-      <div className="text-[12px] text-[#8A877F]">{note}</div>
+      <div className="text-[12px] text-[#6B6862]">{note}</div>
     </Card>
   )
 }
@@ -136,7 +134,7 @@ function Stat({ label, value, note }: { label: string; value: string; note: stri
 function LayoutButton({ on, onClick, label, children }: { on: boolean; onClick: () => void; label: string; children: React.ReactNode }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on} aria-label={label} title={label}
-      className={`w-8 h-8 grid place-items-center rounded-lg ${on ? 'bg-white shadow-sm text-[#141413]' : 'text-[#8A877F]'}`}>
+      className={`w-8 h-8 grid place-items-center rounded-lg ${on ? 'bg-white shadow-sm text-[#141413]' : 'text-[#6B6862]'}`}>
       {children}
     </button>
   )
@@ -147,7 +145,7 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen: (l: Lead) => void
     <>
       <table className="hidden md:table w-full text-[13px]">
         <thead>
-          <tr className="text-left text-[11.5px] text-[#8A877F] border-b border-[#ECEAE6]">
+          <tr className="text-left text-[12px] text-[#6B6862] border-b border-[#ECEAE6]">
             <th className="font-medium px-5 py-2.5">Company</th>
             <th className="font-medium">Stage</th>
             <th className="font-medium text-right pr-6">Value</th>
@@ -165,7 +163,7 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen: (l: Lead) => void
                   <div className="min-w-0">
                     <Link to={`/leads/${l.id}`} onClick={(e) => e.stopPropagation()} className="font-semibold hover:underline">{l.company}</Link>
                     {l.hot && <span className="ml-2"><HotBadge /></span>}
-                    <div className="text-[12px] text-[#8A877F]">{l.sector} · {l.city}</div>
+                    <div className="text-[12px] text-[#6B6862]">{l.sector} · {l.city}</div>
                   </div>
                 </div>
               </td>
@@ -185,7 +183,7 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen: (l: Lead) => void
               <CompanyTile name={l.company} size={36} />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2"><span className="font-semibold text-[13.5px] truncate">{l.company}</span>{l.hot && <Flame size={13} className="text-[#C2410C] shrink-0" />}</div>
-                <div className="text-[12px] text-[#8A877F] mb-1">{rand(l.value)} · {l.roles}</div>
+                <div className="text-[12px] text-[#6B6862] mb-1">{rand(l.value)} · {l.roles}</div>
                 <NextStep lead={l} />
               </div>
               <StagePill stage={l.stage} />
@@ -219,8 +217,8 @@ function LeadBoard({ leads, onMove, closed }: { leads: Lead[]; onMove?: (l: Lead
               }}
               className={`w-64 shrink-0 rounded-2xl p-2.5 ${over === stage.id ? 'bg-[#EEF2FF]' : 'bg-[#F7F6F3]'}`}>
               <div className="flex items-center justify-between px-1.5 pb-2">
-                <span className="text-[12.5px] font-semibold">{stage.label} <span className="text-[#8A877F] font-medium">{col.length}</span></span>
-                <span className="text-[11.5px] text-[#8A877F] tabular-nums">{randCompact(total)}</span>
+                <span className="text-[12.5px] font-semibold">{stage.label} <span className="text-[#6B6862] font-medium">{col.length}</span></span>
+                <span className="text-[12px] text-[#6B6862] tabular-nums">{randCompact(total)}</span>
               </div>
               <div className="space-y-2 min-h-16">
                 {col.map((l) => (

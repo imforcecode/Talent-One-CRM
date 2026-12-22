@@ -42,8 +42,8 @@ export function TextInput({ type = 'text', onChange, maxLength, ...props }: Inpu
 export function SearchInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return (
     <label className="flex items-center gap-2 h-10 px-3 rounded-xl border border-[#E3E0DA] bg-white text-[13px] focus-within:border-[#4F46E5]">
-      <Search size={16} className="text-[#9C9991] shrink-0" />
-      <input maxLength={LIMITS.search} {...props} className="flex-1 min-w-0 bg-transparent outline-none placeholder:text-[#9C9991]" />
+      <Search size={16} className="text-[#6B6862] shrink-0" />
+      <input maxLength={LIMITS.search} {...props} className="flex-1 min-w-0 bg-transparent outline-none placeholder:text-[#716E67]" />
     </label>
   )
 }

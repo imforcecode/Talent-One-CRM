@@ -45,7 +45,7 @@ export function TasksCard() {
       <div className="px-3 pb-3">
         {taskGroups(state.tasks, TODAY).map((g) => (
           <div key={g.label} className="mt-2">
-            <div className={`px-2 text-[11px] font-semibold uppercase tracking-wide ${g.label === 'Overdue' ? 'text-[#B91C1C]' : 'text-[#8A877F]'}`}>{g.label}</div>
+            <div className={`px-2 text-[12px] font-semibold uppercase tracking-wide ${g.label === 'Overdue' ? 'text-[#B91C1C]' : 'text-[#6B6862]'}`}>{g.label}</div>
             <ul>{g.tasks.map((t) => <TaskRow key={t.id} task={t} onToggle={() => dispatch({ type: 'toggleTask', taskId: t.id })} />)}</ul>
           </div>
         ))}
@@ -62,9 +62,9 @@ function TaskRow({ task: t, onToggle }: { task: Task; onToggle: () => void }) {
         {t.done && <Check size={12} strokeWidth={3} />}
       </button>
       <div className="flex-1 min-w-0">
-        <div className={`text-[13px] ${t.done ? 'line-through text-[#8A877F]' : ''}`}>{t.title}</div>
+        <div className={`text-[13px] ${t.done ? 'line-through text-[#6B6862]' : ''}`}>{t.title}</div>
         <div className="flex flex-wrap items-center gap-1.5 mt-1">
-          <span className="text-[11px] text-[#8A877F]">{relativeDay(t.due, TODAY)}</span>
+          <span className="text-[12px] text-[#6B6862]">{relativeDay(t.due, TODAY)}</span>
           {t.priority === 'High' && !t.done && <Pill tone="amber">High</Pill>}
           <LinkChips links={t.links} />
         </div>

@@ -131,11 +131,11 @@ const s = StyleSheet.create({
   navBtn: { width: 34, height: 34, borderRadius: 10, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   strip: { flexDirection: 'row', gap: 4, marginVertical: 14 },
   day: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 12 },
-  dayName: { fontSize: 11, color: colors.textMuted },
+  dayName: { fontSize: 12, color: colors.textMuted },
   dayNum: { fontSize: 16, fontWeight: '700', color: colors.text, marginTop: 2 },
   dot: { width: 4, height: 4, borderRadius: 2, marginTop: 4 },
   input: { flex: 1, height: 44, borderRadius: 12, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, paddingHorizontal: 12, fontSize: 14, color: colors.ink },
   add: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
-  group: { fontSize: 11, fontWeight: '700', letterSpacing: 0.5, color: colors.textFaint, marginBottom: 6 },
+  group: { fontSize: 12, fontWeight: '700', letterSpacing: 0.5, color: colors.textFaint, marginBottom: 6 },
   check: { width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: '#C9C5BD', alignItems: 'center', justifyContent: 'center', marginTop: 1 },
 })

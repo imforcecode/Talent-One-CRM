@@ -69,7 +69,7 @@ export function SignatureEditor() {
           <span className="text-[12.5px] font-semibold flex items-center gap-1.5"><Link2 size={14} /> Links</span>
           <button type="button" onClick={() => setLinks([...sig.signatureLinks, { label: '', url: '' }])} className="text-[12.5px] font-semibold text-[#4F46E5] flex items-center gap-1"><Plus size={13} /> Add link</button>
         </div>
-        {sig.signatureLinks.length === 0 && <p className="text-[12px] text-[#8A877F]">For example your LinkedIn profile, the company website or a booking page.</p>}
+        {sig.signatureLinks.length === 0 && <p className="text-[12px] text-[#6B6862]">For example your LinkedIn profile, the company website or a booking page.</p>}
         <ul className="space-y-2">
           {sig.signatureLinks.map((l, i) => (
             <li key={i} className="flex gap-2">
@@ -84,7 +84,7 @@ export function SignatureEditor() {
                 }}
                 placeholder="Paste a web address" aria-label={`Link ${i + 1} address`} className={`${input} flex-1`} />
               <button type="button" onClick={() => setLinks(sig.signatureLinks.filter((_, j) => j !== i))} aria-label={`Remove link ${i + 1}`}
-                className="w-9 h-9 grid place-items-center rounded-lg text-[#8A877F] hover:bg-[#F1EFEB]"><Trash2 size={14} /></button>
+                className="w-9 h-9 grid place-items-center rounded-lg text-[#6B6862] hover:bg-[#F1EFEB]"><Trash2 size={14} /></button>
             </li>
           ))}
         </ul>
@@ -97,7 +97,7 @@ export function SignatureEditor() {
           <button type="button" onClick={() => file.current?.click()} className="text-[12.5px] font-semibold text-[#4F46E5] flex items-center gap-1"><Plus size={13} /> Upload picture</button>
           <input ref={file} type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden onChange={(e) => addFiles(e.target.files)} aria-label="Upload a signature picture" />
         </div>
-        {sig.signatureImages.length === 0 && <p className="text-[12px] text-[#8A877F]">A company logo, your photo or a badge. PNG, JPG, GIF or WebP, under 1 MB.</p>}
+        {sig.signatureImages.length === 0 && <p className="text-[12px] text-[#6B6862]">A company logo, your photo or a badge. PNG, JPG, GIF or WebP, under 1 MB.</p>}
         {error && <p role="alert" className="text-[12px] text-[#B91C1C] mb-2">{error}</p>}
         <ul className="space-y-2">
           {sig.signatureImages.map((img) => (
@@ -105,7 +105,7 @@ export function SignatureEditor() {
               <div className="w-20 h-12 grid place-items-center bg-[#FBFAF8] rounded-lg overflow-hidden"><img src={img.src} alt="" className="max-h-12 max-w-20 object-contain" /></div>
               <div className="flex-1 min-w-48 space-y-1.5">
                 <div className="text-[12.5px] font-medium truncate">{img.name}</div>
-                <label className="flex items-center gap-2 text-[11.5px] text-[#686661]">
+                <label className="flex items-center gap-2 text-[12px] text-[#686661]">
                   Size
                   <input type="range" min={24} max={120} step={4} value={img.height} aria-label={`${img.name} size`}
                     onChange={(e) => setImages(sig.signatureImages.map((x) => x.id === img.id ? { ...x, height: Number(e.target.value) } : x))} className="flex-1 accent-[#4F46E5]" />
@@ -115,7 +115,7 @@ export function SignatureEditor() {
                   placeholder="Link when clicked (optional)" aria-label={`${img.name} link`} className={`${input} w-full h-8`} />
               </div>
               <button type="button" onClick={() => setImages(sig.signatureImages.filter((x) => x.id !== img.id))} aria-label={`Remove ${img.name}`}
-                className="w-9 h-9 grid place-items-center rounded-lg text-[#8A877F] hover:bg-[#F1EFEB]"><Trash2 size={14} /></button>
+                className="w-9 h-9 grid place-items-center rounded-lg text-[#6B6862] hover:bg-[#F1EFEB]"><Trash2 size={14} /></button>
             </li>
           ))}
         </ul>

@@ -63,7 +63,7 @@ export function Compose({ initial, draftId, title, onDone }: {
     <Card className="min-w-0 flex flex-col">
       <div className="flex items-center gap-2 px-5 py-3 border-b border-[#ECEAE6]">
         <h2 className="text-[14px] font-semibold mr-auto truncate">{title}</h2>
-        {draftId && !changed && <span className="text-[11.5px] text-[#8A877F]">Saved</span>}
+        {draftId && !changed && <span className="text-[12px] text-[#6B6862]">Saved</span>}
         <button type="button" onClick={close} aria-label="Close and keep in Drafts" title="Close and keep in Drafts"
           className="w-8 h-8 grid place-items-center rounded-lg text-[#686661] hover:bg-[#F1EFEB]"><X size={16} /></button>
       </div>
@@ -77,7 +77,7 @@ export function Compose({ initial, draftId, title, onDone }: {
         </div>
         {showCc && <RecipientInput label="Cc" value={draft.cc} onChange={(v) => set('cc', v)} contacts={contacts} />}
         <div className="flex items-center gap-2 border-b border-[#ECEAE6] py-1.5">
-          <span className="text-[12.5px] text-[#8A877F] w-10 shrink-0">Subject</span>
+          <span className="text-[12.5px] text-[#6B6862] w-10 shrink-0">Subject</span>
           <input value={draft.subject} maxLength={LIMITS.subject} onChange={(e) => set('subject', e.target.value)} aria-label="Subject" autoFocus={draft.to.length > 0 && !draft.subject}
             className="flex-1 h-8 outline-none text-[13.5px] font-medium bg-transparent" />
         </div>
@@ -91,7 +91,7 @@ export function Compose({ initial, draftId, title, onDone }: {
 
       {!!draft.signatureImages?.length && (
         <div className="px-5 pb-3">
-          <div className="text-[11px] text-[#8A877F] mb-1.5">Signature pictures</div>
+          <div className="text-[12px] text-[#6B6862] mb-1.5">Signature pictures</div>
           <SignatureImages images={draft.signatureImages} onRemove={(id) => set('signatureImages', draft.signatureImages!.filter((x) => x.id !== id))} />
         </div>
       )}
@@ -100,7 +100,7 @@ export function Compose({ initial, draftId, title, onDone }: {
         <ul className="px-5 pb-3 flex flex-wrap gap-2">
           {draft.attachments.map((a) => (
             <li key={a.name} className="inline-flex items-center gap-2 h-8 pl-3 pr-1 rounded-lg border border-[#E3E0DA] text-[12.5px]">
-              <Paperclip size={13} className="text-[#8A877F]" /> {a.name} <span className="text-[#8A877F]">{fileSize(a.size)}</span>
+              <Paperclip size={13} className="text-[#6B6862]" /> {a.name} <span className="text-[#6B6862]">{fileSize(a.size)}</span>
               <button type="button" aria-label={`Remove ${a.name}`} onClick={() => set('attachments', draft.attachments.filter((x) => x !== a))}
                 className="w-6 h-6 grid place-items-center rounded-md hover:bg-[#F1EFEB]"><X size={12} /></button>
             </li>

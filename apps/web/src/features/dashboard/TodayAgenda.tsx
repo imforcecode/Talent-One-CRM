@@ -9,6 +9,7 @@ export function TodayAgenda({ items }: { items: AgendaItem[] }) {
   return (
     <Card>
       <CardHeader title="Today" action={<Link to="/calendar" className="text-[12px] text-[#1D4ED8] font-medium">Open calendar</Link>} />
+      {items.length === 0 && <p className="px-5 pb-5 text-[13px] text-[#686661]">Nothing in your calendar today.</p>}
       <ul className="px-3 pb-3 space-y-0.5">
         {items.map((a) => {
           const Icon = ICONS[a.kind]
@@ -18,7 +19,7 @@ export function TodayAgenda({ items }: { items: AgendaItem[] }) {
               <span className="w-8 h-8 rounded-lg bg-[#F5F3EF] grid place-items-center text-[#57554F] shrink-0"><Icon size={16} /></span>
               <div className="flex-1 min-w-0">
                 <div className="text-[13px] font-semibold truncate">{a.title}</div>
-                <div className="text-[11.5px] text-[#8A877F] truncate">{a.with}{a.where ? ` · ${a.where}` : ''}</div>
+                <div className="text-[12px] text-[#6B6862] truncate">{a.with}{a.where ? ` · ${a.where}` : ''}</div>
               </div>
               {a.status && <Pill tone={a.status.tone}>{a.status.label}</Pill>}
             </li>

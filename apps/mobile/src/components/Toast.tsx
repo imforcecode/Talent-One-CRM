@@ -3,8 +3,10 @@ import { Animated, StyleSheet, Text } from 'react-native'
 import { Feather } from '@expo/vector-icons'
 import { colors } from '@shared/theme'
 
+type ToastTone = 'done' | 'warn'
+
 /** Short confirmation shown near the bottom of the screen. Clear `message` to hide it. */
-export function Toast({ message, onHide }: { message: string | null; onHide: () => void }) {
+export function Toast({ message, tone = 'done', onHide }: { message: string | null; tone?: ToastTone; onHide: () => void }) {
   const opacity = useRef(new Animated.Value(0)).current
 
   useEffect(() => {
@@ -12,29 +14,30 @@ export function Toast({ message, onHide }: { message: string | null; onHide: () 
     Animated.timing(opacity, { toValue: 1, duration: 150, useNativeDriver: true }).start()
     const t = setTimeout(() => {
       Animated.timing(opacity, { toValue: 0, duration: 200, useNativeDriver: true }).start(onHide)
-    }, 2400)
+    }, tone === 'warn' ? 6000 : 3000)
     return () => clearTimeout(t)
-  }, [message, onHide, opacity])
+  }, [message, tone, onHide, opacity])
 
   if (!message) return null
   return (
     <Animated.View style={[styles.toast, { opacity }]} accessibilityLiveRegion="polite" pointerEvents="none">
-      <Feather name="check" size={15} color="#fff" />
+      <Feather name={tone === 'warn' ? 'alert-circle' : 'check'} size={15} color={tone === 'warn' ? '#FBBF24' : '#fff'} />
       <Text style={styles.text}>{message}</Text>
     </Animated.View>
   )
 }
 
-const ToastContext = createContext<(message: string) => void>(() => {})
+const ToastContext = createContext<(message: string, tone?: ToastTone) => void>(() => {})
 
-/** App-wide toast. Screens call `useToast()('Saved')`. */
+/** App-wide toast. Screens call `useToast()('Saved')`, or pass 'warn' when something could not be done. */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [message, setMessage] = useState<string | null>(null)
-  const hide = useCallback(() => setMessage(null), [])
+  const [toast, setToast] = useState<{ message: string; tone: ToastTone } | null>(null)
+  const show = useCallback((message: string, tone: ToastTone = 'done') => setToast({ message, tone }), [])
+  const hide = useCallback(() => setToast(null), [])
   return (
-    <ToastContext.Provider value={setMessage}>
+    <ToastContext.Provider value={show}>
       {children}
-      <Toast message={message} onHide={hide} />
+      <Toast message={toast?.message ?? null} tone={toast?.tone} onHide={hide} />
     </ToastContext.Provider>
   )
 }

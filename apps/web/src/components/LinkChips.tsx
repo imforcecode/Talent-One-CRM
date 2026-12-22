@@ -22,7 +22,7 @@ export function LinkChips({ links }: { links: LinkRef[] }) {
         const Icon = ICON[l.kind]
         return (
         <Link key={`${l.kind}-${l.id}`} to={`${PATH[l.kind]}/${l.id}`}
-          className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-[#F1EFEB] text-[11.5px] font-medium text-[#3D3B37] hover:bg-[#E9E6E0]">
+          className="inline-flex items-center gap-1 h-6 px-2 rounded-md bg-[#F1EFEB] text-[12px] font-medium text-[#3D3B37] hover:bg-[#E9E6E0]">
           <Icon size={12} />
           {linkLabel(state, l)}
         </Link>

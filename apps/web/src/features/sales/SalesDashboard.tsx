@@ -98,11 +98,11 @@ export function SalesTeamCard({ me }: { me: string }) {
       <ul className="px-3 pb-3">
         {rows.map((r) => (
           <li key={r.rep.id} className={`flex items-center gap-3 px-2 py-2 rounded-xl ${r.rep.id === me ? 'bg-[#EEF4FF]' : ''}`}>
-            <span className="w-5 text-[12px] font-semibold text-[#8A877F]">{r.rank}</span>
+            <span className="w-5 text-[12px] font-semibold text-[#6B6862]">{r.rank}</span>
             <Avatar initials={r.rep.initials} color={r.rep.color} size={30} />
             <div className="flex-1 min-w-0">
               <div className="text-[13px] font-semibold">{r.rep.name}{r.rep.id === me && <span className="text-[#1D4ED8] font-medium"> · you</span>}</div>
-              <div className="text-[11.5px] text-[#8A877F]">{r.won} won · {r.calls} calls</div>
+              <div className="text-[12px] text-[#6B6862]">{r.won} won · {r.calls} calls</div>
             </div>
             <Pill tone={r.goalPct >= 60 ? 'green' : 'neutral'}>{randShort(r.wonValue)}</Pill>
           </li>

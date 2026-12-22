@@ -4,13 +4,14 @@
 // reducer applies the server's answer.
 
 import { APPLICATIONS, CANDIDATES, JOBS, STAGES } from './recruitment-data'
-import { CALLS, EVENTS, INTERVIEWS, MESSAGES, TASKS, blankScorecard } from './comms-data'
+import { CALLS, EVENTS, INTERVIEWS, MESSAGES, TASKS, TODAY, blankScorecard } from './comms-data'
 import { initialHelpersOn, type HelperId } from './insights'
 import { ME, SIGNATURE, senderName, type DraftInput, type SignatureParts } from './mail'
 import type { NotifyKind } from './notifications'
 import { findContact, formatNumber, phoneBook, type CallResult } from './dialler'
 import { can } from './permissions'
 import { LIMITS, cleanText, isEmail, phoneChars } from './limits'
+import { searchItems } from './text-match'
 import { CAMPAIGNS, CLIENTS, LEADS, SALES_CALLS, SALES_EVENTS, SALES_ME, SALES_MESSAGES, SALES_SIGNATURE, SALES_TASKS } from './sales-data'
 import { isJobAction, jobsReducer, type JobAction } from './jobs'
 import { isScoutAction, scoutReducer, type ScoutAction } from './scout'
@@ -211,12 +212,21 @@ export interface NewCandidate {
   skills: string[]
 }
 
+/** What a recruiter can correct on a candidate's profile. */
+export interface CandidateDetails extends NewCandidate {
+  notice: string
+  expectedSalary: string
+}
+
 export type RecruitmentAction =
   | { type: 'moveApplication'; applicationId: string; stage: StageId }
   | { type: 'toggleFavourite'; applicationId: string }
   | { type: 'addToJob'; candidateId: string; jobId: string }
   | { type: 'removeApplication'; applicationId: string }
   | { type: 'addCandidate'; candidate: NewCandidate; id: string; by: Role }
+  | { type: 'updateCandidate'; candidateId: string; details: CandidateDetails; by: Role }
+  | { type: 'attachCv'; candidateId: string; fileName: string; size: number; by: Role }
+  | { type: 'recordConsent'; candidateId: string; by: Role }
   | { type: 'setCandidateStatus'; candidateId: string; status: CandidateStatus }
   | { type: 'setUnread'; messageId: string; unread: boolean }
   | { type: 'toggleFlag'; messageId: string }
@@ -319,6 +329,7 @@ function withCompanyLog(before: RecruitmentState, after: RecruitmentState, callI
 function recordPersonal(state: RecruitmentState, action: OwnAction): RecruitmentState {
   switch (action.type) {
     case 'moveApplication':
+      if (moveBlock(state, action.applicationId, action.stage)) return state
       return {
         ...state,
         applications: state.applications.map((a) => (a.id === action.applicationId ? { ...a, stage: action.stage } : a)),
@@ -345,36 +356,53 @@ function recordPersonal(state: RecruitmentState, action: OwnAction): Recruitment
       return { ...state, applications: state.applications.filter((a) => a.id !== action.applicationId) }
     case 'addCandidate': {
       if (!can(action.by, 'candidates.add')) return state
-      const raw = action.candidate
-      const c: NewCandidate = {
-        name: cleanText(raw.name, LIMITS.name), headline: cleanText(raw.headline, LIMITS.short), location: cleanText(raw.location, LIMITS.short),
-        email: isEmail(raw.email.trim()) ? raw.email.trim() : '', phone: phoneChars(raw.phone),
-        skills: raw.skills.slice(0, 30).map((s) => cleanText(s, 40).trim()).filter(Boolean),
-      }
-      if (!c.name.trim()) return state
+      const c = safeCandidate(action.candidate)
+      if (!c.name || emailTaken(state, c.email)) return state
       const candidate: Candidate = {
         id: action.id,
-        name: c.name.trim(),
+        name: c.name,
         initials: initialsOf(c.name),
         color: AVATAR_COLOURS[state.candidates.length % AVATAR_COLOURS.length]!,
-        headline: c.headline.trim(),
-        location: c.location.trim(),
+        headline: c.headline,
+        location: c.location,
         skills: c.skills,
         yearsExperience: 0,
         fit: {},
         why: {},
-        phone: c.phone.trim(),
-        email: c.email.trim(),
+        phone: c.phone,
+        email: c.email,
         status: 'Available',
         notice: 'Unknown',
         expectedSalary: 'Not captured',
-        consentUntil: 'Consent request sent',
-        cvFile: 'No CV yet',
+        consentUntil: CONSENT_PENDING,
+        cvFile: NO_CV,
         updated: 'Just now',
         history: [],
         activity: [{ id: 'new', text: 'Added manually', when: 'Just now' }],
       }
       return { ...state, candidates: [candidate, ...state.candidates] }
+    }
+    case 'updateCandidate': {
+      if (!can(action.by, 'candidates.add')) return state
+      const d = safeCandidate(action.details)
+      if (!d.name || !d.email || emailTaken(state, d.email, action.candidateId)) return state
+      return patchCandidate(state, action.candidateId, 'Details updated', () => ({
+        ...d, initials: initialsOf(d.name),
+        notice: cleanText(action.details.notice, LIMITS.short).trim() || 'Unknown',
+        expectedSalary: cleanText(action.details.expectedSalary, LIMITS.short).trim() || 'Not captured',
+      }))
+    }
+    case 'attachCv': {
+      if (!can(action.by, 'candidates.add') || cvProblem(action.fileName, action.size)) return state
+      const cvFile = cleanText(action.fileName, LIMITS.short)
+      return patchCandidate(state, action.candidateId, `CV added: ${cvFile}`, () => ({ cvFile }))
+    }
+    case 'recordConsent': {
+      if (!can(action.by, 'candidates.add')) return state
+      const c = state.candidates.find((x) => x.id === action.candidateId)
+      if (!c || hasConsent(c)) return state
+      const next = patchCandidate(state, c.id, 'POPIA consent recorded', () => ({ consentUntil: monthYear(addDays(TODAY, 365)) }))
+      return { ...next, applications: next.applications.map((a) => (a.candidateId === c.id && a.next === CONSENT_NEXT ? { ...a, next: 'Send to client' } : a)) }
     }
     case 'setCandidateStatus':
       return {
@@ -484,9 +512,11 @@ function recordPersonal(state: RecruitmentState, action: OwnAction): Recruitment
       let applications = state.applications
       if (app) {
         if (action.recommendation === 'Advance') {
+          // Without consent they stay at Interview until it's recorded.
+          const blocked = moveBlock(state, app.id, 'submitted')
           applications = patch(applications, app.id, {
-            stage: stageIndex(app.stage) < stageIndex('submitted') ? 'submitted' : app.stage,
-            next: 'Send to client',
+            stage: !blocked && stageIndex(app.stage) < stageIndex('submitted') ? 'submitted' : app.stage,
+            next: blocked ? CONSENT_NEXT : 'Send to client',
           })
         } else {
           applications = patch(applications, app.id, { next: action.recommendation === 'Hold' ? 'On hold after interview' : 'Not progressing' })
@@ -559,6 +589,61 @@ function patch<T extends { id: string }>(list: T[], id: string, changes: Partial
   return list.map((x) => (x.id === id ? { ...x, ...changes } : x))
 }
 
+function patchCandidate(state: RecruitmentState, id: string, what: string, fn: (c: Candidate) => Partial<Candidate>): RecruitmentState {
+  return {
+    ...state,
+    candidates: state.candidates.map((c) => (c.id === id
+      ? { ...c, ...fn(c), updated: 'Just now', activity: [{ id: `a-${c.activity.length}-${what}`, text: what, when: 'Just now' }, ...c.activity] } : c)),
+  }
+}
+
+function safeCandidate(raw: NewCandidate): NewCandidate {
+  return {
+    name: cleanText(raw.name, LIMITS.name).trim(), headline: cleanText(raw.headline, LIMITS.short).trim(), location: cleanText(raw.location, LIMITS.short).trim(),
+    email: isEmail(raw.email.trim()) ? raw.email.trim() : '', phone: phoneChars(raw.phone).trim(),
+    skills: raw.skills.slice(0, 30).map((s) => cleanText(s, 40).trim()).filter(Boolean),
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Candidate rules: consent, duplicates and CV files
+
+const CONSENT_PENDING = 'Consent request sent'
+const CONSENT_NEXT = 'Get POPIA consent first'
+export const NO_CV = 'No CV yet'
+
+/** Whether the candidate has given POPIA consent to share their details with clients. */
+export const hasConsent = (c: Candidate): boolean => c.consentUntil !== CONSENT_PENDING
+
+/** Why an application can't move to a stage, or null when it can. */
+export function moveBlock(state: RecruitmentState, applicationId: string, stage: StageId): string | null {
+  if (stage !== 'submitted' && stage !== 'placed') return null
+  const app = state.applications.find((a) => a.id === applicationId)
+  const c = app && state.candidates.find((x) => x.id === app.candidateId)
+  if (!c || hasConsent(c)) return null
+  return `${c.name} hasn't given POPIA consent yet, so they can't go to a client. Record their consent on their profile first.`
+}
+
+/** The candidate already using this email address, if any. */
+export function emailTaken(state: RecruitmentState, email: string, exceptId?: string): Candidate | undefined {
+  const e = email.trim().toLowerCase()
+  return e ? state.candidates.find((c) => c.id !== exceptId && c.email.toLowerCase() === e) : undefined
+}
+
+/** "PLC, welding" → ["PLC", "welding"] */
+export const splitSkills = (v: string) => v.split(',').map((s) => s.trim()).filter(Boolean)
+
+export const CV_TYPES = ['.pdf', '.doc', '.docx']
+export const CV_MAX_BYTES = 10 * 1024 * 1024
+
+/** Why a file can't be used as a CV, or null when it can. */
+export function cvProblem(fileName: string, size: number): string | null {
+  if (!CV_TYPES.some((t) => fileName.toLowerCase().endsWith(t))) return 'Choose a PDF or Word file.'
+  if (size > CV_MAX_BYTES) return 'That file is over 10 MB. Choose a smaller one.'
+  if (size === 0) return 'That file is empty.'
+  return null
+}
+
 function stageIndex(id: StageId): number {
   return STAGES.findIndex((s) => s.id === id)
 }
@@ -587,12 +672,8 @@ export function filterCandidates(
   candidates: Candidate[],
   { query = '', status }: { query?: string; status?: CandidateStatus | 'All' },
 ): Candidate[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  return candidates.filter((c) => {
-    if (status && status !== 'All' && c.status !== status) return false
-    const haystack = [c.name, c.headline, c.location, c.email, ...c.skills].join(' ').toLowerCase()
-    return words.every((w) => haystack.includes(w))
-  })
+  const inStatus = candidates.filter((c) => !status || status === 'All' || c.status === status)
+  return searchItems(inStatus, query, (c) => [c.name, c.headline, c.location, c.email, ...c.skills])
 }
 
 /** Whether a candidate meets each of a job's requirements, judged from their skills and headline. */
@@ -682,6 +763,12 @@ export function dayLabel(iso: string): string {
   return `${DAY_NAMES[d.getUTCDay()]} ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`
 }
 
+/** "Dec 2027" */
+function monthYear(iso: string): string {
+  const d = toDate(iso)
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+}
+
 /** "Today", "Tomorrow", "Yesterday", or "Wed 16 Dec". */
 export function relativeDay(iso: string, today: string): string {
   if (iso === today) return 'Today'
@@ -742,6 +829,21 @@ export const EVENT_COLOURS: Record<CalendarEvent['kind'], string> = {
 
 export function eventsOn(state: RecruitmentState, date: string): CalendarEvent[] {
   return state.events.filter((e) => e.date === date).sort((a, b) => a.start.localeCompare(b.start))
+}
+
+/** Calendar entries that overlap a time, so nobody gets double-booked. */
+export function clashesAt(state: RecruitmentState, date: string, start: string, length: number): CalendarEvent[] {
+  if (!date || !/^\d\d:\d\d$/.test(start) || !(length > 0)) return []
+  const end = addMinutes(start, length)
+  return eventsOn(state, date).filter((e) => e.start < end && e.end > start)
+}
+
+/** "Interview · Senior Millwright with Lethabo Molefe, 11:00–12:00" */
+export const clashText = (e: CalendarEvent) => `${e.title}${e.with ? ` with ${e.with}` : ''}, ${e.start}–${e.end}`
+
+/** The first of these start times with nothing in the calendar, or the first one if the day is full. */
+export function firstFreeStart<T extends string>(state: RecruitmentState, date: string, length: number, times: readonly T[]): T {
+  return times.find((t) => clashesAt(state, date, t, length).length === 0) ?? times[0]!
 }
 
 export function taskGroups(tasks: Task[], today: string) {

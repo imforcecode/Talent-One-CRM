@@ -53,7 +53,7 @@ export function SalesLeaderboard() {
               <div className="flex items-center gap-3 md:w-72">
                 <span className="w-5 text-[13px] font-semibold">{r.rank}</span>
                 <Avatar initials={r.rep.initials} color={r.rep.color} />
-                <div><div className="text-[13.5px] font-semibold">{r.rep.name}</div><div className="text-[11.5px] text-[#8A877F]">{r.rep.team}</div></div>
+                <div><div className="text-[13.5px] font-semibold">{r.rep.name}</div><div className="text-[12px] text-[#6B6862]">{r.rep.team}</div></div>
               </div>
               <div className="flex gap-6 text-[12.5px] md:flex-1">
                 <span><b className="tabular-nums">{r.calls}</b> calls</span>
@@ -62,7 +62,7 @@ export function SalesLeaderboard() {
               </div>
               <div className="flex items-center gap-2 md:w-64">
                 <div className="flex-1 h-1.5 rounded-full bg-[#ECEAE6] overflow-hidden"><div className="h-full rounded-full bg-[#10B981]" style={{ width: `${r.goalPct}%` }} /></div>
-                <span className="text-[11.5px] text-[#686661] tabular-nums w-10 text-right">{r.goalPct}%</span>
+                <span className="text-[12px] text-[#686661] tabular-nums w-10 text-right">{r.goalPct}%</span>
               </div>
               <span className="md:w-24 md:text-right text-[13.5px] font-semibold tabular-nums">{randShort(r.wonValue)}</span>
               {manage && (

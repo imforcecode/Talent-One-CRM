@@ -1,8 +1,10 @@
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { Link } from 'react-router'
 import { TODAY } from '@shared/comms-data'
 import { HEALTH_TONE, clientJobs, randCompact } from '@shared/sales'
 import { rand } from '@shared/insights'
+import { searchItems } from '@shared/text-match'
+import { useListParam, useRememberList } from '../../lib/listParams'
 import { addDays, dayLabel } from '@shared/recruitment'
 import type { ClientHealth } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
@@ -16,15 +18,15 @@ type Filter = (typeof FILTERS)[number]
 
 export function ClientsPage() {
   const { state } = useRecruitment()
-  const [filter, setFilter] = useState<Filter>('All')
-  const [query, setQuery] = useState('')
+  const [filter, setFilter] = useListParam<Filter>('show', 'All', FILTERS)
+  const [query, setQuery] = useListParam<string>('q', '')
+  useRememberList()
   const soon = addDays(TODAY, 60)
 
   const list = useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-    return state.clients
+    const shown = state.clients
       .filter((c) => filter === 'All' || (filter === 'Mine' && c.ownerId === state.userId) || (filter === 'Renewing soon' && c.renewal <= soon) || (filter === 'At risk' && c.health !== 'Healthy'))
-      .filter((c) => words.every((w) => [c.company, c.sector, c.city, ...c.contacts.map((p) => p.name)].join(' ').toLowerCase().includes(w)))
+    return searchItems(shown, query, (c) => [c.company, c.sector, c.city, ...c.contacts.map((p) => p.name)])
       .sort((a, b) => b.revenueYtd - a.revenueYtd)
   }, [state.clients, filter, query, soon, state.userId])
 
@@ -49,7 +51,7 @@ export function ClientsPage() {
                     <CompanyTile name={c.company} />
                     <div className="flex-1 min-w-0">
                       <div className="text-[14px] font-semibold">{c.company}</div>
-                      <div className="text-[12px] text-[#8A877F]">{c.sector} · {c.city}</div>
+                      <div className="text-[12px] text-[#6B6862]">{c.sector} · {c.city}</div>
                     </div>
                     <OwnerAvatar ownerId={c.ownerId} />
                   </div>
@@ -60,7 +62,7 @@ export function ClientsPage() {
                   </div>
                   <div className="flex items-center justify-between gap-2 mt-4 text-[12px]">
                     <Pill tone={HEALTH_TONE[c.health as ClientHealth]}>{c.health}</Pill>
-                    <span className={c.renewal <= soon ? 'text-[#B45309] font-medium' : 'text-[#8A877F]'}>Renews {dayLabel(c.renewal)} {c.renewal.slice(0, 4)}</span>
+                    <span className={c.renewal <= soon ? 'text-[#B45309] font-medium' : 'text-[#6B6862]'}>Renews {dayLabel(c.renewal)} {c.renewal.slice(0, 4)}</span>
                   </div>
                   {c.requestedRoles.length > 0 && <div className="mt-3 text-[12px] text-[#57554F]">Asked for: {c.requestedRoles.join('; ')}</div>}
                   <span className="sr-only">{rand(c.revenueYtd)}</span>
@@ -77,7 +79,7 @@ export function ClientsPage() {
 function Mini({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl bg-[#FBFAF8] border border-[#F0EEEA] px-3 py-2">
-      <div className="text-[11px] text-[#8A877F]">{label}</div>
+      <div className="text-[12px] text-[#6B6862]">{label}</div>
       <div className="text-[14px] font-bold tabular-nums">{value}</div>
     </div>
   )

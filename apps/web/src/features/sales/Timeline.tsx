@@ -53,7 +53,7 @@ export function Timeline({ target, activity }: { target: ActivityTarget; activit
                 <span className="w-8 h-8 rounded-full bg-[#F1EFEB] text-[#57554F] grid place-items-center shrink-0"><Icon size={14} /></span>
                 <div className="min-w-0 pt-1">
                   <div className="text-[13px] leading-snug">{a.text}</div>
-                  <div className="text-[11.5px] text-[#8A877F] mt-0.5">{a.by} · {activityWhen(a.at)}</div>
+                  <div className="text-[12px] text-[#6B6862] mt-0.5">{a.by} · {activityWhen(a.at)}</div>
                 </div>
               </li>
             )

@@ -1,8 +1,10 @@
 import { Plus, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import {
-  daySummary, firstName, getAgenda, getKpis, getLeaderboard, getPipelineTrend, greeting, longDate,
+  firstName, getLeaderboard, getPipelineTrend, greeting, longDate,
 } from '@shared/recruiter-dashboard'
+import { agendaToday, daySummary, recruiterKpis } from '@shared/recruiter-day'
+import { useRecruitment } from '../state/recruitment'
 import { useUser } from '../auth/session'
 import { Button } from '../components/ui'
 import { KpiCards } from '../features/dashboard/KpiCards'
@@ -29,6 +31,7 @@ export function Dashboard() {
 function RecruiterDashboard() {
   const currentUser = useUser()
   const navigate = useNavigate()
+  const { state } = useRecruitment()
 
   return (
     <div className="max-w-375 mx-auto space-y-4">
@@ -38,7 +41,7 @@ function RecruiterDashboard() {
             {greeting()}, {firstName(currentUser)}
           </h1>
           <p className="text-[12.5px] md:text-[13px] text-[#686661] mt-0.5">
-            {longDate()} · {daySummary()}
+            {longDate()} · {daySummary(state)}
           </p>
         </div>
         <div className="flex gap-2">
@@ -47,7 +50,7 @@ function RecruiterDashboard() {
         </div>
       </div>
 
-      <KpiCards kpis={getKpis()} />
+      <KpiCards kpis={recruiterKpis(state)} />
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 items-start">
         <div className="xl:col-span-2 space-y-4 min-w-0">
@@ -55,7 +58,7 @@ function RecruiterDashboard() {
           <PipelineSnapshot trend={getPipelineTrend()} />
         </div>
         <div className="space-y-4 min-w-0">
-          <TodayAgenda items={getAgenda()} />
+          <TodayAgenda items={agendaToday(state)} />
           <RepliesToReview />
           <TeamLeaderboard entries={getLeaderboard()} me={currentUser.name} />
         </div>

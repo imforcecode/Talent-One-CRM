@@ -38,7 +38,7 @@ export function CallRecordDialog({ call: c, onClose }: { call: CallLogEntry; onC
         <Button variant="primary" onClick={() => { saveNote(); onClose() }} disabled={note === c.note}>Save note</Button>
       </>}>
       <dl className="grid grid-cols-[100px_1fr] gap-y-1.5 text-[13px]">
-        {rows.map(([k, v]) => <div key={k} className="contents"><dt className="text-[#8A877F]">{k}</dt><dd className="font-medium break-words">{v}</dd></div>)}
+        {rows.map(([k, v]) => <div key={k} className="contents"><dt className="text-[#6B6862]">{k}</dt><dd className="font-medium break-words">{v}</dd></div>)}
       </dl>
 
       <div className="mt-4 rounded-xl border border-[#ECEAE6] p-3 text-[12.5px] flex items-center gap-2.5">
@@ -65,7 +65,7 @@ export function CallRecordDialog({ call: c, onClose }: { call: CallLogEntry; onC
             )
           })}
         </div>
-        {onHold(c) && <p className="text-[11.5px] text-[#92400E] mt-1.5">On hold: this call can't be deleted while it's tagged Keep or Dispute.</p>}
+        {onHold(c) && <p className="text-[12px] text-[#92400E] mt-1.5">On hold: this call can't be deleted while it's tagged Keep or Dispute.</p>}
       </div>
 
       <label className="block mt-4">

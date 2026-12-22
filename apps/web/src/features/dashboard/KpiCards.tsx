@@ -4,7 +4,7 @@ import type { Kpi } from '@shared/types'
 
 function Sparkline({ values }: { values: number[] }) {
   return (
-    <svg width="80" height="32" viewBox="0 0 96 36" aria-hidden className="shrink min-w-0 max-w-[40%]">
+    <svg width="80" height="32" viewBox="0 0 96 36" aria-hidden className="shrink-0 w-14 md:w-20">
       <polyline points={sparklinePoints(values, 96, 36, 3)} fill="none" stroke={colors.trend}
         strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
@@ -23,7 +23,7 @@ export function KpiCards({ kpis }: { kpis: Kpi[] }) {
             <div className="flex items-start justify-between gap-2">
               <span className="text-[13px] md:text-[15px] font-medium" style={{ color: t.fg }}>{k.label}</span>
               {k.badge && (
-                <span className="text-[11px] md:text-[12.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 whitespace-nowrap" style={{ color: t.fg }}>
+                <span className="text-[12px] md:text-[12.5px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 whitespace-nowrap" style={{ color: t.fg }}>
                   {k.badge}
                 </span>
               )}
@@ -32,7 +32,7 @@ export function KpiCards({ kpis }: { kpis: Kpi[] }) {
             <div className="flex items-end justify-between gap-3 mt-2.5">
               <div className="min-w-0">
                 <div className="text-[26px] md:text-[32px] leading-none font-bold tracking-tight text-[#141413]">{k.value}</div>
-                {k.note && <div className="text-[12px] md:text-[14px] text-[#57554F] mt-2.5 whitespace-nowrap">{k.note}</div>}
+                {k.note && <div className="text-[12px] md:text-[14px] text-[#57554F] mt-2.5">{k.note}</div>}
               </div>
               {k.trend && <Sparkline values={k.trend} />}
               {k.progress !== undefined && (
@@ -41,7 +41,7 @@ export function KpiCards({ kpis }: { kpis: Kpi[] }) {
             </div>
 
             {k.progress !== undefined && (
-              <div className="h-2 rounded-full bg-white/80 mt-3" role="progressbar" aria-valuenow={k.progress} aria-valuemin={0} aria-valuemax={100}>
+              <div className="h-2 rounded-full bg-white/80 mt-3" role="progressbar" aria-label={k.label} aria-valuenow={k.progress} aria-valuemin={0} aria-valuemax={100}>
                 <div className="h-2 rounded-full" style={{ width: `${k.progress}%`, background: colors.success }} />
               </div>
             )}

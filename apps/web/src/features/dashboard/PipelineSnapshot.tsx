@@ -90,7 +90,7 @@ export function PipelineSnapshot({ trend, title = 'Pipeline, last 8 weeks', link
               onClick={() => toggle(s.id)}
               aria-pressed={!off}
               className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-[12px] transition-colors ${
-                off ? 'border-[#ECEAE6] text-[#9C9991]' : 'border-[#E2DFDA] text-[#141413] bg-[#FBFAF8]'
+                off ? 'border-[#ECEAE6] text-[#6B6862]' : 'border-[#E2DFDA] text-[#141413] bg-[#FBFAF8]'
               }`}
             >
               <span className="w-3 h-[3px] rounded-full" style={{ background: off ? '#D6D3CD' : s.color }} />
@@ -136,13 +136,13 @@ export function PipelineSnapshot({ trend, title = 'Pipeline, last 8 weeks', link
               {ticks.map((t) => (
                 <g key={t}>
                   <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke="#F0EEEA" />
-                  <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="#9C9991">{t}</text>
+                  <text x={PAD.left - 8} y={y(t)} dy="0.32em" textAnchor="end" fontSize="11" fill="#6B6862">{t}</text>
                 </g>
               ))}
               {/* x-axis labels */}
               {weeks.map((w, i) => (
                 <text key={w} x={x(i)} y={HEIGHT - 8} textAnchor="middle" fontSize="11"
-                  fill={i === active ? '#141413' : '#9C9991'} fontWeight={i === active ? 600 : 400}>
+                  fill={i === active ? '#141413' : '#6B6862'} fontWeight={i === active ? 600 : 400}>
                   {w}
                 </text>
               ))}
@@ -173,7 +173,7 @@ export function PipelineSnapshot({ trend, title = 'Pipeline, last 8 weeks', link
                 className="pointer-events-none absolute top-2 z-10 w-[170px] rounded-xl border border-[#ECEAE6] bg-white px-3 py-2 shadow-[0_6px_20px_rgba(16,24,40,.08)]"
                 style={tipLeft ? { left: x(hover) - 182 } : { left: x(hover) + 12 }}
               >
-                <div className="text-[11.5px] text-[#686661] mb-1">Week of {weeks[hover]}</div>
+                <div className="text-[12px] text-[#686661] mb-1">Week of {weeks[hover]}</div>
                 {[...shown].sort((a, b) => b.values[hover] - a.values[hover]).map((s) => (
                   <div key={s.id} className="flex items-center gap-2 text-[12px] leading-5">
                     <span className="w-2 h-2 rounded-full" style={{ background: s.color }} />

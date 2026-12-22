@@ -32,7 +32,7 @@ export function SupportPage() {
               <li key={t.id} className="border-t border-[#F3F1ED]">
                 <button type="button" onClick={() => { setOpenId(t.id); setRaising(false) }} className={`w-full text-left px-5 py-3 hover:bg-[#FBFAF8] ${t.id === openId && !raising ? 'bg-[#F5F8FF]' : ''}`}>
                   <div className="flex items-center gap-2"><span className="text-[13px] font-semibold flex-1 truncate">#{t.number} {t.subject}</span><Pill tone={TICKET_STATUS_TONE[t.status]}>{TICKET_STATUS_LABEL[t.status]}</Pill></div>
-                  <div className="text-[12px] text-[#8A877F]">{t.category} · {whenLabel(t.createdAt, TODAY)}</div>
+                  <div className="text-[12px] text-[#6B6862]">{t.category} · {whenLabel(t.createdAt, TODAY)}</div>
                 </button>
               </li>
             ))}
@@ -69,7 +69,7 @@ function NewTicket({ onDone, onCancel }: { onDone: (id: string) => void; onCance
       </div>
       <Field label="What happened?"><TextArea rows={6} value={f.text} maxLength={LIMITS.message} placeholder="What were you doing, what did you expect, and what happened instead?" onChange={(e) => setF({ ...f, text: cleanText(e.target.value, LIMITS.message) })} /></Field>
       <div className="flex items-center gap-3">
-        <span className="text-[11.5px] text-[#8A877F]">Never put a password or sign-in code in a ticket. IT will never ask for one.</span>
+        <span className="text-[12px] text-[#6B6862]">Never put a password or sign-in code in a ticket. IT will never ask for one.</span>
         <div className="flex-1" />
         {onCancel && <Button onClick={onCancel}>Cancel</Button>}
         <Button variant="primary" disabled={!valid} onClick={send}>Send to IT</Button>

@@ -104,7 +104,7 @@ export function SlaCard({ lead }: { lead: Lead }) {
 function Term({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11.5px] text-[#8A877F]">{label}</dt>
+      <dt className="text-[12px] text-[#6B6862]">{label}</dt>
       <dd className={`font-semibold truncate ${warn ? 'text-[#C2410C]' : ''}`} title={value}>{value}</dd>
     </div>
   )

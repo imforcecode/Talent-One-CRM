@@ -78,9 +78,9 @@ export function CallWindow() {
         {name !== formatNumber(setup.number) && <p className="text-[13px] text-white/60">{formatNumber(setup.number)}</p>}
         <p className="mt-3 text-[15px] font-medium tabular-nums" role="status">{status}</p>
         {phase === 'connected' && (recording
-          ? <p className="mt-1 text-[11.5px] text-[#F87171] flex items-center gap-1"><Circle size={8} fill="currentColor" /> Recording to CRM storage</p>
-          : <p className="mt-1 text-[11.5px] text-white/50">Recording stopped</p>)}
-        {phase === 'connected' && recording && seconds < 6 && <p className="mt-1 text-[11px] text-white/45 text-center max-w-64">{RECORDING_NOTICE}</p>}
+          ? <p className="mt-1 text-[12px] text-[#F87171] flex items-center gap-1"><Circle size={8} fill="currentColor" /> Recording to CRM storage</p>
+          : <p className="mt-1 text-[12px] text-white/50">Recording stopped</p>)}
+        {phase === 'connected' && recording && seconds < 6 && <p className="mt-1 text-[12px] text-white/45 text-center max-w-64">{RECORDING_NOTICE}</p>}
         {tones && <p className="mt-1 text-[12px] text-white/50 tracking-widest">{tones}</p>}
 
         {phase === 'connected' && (keypad ? (
@@ -128,7 +128,7 @@ function Control({ label, on, onClick, children }: { label: string; on?: boolean
   return (
     <button type="button" onClick={onClick} aria-pressed={on} className="flex flex-col items-center gap-1.5">
       <span className={`w-14 h-14 rounded-full grid place-items-center ${on ? 'bg-white text-[#141413]' : 'bg-white/10 hover:bg-white/20'}`}>{children}</span>
-      <span className="text-[11px] text-white/70">{label}</span>
+      <span className="text-[12px] text-white/70">{label}</span>
     </button>
   )
 }

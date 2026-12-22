@@ -41,7 +41,7 @@ export function HrDashboard() {
                   <CompanyTile name={s.company} size={32} />
                   <div className="flex-1 min-w-0">
                     <div className="text-[13px] font-semibold truncate">{s.company}</div>
-                    <div className="text-[11.5px] text-[#8A877F] truncate">{repOf(lead?.ownerId ?? '')?.name ?? 'Sales'} · {s.roles}</div>
+                    <div className="text-[12px] text-[#6B6862] truncate">{repOf(lead?.ownerId ?? '')?.name ?? 'Sales'} · {s.roles}</div>
                   </div>
                   {lead && <Pill tone={stageInfo(lead.stage).tone}>{stageInfo(lead.stage).label}</Pill>}
                 </li>

@@ -43,7 +43,7 @@ export function RepliesToReview() {
                 className="w-full text-left flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-[#FBFAF8]">
                 <div className="flex-1 min-w-0">
                   <div className="text-[13px] font-medium truncate">{r.from}</div>
-                  <div className="text-[11.5px] text-[#8A877F] truncate">{r.subject}</div>
+                  <div className="text-[12px] text-[#6B6862] truncate">{r.subject}</div>
                 </div>
                 <Pill tone="green">Draft ready</Pill>
               </button>
@@ -59,7 +59,7 @@ export function RepliesToReview() {
             <Button variant="primary" onClick={send} disabled={!text.trim()}><Send size={14} /> Send reply</Button>
           </>}>
           <div className="rounded-xl bg-[#FBFAF8] border border-[#ECEAE6] p-3 text-[12.5px]">
-            <div className="flex justify-between text-[11.5px] text-[#8A877F]"><span>{open.subject}</span><span>{open.received}</span></div>
+            <div className="flex justify-between text-[12px] text-[#6B6862]"><span>{open.subject}</span><span>{open.received}</span></div>
             <p className="mt-1 text-[#3D3B37]">{open.preview}</p>
           </div>
           <label className="block mt-4 text-[12px] font-medium text-[#3D3B37]">Your reply (drafted for you, edit before sending)</label>

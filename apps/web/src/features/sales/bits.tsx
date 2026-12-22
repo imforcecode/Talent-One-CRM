@@ -11,7 +11,7 @@ export function StagePill({ stage }: { stage: LeadStage }) {
 
 export function OwnerAvatar({ ownerId, size = 28 }: { ownerId: string; size?: number }) {
   const rep = repOf(ownerId)
-  if (!rep) return <span className="text-[12px] text-[#8A877F]">Unassigned</span>
+  if (!rep) return <span className="text-[12px] text-[#6B6862]">Unassigned</span>
   return <span title={rep.name}><Avatar initials={rep.initials} color={rep.color} size={size} /></span>
 }
 
@@ -28,8 +28,8 @@ export function CompanyTile({ name, size = 40 }: { name: string; size?: number }
 
 /** "Send revised rates" with "Today", "Overdue 2d" or the date under it. */
 export function NextStep({ lead }: { lead: Lead }) {
-  if (lead.stage === 'won') return <div><div className="text-[13px]">{lead.nextStep || 'Won'}</div><div className="text-[12px] text-[#8A877F]">Done</div></div>
-  if (lead.stage === 'lost') return <div className="text-[12.5px] text-[#8A877F]">{lead.lostReason}</div>
+  if (lead.stage === 'won') return <div><div className="text-[13px]">{lead.nextStep || 'Won'}</div><div className="text-[12px] text-[#6B6862]">Done</div></div>
+  if (lead.stage === 'lost') return <div className="text-[12.5px] text-[#6B6862]">{lead.lostReason}</div>
   if (!lead.nextStep) return <div className="text-[12.5px] text-[#B45309]">No next step</div>
   return (
     <div>
@@ -40,6 +40,6 @@ export function NextStep({ lead }: { lead: Lead }) {
 }
 
 export function HotBadge() {
-  return <span className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#C2410C]" title="Hot lead"><Flame size={12} /> Hot</span>
+  return <span className="inline-flex items-center gap-0.5 text-[12px] font-semibold text-[#C2410C]" title="Hot lead"><Flame size={12} /> Hot</span>
 }
 

@@ -10,7 +10,7 @@ const DOT: Record<Severity, string> = { critical: '#DC2626', high: '#EA580C', me
 
 export const SeverityPill = ({ s }: { s: Severity }) => <Pill label={SEVERITY_LABEL[s]} tone={SEVERITY_TONE[s]} />
 export const SeverityDot = ({ s }: { s: Severity }) => <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: DOT[s], marginTop: 6 }} />
-export const Hint = ({ children }: { children: React.ReactNode }) => <Text style={{ fontSize: 12, color: '#8A877F', lineHeight: 17 }}>{children}</Text>
+export const Hint = ({ children }: { children: React.ReactNode }) => <Text style={{ fontSize: 12, color: '#6B6862', lineHeight: 17 }}>{children}</Text>
 
 export function useActor() {
   const u = useUser()

@@ -1,9 +1,11 @@
-import { useState } from 'react'
-import { Outlet } from 'react-router'
+import { useEffect, useState } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router'
 import { Sidebar } from '../components/Sidebar'
 import { TopBar } from '../components/TopBar'
 import { BottomNav } from '../components/BottomNav'
-import { ToastProvider } from '../components/Toast'
+import { ToastProvider, useToast } from '../components/Toast'
+import { ROLE_LABELS } from '../config/navigation'
+import { useUser } from '../auth/session'
 import { RecruitmentProvider } from '../state/recruitment'
 import { CallLogListener } from '../calls/CallLogListener'
 import { LiveSignals } from '../features/hiring/LiveSignals'
@@ -14,6 +16,7 @@ export function AppLayout() {
   return (
     <ToastProvider>
       <RecruitmentProvider>
+      <DeniedNotice />
       <CallLogListener />
       <LiveSignals />
       <div className="flex h-dvh overflow-hidden">
@@ -44,4 +47,19 @@ export function AppLayout() {
       </RecruitmentProvider>
     </ToastProvider>
   )
+}
+
+/** Says why someone landed on the dashboard after opening a page their department can't see. */
+function DeniedNotice() {
+  const { state } = useLocation()
+  const navigate = useNavigate()
+  const toast = useToast()
+  const { role } = useUser()
+  const denied = !!(state as { denied?: boolean } | null)?.denied
+  useEffect(() => {
+    if (!denied) return
+    toast(`That page isn't open to ${ROLE_LABELS[role]}, so you're back on your dashboard.`, 'warn')
+    navigate('.', { replace: true, state: null })
+  }, [denied, role, toast, navigate])
+  return null
 }

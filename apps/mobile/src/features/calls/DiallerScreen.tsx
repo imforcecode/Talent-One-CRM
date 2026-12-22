@@ -105,7 +105,7 @@ const s = StyleSheet.create({
   pad: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 14, marginTop: 20, alignSelf: 'center', width: 276 },
   key: { width: 76, height: 64, borderRadius: 32, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontSize: 24, fontWeight: '600', color: colors.ink },
-  letters: { fontSize: 9.5, letterSpacing: 1.5, color: colors.textMuted, marginTop: -2 },
+  letters: { fontSize: 11, letterSpacing: 1.5, color: colors.textMuted, marginTop: -2 },
   callButton: { width: 68, height: 68, borderRadius: 34, backgroundColor: '#16A34A', alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginTop: 18 },
   section: { fontSize: 12, fontWeight: '600', color: colors.textMuted, textTransform: 'uppercase', letterSpacing: 0.6 },
 })
