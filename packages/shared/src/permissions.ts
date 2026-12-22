@@ -4,7 +4,7 @@
 
 import type { Role } from './types'
 
-export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view' | 'leads.edit' | 'sla.create' | 'sla.approve' | 'leaderboard.manage' | 'admin.manage' | 'tickets.manage'
+export type Permission = 'candidates.view' | 'candidates.add' | 'jobs.manage' | 'leads.add' | 'campaigns.send' | 'signals.view' | 'leads.edit' | 'sla.create' | 'sla.approve' | 'leaderboard.manage' | 'admin.manage' | 'tickets.manage' | 'calls.records' | 'calls.delete'
 
 /** Who may do what. The server checks the same table on every request. */
 export const MATRIX: Record<Permission, Role[]> = {
@@ -32,6 +32,10 @@ export const MATRIX: Record<Permission, Role[]> = {
   'admin.manage': ['it_admin'],
   /** See every ticket and answer it. Everyone else sees only their own. */
   'tickets.manage': ['it_admin'],
+  /** Every call on every extension: see, export, print, note, tag, flag and archive. */
+  'calls.records': ['hr', 'management'],
+  /** Deleting call records and their recordings for good. */
+  'calls.delete': ['management'],
 }
 
 export function can(role: Role | undefined, permission: Permission): boolean {
@@ -51,6 +55,8 @@ export const PERMISSION_DENIED: Record<Permission, string> = {
   'leaderboard.manage': 'Only managers can change the leaderboard.',
   'admin.manage': 'Only IT Admin can manage users and security.',
   'tickets.manage': 'Only IT Admin answers tickets.',
+  'calls.records': 'Only HR and managers see the company call records.',
+  'calls.delete': 'Only a manager can delete call records.',
 }
 
 /** Plain names for the permissions table IT admin sees. */
@@ -67,4 +73,6 @@ export const PERMISSION_LABELS: Record<Permission, string> = {
   'leaderboard.manage': 'Add, edit and remove people on the leaderboard',
   'admin.manage': 'Manage users, security agents and the audit log',
   'tickets.manage': 'Answer support tickets',
+  'calls.records': 'See, export and print every call on every extension',
+  'calls.delete': 'Delete call records and recordings',
 }

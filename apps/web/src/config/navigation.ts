@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   House, Users, Briefcase, Heart, Mail, Calendar, Video, Phone, Sparkles,
-  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings, Radar, FileSignature, ShieldAlert, LifeBuoy,
+  Trophy, Target, Send, ChartLine, UserCog, Shield, FileText, Settings, Radar, FileSignature, ShieldAlert, LifeBuoy, PhoneCall,
 } from 'lucide-react'
 
 import type { Role } from '@shared/types'
@@ -33,6 +33,7 @@ const PAGES = {
   calendar: { path: '/calendar', label: 'Calendar & Tasks', icon: Calendar },
   interviews: { path: '/interviews', label: 'Interviews', icon: Video },
   calls: { path: '/calls', label: 'Calls', icon: Phone },
+  callRecords: { path: '/call-records', label: 'Call records', icon: PhoneCall },
   campaigns: { path: '/campaigns', label: 'Campaigns', icon: Send },
   reports: { path: '/reports', label: 'Reports', icon: ChartLine },
   helpers: { path: '/helpers', label: 'Smart Helpers', icon: Sparkles },
@@ -75,14 +76,14 @@ export const NAV_SECTIONS_BY_ROLE: Record<Role, NavSection[]> = {
     { items: [P.dashboard] },
     { title: 'Find work', items: [P.hiring, P.leads, P.proposals] },
     { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
-    { title: 'Insights', items: [P.reports, P.helpers] },
+    { title: 'Insights', items: [P.reports, P.callRecords, P.helpers] },
   ],
   management: [
     { items: [P.dashboard] },
     { title: 'Records', items: [P.leads, P.proposals, P.hiring] },
     { title: 'Workspace', items: [P.inbox, P.calendar, P.calls] },
     { title: 'Outreach', items: [P.campaigns] },
-    { title: 'Insights', items: [P.reports, P.helpers, P.leaderboard] },
+    { title: 'Insights', items: [P.reports, P.callRecords, P.helpers, P.leaderboard] },
   ],
   it_admin: [
     { items: [P.dashboard] },
@@ -140,5 +141,5 @@ export function canOpen(role: Role, path: string): boolean {
 
 const BY_PERMISSION: Record<string, Permission> = {
   '/candidates': 'candidates.view', '/jobs': 'candidates.view', '/matches': 'candidates.view', '/interviews': 'candidates.view',
-  '/clients': 'leads.edit', '/campaigns': 'campaigns.send',
+  '/clients': 'leads.edit', '/campaigns': 'campaigns.send', '/call-records': 'calls.records',
 }

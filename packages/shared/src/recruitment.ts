@@ -18,6 +18,8 @@ import { isBoardAction, boardReducer, type BoardAction } from './leaderboard'
 import { isSecurityAction, securityReducer, type AuditEntry, type SecurityAction, type SecurityAlert, type Ticket, type WatchSource } from './security'
 import { AUDIT_LOG, SECURITY_AGENTS, SECURITY_ALERTS, TICKETS, WATCH_SOURCES } from './security-data'
 import { DIRECTORY, type DirectoryUser } from './auth'
+import { callLogForRole, callLogReducer, isCallLogAction, type CallLogAction, type CallLogEntry, type CallLogEvent, type Extension } from './call-records'
+import { CALL_LOG, EXTENSIONS, EXT_BY_USER } from './call-records-data'
 import { SLA_PROPOSALS, isSlaAction, slaReducer, type SlaAction, type SlaProposal } from './sla'
 import { HR_EVENTS, HR_ME, HR_MESSAGES, HR_SIGNATURE, HR_TASKS, JOB_SIGNALS } from './scout-data'
 import { IT_EVENTS, IT_ME, IT_MESSAGES, IT_SIGNATURE, IT_TASKS, MGMT_EVENTS, MGMT_ME, MGMT_MESSAGES, MGMT_SIGNATURE, MGMT_TASKS } from './office-data'
@@ -55,6 +57,10 @@ export interface RecruitmentState {
   watchSources: WatchSource[]
   users: DirectoryUser[]
   audit: AuditEntry[]
+  /** HR and managers only: every call on every extension. Empty for everyone else. */
+  callLog: CallLogEntry[]
+  extensions: Extension[]
+  callLogHistory: CallLogEvent[]
   /** The signed-in person's mailbox address and user id. */
   me: Recipient
   userId: string
@@ -95,6 +101,9 @@ export const initialRecruitmentState: RecruitmentState = {
   watchSources: WATCH_SOURCES,
   users: DIRECTORY,
   audit: AUDIT_LOG,
+  callLog: CALL_LOG,
+  extensions: EXTENSIONS,
+  callLogHistory: [],
   me: ME,
   userId: 'u-sne',
   helpersOn: initialHelpersOn,
@@ -162,6 +171,9 @@ function withoutAdmin(state: RecruitmentState, user: { role: Role; email: string
     watchSources: it ? state.watchSources : [],
     users: it ? state.users : [],
     audit: it ? state.audit : [],
+    callLog: callLogForRole(state.callLog, user.role),
+    extensions: can(user.role, 'calls.records') ? state.extensions : [],
+    callLogHistory: [],
   }
 }
 
@@ -233,6 +245,7 @@ export type RecruitmentAction =
   | SlaAction
   | BoardAction
   | SecurityAction
+  | CallLogAction
 
 export interface NewTask {
   title: string
@@ -277,6 +290,33 @@ export function recruitmentReducer(state: RecruitmentState, action: RecruitmentA
   if (isSlaAction(action)) return slaReducer(state, action)
   if (isBoardAction(action)) return boardReducer(state, action)
   if (isSecurityAction(action)) return securityReducer(state, action)
+  if (isCallLogAction(action)) return callLogReducer(state, action)
+  const own = action as OwnAction
+  if (own.type === 'recordCall') return withCompanyLog(state, recordPersonal(state, own), own.result.setup.id)
+  return recordPersonal(state, own)
+}
+
+/** Actions the sub-reducers above don't take. */
+type OwnAction = Exclude<RecruitmentAction, SalesAction | JobAction | ScoutAction | SlaAction | BoardAction | SecurityAction | CallLogAction>
+
+/** A call you make also lands on your extension in the company log, for whoever can see it. */
+function withCompanyLog(before: RecruitmentState, after: RecruitmentState, callId: string): RecruitmentState {
+  const call = after.calls.find((c) => c.id === callId)
+  if (!call || before.calls.some((c) => c.id === callId) || !after.extensions.length) return after
+  const ext = EXT_BY_USER[after.userId]
+  const e = after.extensions.find((x) => x.ext === ext)
+  if (!e) return after
+  const [party, company] = call.contact.split(' · ')
+  const entry: CallLogEntry = {
+    id: `log-${call.id}`, date: call.date, time: call.time, ext: e.ext, staffName: e.name, department: e.department,
+    direction: call.direction, party: party!, company, number: call.number,
+    partyKind: call.links.some((l) => l.kind === 'client') ? 'client' : call.links.some((l) => l.kind === 'lead') ? 'lead' : 'unknown',
+    duration: call.duration, recorded: call.recorded, tags: [], note: call.notes ? call.notes.slice(0, LIMITS.note) : '', flagged: false, archived: false,
+  }
+  return { ...after, callLog: [entry, ...after.callLog] }
+}
+
+function recordPersonal(state: RecruitmentState, action: OwnAction): RecruitmentState {
   switch (action.type) {
     case 'moveApplication':
       return {
