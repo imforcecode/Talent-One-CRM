@@ -1,0 +1,51 @@
+# Publishes apps/web to AWS after every merge into dev.
+# Skipped until the two repository variables from infra/web-hosting.yaml are set.
+name: Deploy web app
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - apps/web/**
+      - '!apps/web/src-tauri/**'
+      - packages/shared/**
+      - .github/workflows/deploy-web.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-web
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/dev' && vars.AWS_DEPLOY_ROLE_ARN != '' && vars.AWS_SITE_BUCKET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm run build
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      # Assets first, page last, so the new page never points at missing files.
+      # Old assets stay, so tabs that are already open keep working.
+      - name: Publish
+        env:
+          BUCKET: ${{ vars.AWS_SITE_BUCKET }}
+        run: |
+          aws s3 sync dist/assets "s3://$BUCKET/assets" --cache-control 'public, max-age=31536000, immutable'
+          aws s3 cp dist "s3://$BUCKET" --recursive --exclude 'assets/*' --exclude index.html --cache-control 'public, max-age=3600'
+          aws s3 cp dist/index.html "s3://$BUCKET/index.html" --cache-control no-cache
