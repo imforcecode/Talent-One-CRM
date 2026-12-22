@@ -1,34 +1,34 @@
 import { useState, type FormEvent } from 'react'
+import { isEmail } from '@shared/limits'
+import { emailTaken, splitSkills } from '@shared/recruitment'
 import { useRecruitment } from '../../state/recruitment'
 import { useUser } from '../../auth/session'
 import { useToast } from '../../components/Toast'
 import { Dialog } from '../../components/Dialog'
-import { Field, TextInput } from '../../components/form'
+import { Field } from '../../components/form'
 import { Button } from '../../components/ui'
-import { LIMITS } from '@shared/limits'
+import { CandidateFields, CvPicker, type CandidateForm } from './CandidateFields'
 
-const EMPTY = { name: '', headline: '', location: '', email: '', phone: '', skills: '' }
+const EMPTY: CandidateForm = { name: '', headline: '', location: '', email: '', phone: '', skills: '' }
 
 export function AddCandidateDialog({ onClose, onAdded }: { onClose: () => void; onAdded: (id: string) => void }) {
-  const { dispatch } = useRecruitment()
+  const { state, dispatch } = useRecruitment()
   const user = useUser()
   const toast = useToast()
   const [form, setForm] = useState(EMPTY)
-  const set = (k: keyof typeof EMPTY) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
+  const [cv, setCv] = useState<File | null>(null)
+  const [cvError, setCvError] = useState('')
 
-  const emailOk = /^\S+@\S+\.\S+$/.test(form.email)
-  const valid = form.name.trim().length > 1 && form.headline.trim() && emailOk
+  const emailOk = isEmail(form.email.trim())
+  const existing = emailTaken(state, form.email)
+  const valid = form.name.trim().length > 1 && !!form.headline.trim() && emailOk && !existing
 
   function submit(e?: FormEvent) {
     e?.preventDefault()
     if (!valid) return
     const id = `c-${Date.now()}`
-    dispatch({
-      type: 'addCandidate',
-      id,
-      by: user.role,
-      candidate: { ...form, skills: form.skills.split(',').map((s) => s.trim()).filter(Boolean) },
-    })
+    dispatch({ type: 'addCandidate', id, by: user.role, candidate: { ...form, skills: splitSkills(form.skills) } })
+    if (cv) dispatch({ type: 'attachCv', candidateId: id, fileName: cv.name, size: cv.size, by: user.role })
     toast(`${form.name.trim()} added. A POPIA consent request was sent to ${form.email.trim()}`)
     onClose()
     onAdded(id)
@@ -41,16 +41,14 @@ export function AddCandidateDialog({ onClose, onAdded }: { onClose: () => void; 
         <Button variant="primary" onClick={() => submit()} disabled={!valid}>Add candidate</Button>
       </>}>
       <form onSubmit={submit} className="space-y-3">
-        <Field label="Full name"><TextInput maxLength={LIMITS.name} value={form.name} onChange={set('name')} autoFocus placeholder="e.g. Thandeka Zulu" /></Field>
-        <Field label="Headline"><TextInput value={form.headline} onChange={set('headline')} placeholder="e.g. Fitter & Turner" /></Field>
-        <div className="grid sm:grid-cols-2 gap-3">
-          <Field label="Email"><TextInput type="email" value={form.email} onChange={set('email')} placeholder="name@example.co.za" /></Field>
-          <Field label="Phone"><TextInput type="tel" value={form.phone} onChange={set('phone')} placeholder="+27 …" /></Field>
-        </div>
-        <Field label="Location"><TextInput value={form.location} onChange={set('location')} placeholder="e.g. Durban" /></Field>
-        <Field label="Skills (comma separated)"><TextInput value={form.skills} onChange={set('skills')} placeholder="PLC, fault finding, shift work" /></Field>
+        <CandidateFields form={form} onChange={(c) => setForm({ ...form, ...c })} />
         {form.email && !emailOk && <p className="text-[12px] text-[#B91C1C]">Enter a valid email address.</p>}
-        <p className="text-[11.5px] text-[#8A877F]">They'll get an email asking for POPIA consent before their details can be shared with clients.</p>
+        {existing && <p role="alert" className="text-[12.5px] text-[#B91C1C]">{existing.name} already uses this email address. <button type="button" className="font-semibold underline" onClick={() => { onClose(); onAdded(existing.id) }}>Open their profile</button></p>}
+        <Field label="CV (PDF or Word, up to 10 MB)">
+          <CvPicker label={cv ? 'Choose another' : 'Upload CV'} fileName={cv?.name} onPick={(f) => { setCv(f); setCvError('') }} onProblem={setCvError} />
+        </Field>
+        {cvError && <p role="alert" className="text-[12px] text-[#B91C1C]">{cvError}</p>}
+        <p className="text-[12px] text-[#6B6862]">They'll get an email asking for POPIA consent before their details can be shared with clients.</p>
         <button type="submit" hidden />
       </form>
     </Dialog>

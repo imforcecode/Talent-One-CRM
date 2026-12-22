@@ -13,7 +13,7 @@ export function SourceLine({ s, now }: { s: JobSignal; now?: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 3 }}>
       <Feather name={SOURCE_ICON[s.source]} size={11} color={colors.textMuted} />
-      <Text style={{ fontSize: 11.5, color: colors.textMuted }} numberOfLines={1}>{s.source}{now ? ` · ${now}` : ''}</Text>
+      <Text style={{ fontSize: 12, color: colors.textMuted }} numberOfLines={1}>{s.source}{now ? ` · ${now}` : ''}</Text>
     </View>
   )
 }

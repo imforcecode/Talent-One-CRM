@@ -123,7 +123,7 @@ const s = StyleSheet.create({
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10, alignSelf: 'center', marginBottom: 28 },
   logo: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
   brand: { fontSize: 17, fontWeight: '700', color: colors.ink, letterSpacing: -0.3 },
-  by: { fontSize: 10.5, color: colors.textMuted },
+  by: { fontSize: 11, color: colors.textMuted },
   card: { backgroundColor: colors.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.border, padding: 22 },
   h1: { fontSize: 22, fontWeight: '700', color: colors.ink },
   h2: { fontSize: 17, fontWeight: '600', color: colors.ink, marginTop: 4 },
@@ -135,5 +135,5 @@ const s = StyleSheet.create({
   primaryText: { color: '#fff', fontSize: 15, fontWeight: '600' },
   phoneIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#EEF4FF', alignItems: 'center', justifyContent: 'center', marginTop: 14, marginBottom: 8 },
   number: { fontSize: 44, fontWeight: '700', color: colors.ink, letterSpacing: 2, marginTop: 12, fontVariant: ['tabular-nums'] },
-  fine: { fontSize: 11.5, color: colors.textMuted, lineHeight: 17 },
+  fine: { fontSize: 12, color: colors.textMuted, lineHeight: 17 },
 })

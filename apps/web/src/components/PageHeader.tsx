@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ChevronLeft } from 'lucide-react'
+import { listUrl } from '../lib/listParams'
 
 export function PageHeader({ title, subtitle, actions, back }: {
   title: ReactNode
@@ -24,7 +25,7 @@ export function PageHeader({ title, subtitle, actions, back }: {
 
 export function BackLink({ to, label }: { to: string; label: string }) {
   return (
-    <Link to={to} className="inline-flex items-center gap-1 text-[12.5px] text-[#686661] hover:text-[#141413] mb-2">
+    <Link to={listUrl(to)} className="inline-flex items-center gap-1 text-[12.5px] text-[#686661] hover:text-[#141413] mb-2">
       <ChevronLeft size={15} /> {label}
     </Link>
   )

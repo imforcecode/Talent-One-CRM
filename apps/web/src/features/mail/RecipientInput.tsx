@@ -42,7 +42,7 @@ export function RecipientInput({ label, value, onChange, contacts, autoFocus }: 
 
   return (
     <div className="relative flex items-start gap-2 border-b border-[#ECEAE6] py-1.5">
-      <span className="text-[12.5px] text-[#8A877F] w-10 pt-1.5 shrink-0">{label}</span>
+      <span className="text-[12.5px] text-[#6B6862] w-10 pt-1.5 shrink-0">{label}</span>
       <div className="flex-1 flex flex-wrap items-center gap-1 min-w-0">
         {value.map((r) => (
           <span key={r.email} title={r.email}
@@ -66,7 +66,7 @@ export function RecipientInput({ label, value, onChange, contacts, autoFocus }: 
               <button type="button" onMouseDown={(e) => { e.preventDefault(); pick(r) }}
                 className={`w-full text-left px-3 py-2 ${i === active ? 'bg-[#F5F4FF]' : 'hover:bg-[#FBFAF8]'}`}>
                 <div className="text-[13px] font-medium">{r.name || r.email}</div>
-                <div className="text-[11.5px] text-[#8A877F]">{r.email}</div>
+                <div className="text-[12px] text-[#6B6862]">{r.email}</div>
               </button>
             </li>
           ))}

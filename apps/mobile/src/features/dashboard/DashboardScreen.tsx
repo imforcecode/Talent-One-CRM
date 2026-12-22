@@ -4,12 +4,13 @@ import { useRouter } from 'expo-router'
 import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import {
-  daySummary, firstName, getAgenda, getJobs, getKpis, getLeaderboard, getNextUp, getPipelineTrend,
+  firstName, getLeaderboard, getPipelineTrend,
   greeting, longDate, searchTalent,
 } from '@shared/recruiter-dashboard'
+import { agendaToday, daySummary, recruiterKpis } from '@shared/recruiter-day'
 import { colors, tones } from '@shared/theme'
 import type { AgendaKind } from '@shared/types'
-import { replyDrafts } from '@shared/recruitment'
+import { replyDrafts, stageLabel } from '@shared/recruitment'
 import { TODAY } from '@shared/comms-data'
 import { useRecruitment } from '../../state/recruitment'
 import { Avatar, Button, Card, Pill, SectionHeader, styles as ui } from '../../components/ui'
@@ -27,28 +28,37 @@ const AGENDA_ICONS: Record<AgendaKind, React.ComponentProps<typeof Feather>['nam
 export function DashboardScreen() {
   const router = useRouter()
   const user = useUser()
-  const jobs = getJobs()
-  const nextUp = getNextUp()
+  const { state, dispatch } = useRecruitment()
+  const jobs = state.jobs.filter((j) => j.status === 'Open')
+  const agenda = agendaToday(state)
+  const nextUp = agenda.find((a) => a.status?.label !== 'Done')
 
   const [toast, setToast] = useState<string | null>(null)
   const hideToast = useCallback(() => setToast(null), [])
 
   // Talent search
-  const [jobId, setJobId] = useState(jobs[0].id)
+  const [jobId, setJobId] = useState(jobs[0]?.id ?? '')
   const [query, setQuery] = useState('')
-  const [shortlisted, setShortlisted] = useState<Set<string>>(new Set())
-  const matches = useMemo(() => searchTalent(jobId, query), [jobId, query])
-  const job = jobs.find((j) => j.id === jobId)!
+  const matches = useMemo(() => searchTalent(state.candidates, jobId, query), [state.candidates, jobId, query])
+  const job = jobs.find((j) => j.id === jobId) ?? state.jobs[0]!
+
+  const applicationFor = (candidateId: string) => state.applications.find((a) => a.jobId === jobId && a.candidateId === candidateId)
 
   function toggleShortlist(id: string, name: string) {
-    const next = new Set(shortlisted)
-    if (next.has(id)) { next.delete(id); setToast(`${name} removed from the ${job.code} shortlist`) }
-    else { next.add(id); setToast(`${name} added to the ${job.code} shortlist`) }
-    setShortlisted(next)
+    const app = applicationFor(id)
+    // Once someone has moved past Sourced, the board is the place to change that.
+    if (app && app.stage !== 'sourced') { router.push('/matches'); return }
+    if (app) dispatch({ type: 'removeApplication', applicationId: app.id })
+    else dispatch({ type: 'addToJob', candidateId: id, jobId })
+    setToast(app ? `${name} taken off ${job.code}` : `${name} added to ${job.code}, under Sourced in Matches`)
+  }
+
+  function openNextUp() {
+    const interviewId = state.events.find((e) => e.id === nextUp?.id)?.interviewId
+    router.push(interviewId ? `/interview/${interviewId}` : '/calendar')
   }
 
   // Replies
-  const { state, dispatch } = useRecruitment()
   const replies = replyDrafts(state, TODAY)
   const unread = unreadCount(state, TODAY, user.role)
   const [open, setOpen] = useState<(typeof replies)[number] | null>(null)
@@ -86,11 +96,11 @@ export function DashboardScreen() {
         <View style={{ marginTop: 18 }}>
           <Text style={s.h1}>{greeting()}, {firstName(user)}</Text>
           <Text style={s.muted}>{longDate()}</Text>
-          <Text style={s.muted}>{daySummary()}</Text>
+          <Text style={s.muted}>{daySummary(state)}</Text>
         </View>
 
         {/* KPIs */}
-        <KpiCards kpis={getKpis()} />
+        <KpiCards kpis={recruiterKpis(state)} />
 
         {/* Next up */}
         {nextUp && (
@@ -106,9 +116,8 @@ export function DashboardScreen() {
                 {nextUp.status && <Pill label={nextUp.status.label} tone={nextUp.status.tone} />}
               </View>
               <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
-                <Button label={nextUp.where === 'Microsoft Teams' ? 'Join Teams' : 'Open'} variant="primary" style={{ flex: 1 }}
-                  onPress={() => setToast('Opening Microsoft Teams…')} />
-                <Button label="Open brief" style={{ flex: 1 }} onPress={() => setToast('Brief opens once candidate profiles are built')} />
+                {nextUp.where === 'Microsoft Teams' && <Button label="Join Teams" variant="primary" style={{ flex: 1 }} onPress={() => setToast('Opening Microsoft Teams…')} />}
+                <Button label="Open details" style={{ flex: 1 }} onPress={openNextUp} />
               </View>
             </Card>
           </View>
@@ -118,7 +127,8 @@ export function DashboardScreen() {
         <View style={s.section}>
           <SectionHeader title="Today" />
           <Card>
-            {getAgenda().map((a, i) => (
+            {agenda.length === 0 && <Text style={[s.muted, { padding: 16 }]}>Nothing in your calendar today.</Text>}
+            {agenda.map((a, i) => (
               <View key={a.id} style={[ui.row, i > 0 && ui.rowDivider]}>
                 <Text style={s.time}>{a.time}</Text>
                 <View style={s.agendaIcon}><Feather name={AGENDA_ICONS[a.kind]} size={16} color={colors.text} /></View>
@@ -154,14 +164,15 @@ export function DashboardScreen() {
           <Card style={{ marginTop: 10 }}>
             {matches.length === 0 && <Text style={[s.muted, { padding: 16 }]}>No candidates match “{query}”.</Text>}
             {matches.map((m, i) => {
-              const on = shortlisted.has(m.candidate.id)
+              const app = applicationFor(m.candidate.id)
+              const on = !!app
               return (
                 <View key={m.candidate.id} style={[{ padding: 14 }, i > 0 && ui.rowDivider]}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                     <Avatar initials={m.candidate.initials} color={m.candidate.color} />
                     <View style={{ flex: 1 }}>
                       <Text style={ui.title}>{m.candidate.name}</Text>
-                      <Text style={ui.subtitle} numberOfLines={1}>{m.candidate.headline} · {m.candidate.location}</Text>
+                      <Text style={ui.subtitle} numberOfLines={1}>{[m.candidate.headline, m.candidate.location].filter(Boolean).join(' · ')}</Text>
                     </View>
                     <Text style={s.fit}>{m.fit}%</Text>
                   </View>
@@ -171,7 +182,7 @@ export function DashboardScreen() {
                     <Pressable onPress={() => toggleShortlist(m.candidate.id, m.candidate.name)} accessibilityState={{ selected: on }}
                       style={[s.smallButton, on && { backgroundColor: tones.green.bg, borderColor: tones.green.border }]}>
                       {on && <Feather name="check" size={13} color={tones.green.fg} />}
-                      <Text style={[s.smallButtonText, on && { color: tones.green.fg }]}>{on ? 'Shortlisted' : 'Shortlist'}</Text>
+                      <Text style={[s.smallButtonText, on && { color: tones.green.fg }]}>{!app ? 'Shortlist' : app.stage === 'sourced' ? 'Shortlisted' : stageLabel(app.stage)}</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -263,7 +274,7 @@ const s = StyleSheet.create({
   iconButton: { width: 36, height: 36, borderRadius: 10, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   dot: { position: 'absolute', top: 7, right: 8, width: 8, height: 8, borderRadius: 4, backgroundColor: colors.danger, borderWidth: 1.5, borderColor: '#fff' },
   badge: { position: 'absolute', top: -4, right: -4, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: '#DC2626', borderWidth: 2, borderColor: colors.canvas, alignItems: 'center', justifyContent: 'center' },
-  badgeText: { color: '#fff', fontSize: 9.5, fontWeight: '700' },
+  badgeText: { color: '#fff', fontSize: 11, fontWeight: '700' },
   h1: { fontSize: 24, fontWeight: '700', color: colors.ink, letterSpacing: -0.4 },
   muted: { fontSize: 12.5, color: colors.textMuted, marginTop: 2 },
   section: { marginTop: 22 },
@@ -272,7 +283,7 @@ const s = StyleSheet.create({
   chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontSize: 13, fontWeight: '600', color: colors.ink },
-  chipSub: { fontSize: 11, color: colors.textFaint, marginTop: 1 },
+  chipSub: { fontSize: 12, color: colors.textFaint, marginTop: 1 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, borderRadius: 12, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, paddingHorizontal: 12 },
   searchInput: { flex: 1, fontSize: 14, color: colors.ink },
   fit: { fontSize: 14, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
@@ -281,7 +292,7 @@ const s = StyleSheet.create({
   smallButton: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 32, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface },
   smallButtonText: { fontSize: 12.5, fontWeight: '600', color: colors.ink },
   rank: { width: 26, height: 26, borderRadius: 13, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
-  rankText: { fontSize: 11.5, fontWeight: '600', color: colors.ink },
+  rankText: { fontSize: 12, fontWeight: '600', color: colors.ink },
   modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border },
   original: { backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.border, borderRadius: 14, padding: 12 },
   draft: { minHeight: 220, borderWidth: 1, borderColor: colors.borderStrong, borderRadius: 14, padding: 12, fontSize: 14, lineHeight: 21, color: colors.ink },

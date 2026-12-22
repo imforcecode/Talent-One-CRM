@@ -53,7 +53,7 @@ export function ImportLeadsDialog({ onClose }: { onClose: () => void }) {
           {fresh.length > 0 && (
             <ul className="mt-2 max-h-40 overflow-y-auto divide-y divide-[#F3F1ED] rounded-xl border border-[#ECEAE6]">
               {fresh.slice(0, 50).map((l, i) => (
-                <li key={i} className="px-3 py-2"><span className="font-medium">{l.company}</span><span className="text-[#8A877F]"> · {[l.contact.name, l.city].filter(Boolean).join(' · ')}</span></li>
+                <li key={i} className="px-3 py-2"><span className="font-medium">{l.company}</span><span className="text-[#6B6862]"> · {[l.contact.name, l.city].filter(Boolean).join(' · ')}</span></li>
               ))}
             </ul>
           )}

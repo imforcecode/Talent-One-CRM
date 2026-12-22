@@ -63,7 +63,7 @@ function ClientView({ client: c }: { client: Client }) {
               {jobs.length === 0 && c.requestedRoles.length === 0 && <p className="text-[#686661]">No roles yet. Ask Recruitment to open some when the client is ready.</p>}
               {jobs.map((j) => (
                 <div key={j.id} className="flex items-center gap-3">
-                  <span className="flex-1"><b>{j.title}</b> <span className="text-[#8A877F]">· {j.code} · {j.location}</span></span>
+                  <span className="flex-1"><b>{j.title}</b> <span className="text-[#6B6862]">· {j.code} · {j.location}</span></span>
                   <Pill tone={j.status === 'Open' ? 'blue' : 'neutral'}>{j.status}</Pill>
                 </div>
               ))}
@@ -96,10 +96,10 @@ function ClientView({ client: c }: { client: Client }) {
           <Card>
             <CardHeader title="Agreement" />
             <div className="px-5 pb-5 text-[13px] space-y-2">
-              <div><span className="text-[#8A877F]">Fees </span>{c.terms}</div>
-              <div><span className="text-[#8A877F]">Renews </span>{relativeDay(c.renewal, TODAY)} {c.renewal.slice(0, 4)}</div>
-              <div><span className="text-[#8A877F]">Account owner </span>{repOf(c.ownerId)?.name ?? '—'}</div>
-              {lead && <div><span className="text-[#8A877F]">Won from </span><Link to={`/leads/${lead.id}`} className="text-[#1D4ED8] font-medium">the {lead.company} lead</Link></div>}
+              <div><span className="text-[#6B6862]">Fees </span>{c.terms}</div>
+              <div><span className="text-[#6B6862]">Renews </span>{relativeDay(c.renewal, TODAY)} {c.renewal.slice(0, 4)}</div>
+              <div><span className="text-[#6B6862]">Account owner </span>{repOf(c.ownerId)?.name ?? '—'}</div>
+              {lead && <div><span className="text-[#6B6862]">Won from </span><Link to={`/leads/${lead.id}`} className="text-[#1D4ED8] font-medium">the {lead.company} lead</Link></div>}
             </div>
           </Card>
         </div>

@@ -1,16 +1,19 @@
 import { useState } from 'react'
 import { TODAY } from '@shared/comms-data'
-import { addMinutes } from '@shared/recruitment'
+import { addMinutes, clashesAt, firstFreeStart } from '@shared/recruitment'
 import { isOpen } from '@shared/sales'
 import type { EventKind, LinkRef } from '@shared/types'
 import { useUser } from '../../auth/session'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
+import { ClashNotice } from '../../components/ClashNotice'
 import { Dialog } from '../../components/Dialog'
 import { Field, Select, TextInput } from '../../components/form'
 import { Button } from '../../components/ui'
 import { newId, nowStamp } from '../../lib/id'
 import { LIMITS } from '@shared/limits'
+
+const STARTS = ['10:00', '09:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '08:00']
 
 const KINDS: { kind: EventKind; label: string }[] = [
   { kind: 'client', label: 'Meeting' }, { kind: 'call', label: 'Call' }, { kind: 'review', label: 'Review' }, { kind: 'admin', label: 'Internal' },
@@ -25,7 +28,7 @@ export function BookMeetingDialog({ onClose, initial }: { onClose: () => void; i
   const [kind, setKind] = useState<EventKind>('client')
   const [title, setTitle] = useState('Discovery meeting')
   const [date, setDate] = useState(TODAY)
-  const [start, setStart] = useState('10:00')
+  const [start, setStart] = useState<string>(() => firstFreeStart(state, TODAY, 30, STARTS))
   const [length, setLength] = useState('30')
   const [where, setWhere] = useState('Microsoft Teams')
 
@@ -33,6 +36,8 @@ export function BookMeetingDialog({ onClose, initial }: { onClose: () => void; i
   const lead = k === 'lead' ? state.leads.find((l) => l.id === id) : undefined
   const client = k === 'client' ? state.clients.find((c) => c.id === id) : undefined
   const who = lead?.company ?? client?.company ?? ''
+
+  const clashes = clashesAt(state, date, start, Number(length))
 
   function save() {
     dispatch({
@@ -45,7 +50,7 @@ export function BookMeetingDialog({ onClose, initial }: { onClose: () => void; i
 
   return (
     <Dialog title="Book a meeting" onClose={onClose}
-      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={save} disabled={!title.trim() || !date || !start}>Book</Button></>}>
+      footer={<><Button onClick={onClose}>Cancel</Button><Button variant="primary" onClick={save} disabled={!title.trim() || !date || !start}>{clashes.length ? 'Book anyway' : 'Book'}</Button></>}>
       <div className="space-y-3">
         <Field label="With">
           <Select value={about} onChange={(e) => setAbout(e.target.value)} className="w-full">
@@ -65,6 +70,7 @@ export function BookMeetingDialog({ onClose, initial }: { onClose: () => void; i
             <Select value={length} onChange={(e) => setLength(e.target.value)} className="w-full">{['15', '30', '45', '60', '90'].map((m) => <option key={m} value={m}>{m} min</option>)}</Select>
           </Field>
         </div>
+        <ClashNotice clashes={clashes} />
         <Field label="Where"><TextInput value={where} onChange={(e) => setWhere(e.target.value)} /></Field>
       </div>
     </Dialog>

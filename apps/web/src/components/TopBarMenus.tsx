@@ -33,7 +33,8 @@ const PLACEHOLDER: Partial<Record<string, string>> = { sales: 'Search leads, cli
 
 // ---------------------------------------------------------------- Search
 
-export function GlobalSearch() {
+/** The top bar's search. On phones it opens from an icon and fills the bar. */
+export function GlobalSearch({ phone, onDone }: { phone?: boolean; onDone?: () => void }) {
   const { state } = useRecruitment()
   const { role } = useUser()
   const navigate = useNavigate()
@@ -46,12 +47,13 @@ export function GlobalSearch() {
 
   // Ctrl+K or Cmd+K jumps to search from anywhere.
   useEffect(() => {
+    if (phone) { input.current?.focus(); return }
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); input.current?.focus(); setOpen(true) }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [])
+  }, [phone])
 
   function go(hit: SearchHit) {
     if (hit.kind === 'candidate') navigate(`/candidates/${hit.id}`)
@@ -66,26 +68,28 @@ export function GlobalSearch() {
     setOpen(false)
     setQ('')
     input.current?.blur()
+    onDone?.()
   }
 
   return (
-    <div ref={ref} className="relative hidden sm:block flex-1 max-w-115 mx-auto">
-      <label className="flex items-center gap-2 h-9 px-3 rounded-lg border border-[#ECEAE6] bg-[#FBFAF8] text-[13px] text-[#9C9991] focus-within:border-[#141413] focus-within:bg-white">
+    <div ref={ref} className={`relative flex-1 ${phone ? '' : 'hidden sm:block max-w-115 mx-auto'}`}>
+      <label className="flex items-center gap-2 h-9 px-3 rounded-lg border border-[#ECEAE6] bg-[#FBFAF8] text-[13px] text-[#6B6862] focus-within:border-[#141413] focus-within:bg-white">
         <Search size={16} />
-        <input ref={input} value={q} maxLength={LIMITS.search} role="combobox" aria-expanded={open && q.trim() !== ''} aria-controls="search-results" aria-label="Search the CRM"
+        <input ref={input} value={q} maxLength={LIMITS.search} role="combobox" aria-expanded={open && q.trim() !== ''} aria-controls={phone ? 'search-results-phone' : 'search-results'} aria-label="Search the CRM"
           onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(0) }}
           onFocus={() => setOpen(true)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, hits.length - 1)) }
             if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)) }
             if (e.key === 'Enter' && hits[active]) go(hits[active])
+            if (e.key === 'Escape') onDone?.()
           }}
-          className="flex-1 min-w-0 bg-transparent outline-none text-[#141413] placeholder:text-[#9C9991]"
+          className="flex-1 min-w-0 bg-transparent outline-none text-[#141413] placeholder:text-[#716E67]"
           placeholder={PLACEHOLDER[role] ?? 'Search candidates, jobs, emails, calls…'} />
-        <kbd className="hidden md:inline text-[10px] px-1.5 py-0.5 rounded border border-[#E3E0DA] bg-white">Ctrl K</kbd>
+        <kbd className="hidden md:inline text-[11px] px-1.5 py-0.5 rounded border border-[#E3E0DA] bg-white">Ctrl K</kbd>
       </label>
       {open && q.trim() !== '' && (
-        <div id="search-results" role="listbox" className="absolute left-0 right-0 top-11 z-50 bg-white rounded-xl border border-[#ECEAE6] shadow-lg py-1.5 max-h-[70vh] overflow-y-auto">
+        <div id={phone ? 'search-results-phone' : 'search-results'} role="listbox" className="absolute left-0 right-0 top-11 z-50 bg-white rounded-xl border border-[#ECEAE6] shadow-lg py-1.5 max-h-[70vh] overflow-y-auto">
           {hits.length === 0 && <p className="px-4 py-3 text-[13px] text-[#686661]">Nothing matches “{q.trim()}”.</p>}
           {SEARCH_GROUPS.map((g) => {
             const group = hits.filter((h) => h.kind === g.kind)
@@ -93,17 +97,17 @@ export function GlobalSearch() {
             const Icon = HIT_ICON[g.kind]
             return (
               <div key={g.kind}>
-                <div className="px-4 pt-2 pb-1 text-[10.5px] font-semibold uppercase tracking-wide text-[#8A877F]">{g.label}</div>
+                <div className="px-4 pt-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-[#6B6862]">{g.label}</div>
                 {group.map((h) => {
                   const i = hits.indexOf(h)
                   return (
                     <button key={`${h.kind}-${h.id}`} type="button" role="option" aria-selected={i === active}
                       onMouseEnter={() => setActive(i)} onClick={() => go(h)}
                       className={`w-full flex items-center gap-3 px-4 py-2 text-left ${i === active ? 'bg-[#F5F4F1]' : ''}`}>
-                      <Icon size={15} className="shrink-0 text-[#8A877F]" />
+                      <Icon size={15} className="shrink-0 text-[#6B6862]" />
                       <span className="min-w-0">
                         <span className="block text-[13px] font-medium truncate">{h.title}</span>
-                        <span className="block text-[11.5px] text-[#8A877F] truncate">{h.detail}</span>
+                        <span className="block text-[12px] text-[#6B6862] truncate">{h.detail}</span>
                       </span>
                     </button>
                   )
@@ -143,7 +147,7 @@ export function NotificationsMenu() {
         className={`relative w-9 h-9 rounded-lg border grid place-items-center ${open ? 'bg-[#141413] border-[#141413] text-white' : 'border-[#ECEAE6] text-[#57554F]'}`}>
         <Bell size={16} />
         {unread.length > 0 && (
-          <span className="absolute -top-1.5 -right-1.5 min-w-4.5 h-4.5 px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold grid place-items-center ring-2 ring-white">
+          <span className="absolute -top-1.5 -right-1.5 min-w-4.5 h-4.5 px-1 rounded-full bg-[#DC2626] text-white text-[11px] font-bold grid place-items-center ring-2 ring-white">
             {unread.length > 9 ? '9+' : unread.length}
           </span>
         )}
@@ -168,7 +172,7 @@ export function NotificationsMenu() {
                     <span className="w-8 h-8 rounded-full bg-[#F1EFEB] grid place-items-center shrink-0 text-[#57554F]"><Icon size={14} /></span>
                     <span className="min-w-0 flex-1">
                       <span className={`block text-[13px] truncate ${isNew ? 'font-semibold' : 'text-[#3D3B37]'}`}>{n.title}</span>
-                      <span className="block text-[11.5px] text-[#8A877F] truncate">{n.detail}</span>
+                      <span className="block text-[12px] text-[#6B6862] truncate">{n.detail}</span>
                     </span>
                     {isNew && <span className="w-2 h-2 rounded-full bg-[#4F46E5] mt-1.5 shrink-0" aria-label="New" />}
                   </button>
@@ -202,16 +206,16 @@ export function ProfileMenu() {
         <Avatar initials={user.initials} color={user.color} />
         <span className="hidden md:block leading-tight text-left">
           <span className="block text-[13px] font-semibold">{user.name}</span>
-          <span className="block text-[11px] text-[#8A877F]">{user.title}</span>
+          <span className="block text-[12px] text-[#6B6862]">{user.title}</span>
         </span>
-        <ChevronDown size={16} className={`hidden md:block text-[#9C9991] transition-transform ${open ? 'rotate-180' : ''}`} />
+        <ChevronDown size={16} className={`hidden md:block text-[#6B6862] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       {open && (
         <div role="menu" className="absolute right-0 top-11 z-50 w-64 bg-white rounded-xl border border-[#ECEAE6] shadow-lg py-1.5">
           <div className="px-4 py-2 border-b border-[#ECEAE6] mb-1">
             <div className="text-[13px] font-semibold">{user.name}</div>
-            <div className="text-[11.5px] text-[#8A877F] truncate">{user.email}</div>
-            <div className="text-[11px] text-[#8A877F]">{ROLE_LABELS[user.role]}</div>
+            <div className="text-[12px] text-[#6B6862] truncate">{user.email}</div>
+            <div className="text-[12px] text-[#6B6862]">{ROLE_LABELS[user.role]}</div>
           </div>
           <MenuItem icon={<User size={15} />} onClick={() => { setOpen(false); navigate('/account') }}>My account</MenuItem>
           <MenuItem icon={<LogOut size={15} />} onClick={() => { setOpen(false); navigate('/signin', { replace: true }); signOut() }}>Sign out</MenuItem>
@@ -224,7 +228,7 @@ export function ProfileMenu() {
 function MenuItem({ icon, onClick, children }: { icon: ReactNode; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" role="menuitem" onClick={onClick} className="w-full flex items-center gap-2.5 px-4 py-2 text-[13px] text-[#3D3B37] hover:bg-[#F5F4F1]">
-      <span className="text-[#8A877F]">{icon}</span>{children}
+      <span className="text-[#6B6862]">{icon}</span>{children}
     </button>
   )
 }

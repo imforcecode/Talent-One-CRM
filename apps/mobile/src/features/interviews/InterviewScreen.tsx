@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
-import { RECOMMENDATIONS, averageScore, dayLabel, interviewParts, stageLabel } from '@shared/recruitment'
+import { RECOMMENDATIONS, averageScore, dayLabel, interviewParts, moveBlock, stageLabel } from '@shared/recruitment'
 import { colors } from '@shared/theme'
 import type { Interview, Recommendation } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
@@ -34,7 +34,9 @@ function Detail({ iv }: { iv: Interview }) {
   function save() {
     if (!ready || !rec) return
     dispatch({ type: 'saveScorecard', interviewId: iv.id, scorecard: scores, notes, recommendation: rec })
-    toast(rec === 'Advance' ? `Saved. ${candidate.name.split(' ')[0]} moved to With client.` : 'Scorecard saved')
+    const block = rec === 'Advance' ? moveBlock(state, iv.applicationId, 'submitted') : null
+    if (block) toast(`Saved. ${block}`, 'warn')
+    else toast(rec === 'Advance' ? `Saved. ${candidate.name.split(' ')[0]} moved to With client.` : 'Scorecard saved')
   }
 
   return (

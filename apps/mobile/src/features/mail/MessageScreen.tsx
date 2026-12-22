@@ -96,7 +96,7 @@ function Message({ m }: { m: MailMessage }) {
             {([['reply', 'corner-up-left', 'Reply'], ['replyAll', 'users', 'Reply all'], ['forward', 'corner-up-right', 'Forward']] as const).map(([mode, icon, label]) => (
               <Pressable key={mode} onPress={() => compose(mode)} style={{ flex: 1, alignItems: 'center', paddingVertical: 10, gap: 3 }}>
                 <Feather name={icon} size={18} color={colors.ink} />
-                <Text style={{ fontSize: 11.5, color: colors.text }}>{label}</Text>
+                <Text style={{ fontSize: 12, color: colors.text }}>{label}</Text>
               </Pressable>
             ))}
           </View>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { TODAY } from '@shared/comms-data'
-import { INTERVIEW_MODES, addDays, bookableApplications, dayLabel, relativeDay } from '@shared/recruitment'
+import { INTERVIEW_MODES, addDays, bookableApplications, clashText, clashesAt, dayLabel, firstFreeStart, relativeDay } from '@shared/recruitment'
 import { colors } from '@shared/theme'
 import type { InterviewMode } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
@@ -20,11 +20,13 @@ export function ScheduleSheet({ visible, onClose, onBooked }: { visible: boolean
   const options = bookableApplications(state)
   const [appId, setAppId] = useState(options[0]?.application.id ?? '')
   const [date, setDate] = useState(TODAY)
-  const [start, setStart] = useState<(typeof TIMES)[number]>('10:00')
+  const [start, setStart] = useState<(typeof TIMES)[number]>(() => firstFreeStart(state, TODAY, 60, TIMES))
   const [length, setLength] = useState<(typeof LENGTHS)[number]>('60')
   const [mode, setMode] = useState<InterviewMode>('Teams')
   const picked = options.find((o) => o.application.id === appId)
   const where = mode === 'Teams' ? 'Microsoft Teams' : mode === 'Phone' ? (picked?.candidate.phone ?? 'Phone') : `${picked?.job.client ?? ''}, ${picked?.job.location ?? ''}`
+
+  const clashes = clashesAt(state, date, start, Number(length))
 
   function book() {
     if (!picked) return
@@ -41,7 +43,7 @@ export function ScheduleSheet({ visible, onClose, onBooked }: { visible: boolean
         <View style={fields.sheetHeader}>
           <Pressable onPress={onClose} hitSlop={10}><Text style={ui.link}>Cancel</Text></Pressable>
           <Text style={ui.title}>Schedule interview</Text>
-          <Pressable onPress={book} hitSlop={10} disabled={!picked}><Text style={[ui.link, !picked && { color: colors.placeholder }]}>Book</Text></Pressable>
+          <Pressable onPress={book} hitSlop={10} disabled={!picked}><Text style={[ui.link, !picked && { color: colors.placeholder }]}>{clashes.length ? 'Book anyway' : 'Book'}</Text></Pressable>
         </View>
         <ScrollView contentContainerStyle={{ padding: 16, gap: 10 }}>
           <Text style={fields.label}>Candidate and job</Text>
@@ -67,6 +69,11 @@ export function ScheduleSheet({ visible, onClose, onBooked }: { visible: boolean
           <ChipRow options={TIMES} value={start} onChange={setStart} />
           <Text style={fields.label}>Length</Text>
           <ChipRow options={LENGTHS} value={length} onChange={setLength} label={(l) => `${l} min`} />
+          {clashes.length > 0 && (
+            <View accessibilityRole="alert" style={{ backgroundColor: '#FFF7ED', borderRadius: 12, padding: 12 }}>
+              <Text style={{ fontSize: 13, color: '#9A3412' }}>You already have something at this time: {clashes.map(clashText).join('; ')}. Pick another time, or book it anyway.</Text>
+            </View>
+          )}
           <Text style={fields.label}>How</Text>
           <ChipRow options={INTERVIEW_MODES} value={mode} onChange={setMode} />
           <Text style={ui.subtitle}>Where: {where}. The candidate gets a calendar invite and moves to Interview on the board.</Text>

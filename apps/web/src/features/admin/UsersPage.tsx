@@ -49,7 +49,7 @@ export function UsersPage() {
             return (
               <li key={u.id} className="flex flex-col md:flex-row md:items-center gap-3 px-5 py-3 border-t border-[#F3F1ED] first:border-t-0">
                 <div className="flex items-center gap-3 md:w-96 min-w-0">
-                  <Avatar initials={u.initials} color={u.active ? u.color : '#A8A29E'} />
+                  <Avatar initials={u.initials} color={u.active ? u.color : '#716E67'} />
                   <div className="min-w-0">
                     <div className="text-[13.5px] font-semibold truncate">{u.name}{self && <span className="text-[#1D4ED8] font-medium"> · you</span>}</div>
                     <div className="text-[12px] text-[#686661] truncate">{u.email} · {u.title}</div>
@@ -120,7 +120,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
           </Select>
         </Field>
         {err && (f.name || f.email) && <p className="text-[12.5px] text-[#B91C1C]">{err}</p>}
-        <p className="text-[12px] text-[#8A877F]">There's no password to set. They sign in with their company Microsoft 365 account and two-factor.</p>
+        <p className="text-[12px] text-[#6B6862]">There's no password to set. They sign in with their company Microsoft 365 account and two-factor.</p>
       </div>
     </Dialog>
   )

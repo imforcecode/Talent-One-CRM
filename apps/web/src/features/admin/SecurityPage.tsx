@@ -49,7 +49,7 @@ export function SecurityPage() {
                   <span className="w-9 h-9 rounded-xl grid place-items-center bg-[#F3F1ED]"><Icon size={16} /></span>
                   <div className="flex-1 min-w-0">
                     <div className="text-[13.5px] font-semibold truncate">{g.name}</div>
-                    <div className="text-[11.5px] text-[#8A877F]">{g.every} · ran {g.lastRun}</div>
+                    <div className="text-[12px] text-[#6B6862]">{g.every} · ran {g.lastRun}</div>
                   </div>
                   <label className="inline-flex items-center gap-2 cursor-pointer">
                     <input type="checkbox" role="switch" checked={on} aria-label={`${g.name} ${on ? 'on' : 'off'}`} className="sr-only peer"
@@ -86,11 +86,11 @@ export function SecurityPage() {
                   <span className="pt-1.5"><SeverityDot s={a.severity} /></span>
                   <div className="flex-1 min-w-0">
                     <div className="text-[13.5px] font-semibold">{a.title}</div>
-                    <div className="text-[12px] text-[#8A877F]">{SECURITY_AGENTS.find((g) => g.id === a.agentId)?.name} · {a.who} · {whenLabel(a.at, TODAY)}</div>
+                    <div className="text-[12px] text-[#6B6862]">{SECURITY_AGENTS.find((g) => g.id === a.agentId)?.name} · {a.who} · {whenLabel(a.at, TODAY)}</div>
                   </div>
                   <div className="flex flex-col items-end gap-1">
                     <SeverityPill s={a.severity} />
-                    <span className="text-[11.5px] text-[#686661]">{ALERT_STATUS_LABEL[a.status]}</span>
+                    <span className="text-[12px] text-[#686661]">{ALERT_STATUS_LABEL[a.status]}</span>
                   </div>
                 </button>
               </li>
@@ -110,8 +110,8 @@ export function SecurityPage() {
               <p className="text-[13px] mt-1">{selected.action}</p>
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-2 text-[12.5px]">
-              <div><dt className="text-[#8A877F]">Found by</dt><dd className="font-medium">{SECURITY_AGENTS.find((g) => g.id === selected.agentId)?.name}</dd></div>
-              <div><dt className="text-[#8A877F]">Who or what</dt><dd className="font-medium">{selected.who}</dd></div>
+              <div><dt className="text-[#6B6862]">Found by</dt><dd className="font-medium">{SECURITY_AGENTS.find((g) => g.id === selected.agentId)?.name}</dd></div>
+              <div><dt className="text-[#6B6862]">Who or what</dt><dd className="font-medium">{selected.who}</dd></div>
             </dl>
             <div className="mt-4 flex flex-wrap gap-2">
               {selected.status === 'open' && <Button onClick={() => setStatus(selected.id, 'investigating')}>Look into it</Button>}
@@ -121,7 +121,7 @@ export function SecurityPage() {
               </>}
               {(selected.status === 'resolved' || selected.status === 'dismissed') && <Button onClick={() => setStatus(selected.id, 'open')}>Reopen</Button>}
             </div>
-            <p className="mt-3 text-[11.5px] text-[#8A877F]">Every change here is written to the audit log with your name.</p>
+            <p className="mt-3 text-[12px] text-[#6B6862]">Every change here is written to the audit log with your name.</p>
           </Card>
         )}
       </div>

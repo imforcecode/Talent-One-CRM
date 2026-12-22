@@ -58,7 +58,7 @@ export function HiringPage() {
           {canHand && pickable.length > 0 && (
             <div className="flex items-center gap-3 px-4 py-2.5 border-b border-[#ECEAE6] bg-[#FBFAF8] rounded-t-2xl">
               <label className="flex items-center gap-2 text-[12.5px] text-[#57554F]">
-                <input type="checkbox" checked={allOn} onChange={() => setPicked(allOn ? [] : pickable.map((s) => s.id))} className="w-4 h-4 accent-[#141413]" aria-label="Select all" />
+                <input type="checkbox" checked={allOn} onChange={() => setPicked(allOn ? [] : pickable.map((s) => s.id))} className="w-6 h-6 accent-[#141413]" aria-label="Select all" />
                 {chosen.length ? `${chosen.length} selected` : 'Select companies to hand over together'}
               </label>
               {chosen.length > 0 && (
@@ -78,7 +78,7 @@ export function HiringPage() {
                   {canHand && (
                     <span className="pl-4 pt-4">
                       <input type="checkbox" checked={picked.includes(s.id)} onChange={() => toggle(s.id)} disabled={s.status === 'handed' || s.status === 'dismissed'}
-                        className="w-4 h-4 accent-[#141413] disabled:opacity-30" aria-label={`Select ${s.company}`} />
+                        className="w-6 h-6 accent-[#141413] disabled:opacity-30" aria-label={`Select ${s.company}`} />
                     </span>
                   )}
                   <button type="button" onClick={() => setParams({ s: s.id })} aria-current={on}
@@ -90,11 +90,11 @@ export function HiringPage() {
                         {s.urgent && s.status !== 'handed' && <Flame size={13} className="text-[#EA580C] shrink-0" aria-label="Urgent" />}
                       </span>
                       <span className="block text-[12.5px] text-[#3D3B37] truncate">{s.roles} · {s.city}</span>
-                      <span className="block text-[11.5px] text-[#8A877F] mt-0.5">{s.source} · {foundAgo(s.foundAt, NOW)}</span>
+                      <span className="block text-[12px] text-[#6B6862] mt-0.5">{s.source} · {foundAgo(s.foundAt, NOW)}</span>
                     </span>
                     <span className="flex flex-col items-end gap-1.5 shrink-0">
                       <Pill tone={STATUS_TONE[s.status]}>{STATUS_LABEL[s.status]}</Pill>
-                      {s.poolMatches > 0 && <span className="text-[11.5px] text-[#0F7A5C] font-medium">{s.poolMatches} fit</span>}
+                      {s.poolMatches > 0 && <span className="text-[12px] text-[#0F7A5C] font-medium">{s.poolMatches} fit</span>}
                     </span>
                   </button>
                 </li>
@@ -171,7 +171,7 @@ function SignalDetail({ s }: { s: JobSignal }) {
                 {s.contact.phone ? <div className="tabular-nums">{s.contact.phone}</div> : <div className="text-[#B45309]">No phone number found</div>}
                 <div className="break-all">{s.contact.email}</div>
               </div>
-              <div className="text-[11.5px] text-[#8A877F] mt-1.5">Found: {s.contact.foundOn}. Business contact details only.</div>
+              <div className="text-[12px] text-[#6B6862] mt-1.5">Found: {s.contact.foundOn}. Business contact details only.</div>
             </div>
             {open && (
               <div className="flex flex-col gap-2 shrink-0">
@@ -204,7 +204,7 @@ function SignalDetail({ s }: { s: JobSignal }) {
                   <Copy size={12} /> Copy
                 </button>
               </div>
-              <div className="rounded-xl border border-[#ECEAE6] p-3 text-[12.5px] max-h-64 overflow-y-auto">
+              <div tabIndex={0} role="region" aria-label="Email preview" className="rounded-xl border border-[#ECEAE6] p-3 text-[12.5px] max-h-64 overflow-y-auto">
                 <div className="font-semibold">{pitch.emailSubject}</div>
                 <p className="whitespace-pre-line text-[#3D3B37] mt-2">{pitch.emailBody}</p>
               </div>
@@ -261,7 +261,7 @@ function HandDialog({ s, onClose }: { s: JobSignal; onClose: () => void }) {
           <Select value={owner} onChange={(e) => setOwner(e.target.value)} className="w-full mt-1.5">{SALES_TEAM.map((r) => <option key={r.id} value={r.id}>{r.name} · {r.team}</option>)}</Select>
         </label>
       )}
-      <p className="text-[12px] text-[#8A877F] mt-3">{rep?.name.split(' ')[0] ?? 'Sales'} gets a notification straight away.</p>
+      <p className="text-[12px] text-[#6B6862] mt-3">{rep?.name.split(' ')[0] ?? 'Sales'} gets a notification straight away.</p>
     </Dialog>
   )
 }
@@ -282,7 +282,7 @@ function DismissDialog({ s, onClose }: { s: JobSignal; onClose: () => void }) {
           </label>
         ))}
       </div>
-      <p className="text-[12px] text-[#8A877F] mt-3">The scout learns from this and shows fewer posts like it.</p>
+      <p className="text-[12px] text-[#6B6862] mt-3">The scout learns from this and shows fewer posts like it.</p>
     </Dialog>
   )
 }

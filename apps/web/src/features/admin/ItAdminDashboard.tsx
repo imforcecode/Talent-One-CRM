@@ -50,7 +50,7 @@ export function ItAdminDashboard() {
                       <div className="flex-1 min-w-0">
                         <div className="text-[13px] font-semibold truncate">{a.title}</div>
                         <div className="text-[12px] text-[#686661] line-clamp-1">{a.summary}</div>
-                        <div className="text-[11.5px] text-[#8A877F] mt-0.5">{SECURITY_AGENTS.find((g) => g.id === a.agentId)?.name} · {whenLabel(a.at, TODAY)}</div>
+                        <div className="text-[12px] text-[#6B6862] mt-0.5">{SECURITY_AGENTS.find((g) => g.id === a.agentId)?.name} · {whenLabel(a.at, TODAY)}</div>
                       </div>
                       <SeverityPill s={a.severity} />
                     </Link>
@@ -72,7 +72,7 @@ export function ItAdminDashboard() {
                     <span className="w-8 h-8 rounded-lg grid place-items-center bg-[#F3F1ED]"><Icon size={15} /></span>
                     <div className="flex-1 min-w-0">
                       <div className="text-[13px] font-semibold truncate">{g.name}</div>
-                      <div className="text-[11.5px] text-[#8A877F]">{on ? `Ran ${g.lastRun}` : 'Turned off'}</div>
+                      <div className="text-[12px] text-[#6B6862]">{on ? `Ran ${g.lastRun}` : 'Turned off'}</div>
                     </div>
                     {!on ? <Pill tone="red">Off</Pill> : s.worst ? <SeverityPill s={s.worst} /> : <Pill tone="green">OK</Pill>}
                   </li>
@@ -94,7 +94,7 @@ export function ItAdminDashboard() {
                   <Link to={`/tickets?id=${t.id}`} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#FBFAF8]">
                     <div className="flex-1 min-w-0">
                       <div className="text-[13px] font-semibold truncate">#{t.number} {t.subject}</div>
-                      <div className="text-[11.5px] text-[#8A877F] truncate">{t.from.name} · {t.category} · {whenLabel(t.createdAt, TODAY)}</div>
+                      <div className="text-[12px] text-[#6B6862] truncate">{t.from.name} · {t.category} · {whenLabel(t.createdAt, TODAY)}</div>
                     </div>
                     <Pill tone={TICKET_STATUS_TONE[t.status]}>{TICKET_STATUS_LABEL[t.status]}</Pill>
                   </Link>
@@ -108,7 +108,7 @@ export function ItAdminDashboard() {
               {audit.map((e) => (
                 <li key={e.id} className="flex gap-2.5 text-[12.5px]">
                   <span className={`mt-1.5 w-1.5 h-1.5 rounded-full shrink-0 ${e.level === 'warning' ? 'bg-[#EA580C]' : 'bg-[#A8A29E]'}`} />
-                  <div className="min-w-0"><b>{e.actor}</b> · {e.action} <span className="text-[#686661]">{e.target}</span><div className="text-[11px] text-[#8A877F]">{whenLabel(e.at, TODAY)}</div></div>
+                  <div className="min-w-0"><b>{e.actor}</b> · {e.action} <span className="text-[#686661]">{e.target}</span><div className="text-[12px] text-[#6B6862]">{whenLabel(e.at, TODAY)}</div></div>
                 </li>
               ))}
             </ol>

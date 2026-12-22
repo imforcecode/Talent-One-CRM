@@ -32,7 +32,7 @@ export function ScoutCard({ toggle }: { toggle?: ReactNode }) {
         <Pressable key={x.id} onPress={() => router.push(`/signal/${x.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 }}>
           <Feather name={x.urgent ? 'zap' : 'circle'} size={11} color={x.urgent ? '#EA580C' : colors.accent} />
           <Text style={{ flex: 1, fontSize: 13, color: colors.ink }} numberOfLines={1}>{x.company} · {x.roles}</Text>
-          <Text style={{ fontSize: 11.5, color: colors.textMuted }}>{foundAgo(x.foundAt, now)}</Text>
+          <Text style={{ fontSize: 12, color: colors.textMuted }}>{foundAgo(x.foundAt, now)}</Text>
         </Pressable>
       ))}
       <Pressable onPress={() => router.push('/hiring')} hitSlop={6}><Text style={ui.link}>See every company hiring</Text></Pressable>

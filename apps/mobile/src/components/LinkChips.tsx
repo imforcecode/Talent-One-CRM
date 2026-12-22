@@ -27,7 +27,7 @@ export function LinkChips({ links }: { links: LinkRef[] }) {
         <Pressable key={`${l.kind}-${l.id}`} onPress={() => router.push(`${ROUTE[l.kind]}/${l.id}` as never)}
           style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, backgroundColor: '#F1EFEB' }}>
           <Feather name={ICON[l.kind]} size={11} color={colors.text} />
-          <Text style={{ fontSize: 11.5, fontWeight: '500', color: colors.text }}>{linkLabel(state, l)}</Text>
+          <Text style={{ fontSize: 12, fontWeight: '500', color: colors.text }}>{linkLabel(state, l)}</Text>
         </Pressable>
       ))}
     </View>

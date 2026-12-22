@@ -70,7 +70,7 @@ export function BulkHandDialog({ signals, onClose, onDone }: { signals: JobSigna
             <div key={r.id} className="flex gap-3 px-3 py-2.5">
               <Avatar initials={r.initials} color={r.color} size={28} />
               <div className="flex-1 min-w-0">
-                <div className="text-[13px] font-semibold">{r.name} <span className="text-[#8A877F] font-normal">· {mine.length} {mine.length === 1 ? 'lead' : 'leads'}</span></div>
+                <div className="text-[13px] font-semibold">{r.name} <span className="text-[#6B6862] font-normal">· {mine.length} {mine.length === 1 ? 'lead' : 'leads'}</span></div>
                 <div className="text-[12px] text-[#686661]">{mine.map((s) => `${s.company} (${expectedValue(s)})`).join(', ')}</div>
               </div>
             </div>
@@ -82,7 +82,7 @@ export function BulkHandDialog({ signals, onClose, onDone }: { signals: JobSigna
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={LIMITS.note} placeholder="e.g. Ladysmith and Bluff Marine are urgent: please call before 12:00."
           className="mt-1.5 w-full rounded-xl border border-[#E3E0DA] px-3 py-2 text-[13px] font-normal outline-none focus:border-[#141413]" />
       </label>
-      <p className="text-[12px] text-[#8A877F] mt-2">Each rep gets the leads in their list and one email with every company's contact, phone, link and why now. A copy stays in your Sent folder.</p>
+      <p className="text-[12px] text-[#6B6862] mt-2">Each rep gets the leads in their list and one email with every company's contact, phone, link and why now. A copy stays in your Sent folder.</p>
     </Dialog>
   )
 }

@@ -32,9 +32,9 @@ export function AccountPage() {
           <div className="flex-1 min-w-0">
             <div className="text-[17px] font-semibold">{user.name}</div>
             <div className="text-[13px] text-[#686661]">{user.title} · {ROLE_LABELS[user.role]}</div>
-            <div className="text-[12.5px] text-[#8A877F] mt-0.5">{user.email}</div>
+            <div className="text-[12.5px] text-[#6B6862] mt-0.5">{user.email}</div>
           </div>
-          <div className="text-[11.5px] text-[#8A877F] flex gap-1.5 sm:max-w-60">
+          <div className="text-[12px] text-[#6B6862] flex gap-1.5 sm:max-w-60">
             <Building2 size={13} className="shrink-0 mt-0.5" />
             Your name, title and role come from Microsoft 365 and IT admin. Ask IT admin to change them.
           </div>
@@ -55,7 +55,7 @@ export function AccountPage() {
                   <li key={k.kind} className="flex items-center gap-4 py-3 border-t border-[#ECEAE6] first:border-t-0">
                     <div className="flex-1">
                       <div className="text-[13.5px] font-medium">{k.label}</div>
-                      <div className="text-[12px] text-[#8A877F]">{k.detail}</div>
+                      <div className="text-[12px] text-[#6B6862]">{k.detail}</div>
                     </div>
                     <button type="button" role="switch" aria-checked={on} aria-label={k.label}
                       onClick={() => dispatch({ type: 'updateAccount', changes: { notify: { ...state.account.notify, [k.kind]: !on } } })}
@@ -72,8 +72,8 @@ export function AccountPage() {
         <Card>
           <CardHeader title="Calls" />
           <div className="px-5 pb-5 space-y-3 text-[13px]">
-            <p className="flex gap-2"><Phone size={15} className="shrink-0 mt-0.5 text-[#8A877F]" /> People you call see <span className="font-semibold">{state.account.callerId}</span>.</p>
-            <p className="flex gap-2"><Mic size={15} className="shrink-0 mt-0.5 text-[#8A877F]" /> Every call is recorded automatically to the CRM's storage. {RECORDING_NOTICE} If the caller objects, tap Stop rec.</p>
+            <p className="flex gap-2"><Phone size={15} className="shrink-0 mt-0.5 text-[#6B6862]" /> People you call see <span className="font-semibold">{state.account.callerId}</span>.</p>
+            <p className="flex gap-2"><Mic size={15} className="shrink-0 mt-0.5 text-[#6B6862]" /> Every call is recorded automatically to the CRM's storage. {RECORDING_NOTICE} If the caller objects, tap Stop rec.</p>
           </div>
         </Card>
 

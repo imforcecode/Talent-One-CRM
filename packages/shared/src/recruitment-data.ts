@@ -304,7 +304,7 @@ export const APPLICATIONS: Application[] = [
   { id: 'ap-3', candidateId: 'c-108', jobId: 'job-0377', stage: 'sourced', next: 'Not looking', favourite: false },
   { id: 'ap-4', candidateId: 'c-102', jobId: 'job-0398', stage: 'screened', next: 'Book interview', favourite: true },
   { id: 'ap-5', candidateId: 'c-105', jobId: 'job-0421', stage: 'screened', next: 'Book interview', favourite: false },
-  { id: 'ap-6', candidateId: 'c-103', jobId: 'job-0421', stage: 'interview', next: 'Thu 09:00 · on site', favourite: false },
+  { id: 'ap-6', candidateId: 'c-103', jobId: 'job-0421', stage: 'interview', next: 'Wed 11:00 · Teams', favourite: false },
   { id: 'ap-7', candidateId: 'c-103', jobId: 'job-0412', stage: 'interview', next: 'Thu 10:30 · on site', favourite: false },
   { id: 'ap-8', candidateId: 'c-101', jobId: 'job-0412', stage: 'submitted', next: 'Awaiting client · 1d', favourite: true },
   { id: 'ap-9', candidateId: 'c-104', jobId: 'job-0412', stage: 'submitted', next: 'Awaiting client · 3d', favourite: true },

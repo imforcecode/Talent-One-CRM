@@ -25,7 +25,7 @@ export function Pill({ children, tone = 'neutral' }: { children: ReactNode; tone
   const t = tones[tone]
   return (
     <span
-      className="inline-flex items-center whitespace-nowrap text-[10.5px] font-medium px-2 py-0.5 rounded-full"
+      className="inline-flex items-center whitespace-nowrap text-[11px] font-medium px-2 py-0.5 rounded-full"
       style={{ background: t.bg, color: t.fg }}
     >
       {children}

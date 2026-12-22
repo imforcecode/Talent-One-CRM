@@ -34,7 +34,7 @@ export function Dialler({ onClose }: { onClose: () => void }) {
       <div className="flex items-center gap-1 border-b border-[#ECEAE6] pb-2">
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={LIMITS.name} autoFocus aria-label="Number or name"
           onKeyDown={(e) => { if (e.key === 'Enter' && canCall) call(number) }}
-          placeholder="Number or name" className="flex-1 min-w-0 h-10 text-[20px] font-semibold tracking-wide outline-none text-center placeholder:text-[15px] placeholder:font-normal placeholder:text-[#9C9991]" />
+          placeholder="Number or name" className="flex-1 min-w-0 h-10 text-[20px] font-semibold tracking-wide outline-none text-center placeholder:text-[15px] placeholder:font-normal placeholder:text-[#716E67]" />
         {text && <button type="button" aria-label="Delete" onClick={() => setText(text.slice(0, -1))} className="w-9 h-9 grid place-items-center rounded-lg text-[#686661] hover:bg-[#F1EFEB]"><Delete size={18} /></button>}
       </div>
 
@@ -45,7 +45,7 @@ export function Dialler({ onClose }: { onClose: () => void }) {
               <button type="button" onClick={() => call(m.number, m.name)} className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-[#FBFAF8]">
                 <div className="flex-1 min-w-0">
                   <div className="text-[13px] font-medium truncate">{m.name}</div>
-                  <div className="text-[11.5px] text-[#8A877F] truncate">{formatNumber(m.number)} · {m.detail}</div>
+                  <div className="text-[12px] text-[#6B6862] truncate">{formatNumber(m.number)} · {m.detail}</div>
                 </div>
                 <Phone size={14} className="text-[#15803D]" />
               </button>
@@ -60,7 +60,7 @@ export function Dialler({ onClose }: { onClose: () => void }) {
                 className="w-full text-left flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-[#FBFAF8]">
                 <div className="flex-1 min-w-0">
                   <div className={`text-[13px] font-medium truncate ${c.direction === 'Missed' ? 'text-[#B91C1C]' : ''}`}>{c.contact.split(' · ')[0]}</div>
-                  <div className="text-[11.5px] text-[#8A877F]">{c.direction} · {relativeDay(c.date, TODAY)} {c.time}</div>
+                  <div className="text-[12px] text-[#6B6862]">{c.direction} · {relativeDay(c.date, TODAY)} {c.time}</div>
                 </div>
                 <Phone size={14} className="text-[#15803D]" />
               </button>
@@ -74,7 +74,7 @@ export function Dialler({ onClose }: { onClose: () => void }) {
           <button key={k.key} type="button" onClick={() => setText((t) => t + k.key)} aria-label={k.key}
             className="h-13 rounded-xl bg-[#F6F5F2] hover:bg-[#ECEAE6] active:bg-[#E3E0DA] flex flex-col items-center justify-center">
             <span className="text-[19px] font-semibold leading-none">{k.key}</span>
-            <span className="text-[9px] tracking-widest text-[#8A877F] h-3">{k.letters}</span>
+            <span className="text-[11px] tracking-widest text-[#6B6862] h-3">{k.letters}</span>
           </button>
         ))}
       </div>

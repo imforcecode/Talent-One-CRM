@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { CalendarPlus, Check, Flame, Lock, Mail, Phone, Trophy, X } from 'lucide-react'
+import { CalendarPlus, Check, Flame, Lock, Mail, Phone, RotateCcw, Trophy } from 'lucide-react'
 import { TODAY } from '@shared/comms-data'
-import { LEAD_STAGES, OPEN_STAGES, isOpen, repOf, stageInfo } from '@shared/sales'
+import { LEAD_STAGES, OPEN_STAGES, isOpen, reopenBlock, repOf } from '@shared/sales'
 import { SALES_TEAM } from '@shared/sales-data'
 import { rand } from '@shared/insights'
 import { PERMISSION_DENIED, can } from '@shared/permissions'
@@ -13,15 +13,15 @@ import { useRecruitment } from '../../state/recruitment'
 import { useDial } from '../../calls/useDial'
 import { useToast } from '../../components/Toast'
 import { BackLink } from '../../components/PageHeader'
-import { Dialog } from '../../components/Dialog'
 import { Field, Select, TextInput } from '../../components/form'
-import { Button, Card, CardHeader, Pill } from '../../components/ui'
+import { Button, Card, CardHeader } from '../../components/ui'
 import { newId, nowStamp } from '../../lib/id'
 import { CompanyTile, StagePill } from './bits'
 import { dueText, dueTone } from './format'
 import { Timeline } from './Timeline'
 import { BookMeetingDialog } from './BookMeetingDialog'
 import { SlaCard } from '../sla/SlaCard'
+import { useMoveLead } from './useMoveLead'
 import { canOpen } from '../../config/navigation'
 
 export function LeadDetailPage() {
@@ -40,19 +40,14 @@ function LeadView({ lead }: { lead: Lead }) {
   const dial = useDial()
   const toast = useToast()
   const navigate = useNavigate()
-  const [losing, setLosing] = useState(false)
   const [booking, setBooking] = useState(false)
   const canEdit = can(user.role, 'leads.edit')
   const client = state.clients.find((c) => c.leadId === lead.id || c.company === lead.company)
   const emails = state.messages.filter((m) => m.folder !== 'trash' && m.links.some((l) => l.kind === 'lead' && l.id === lead.id))
   const calls = state.calls.filter((c) => c.links.some((l) => l.kind === 'lead' && l.id === lead.id))
 
-  function move(stage: LeadStage) {
-    if (stage === lead.stage) return
-    if (stage === 'lost') { setLosing(true); return }
-    dispatch({ type: 'moveLead', leadId: lead.id, stage, at: nowStamp(), byName: user.name, clientId: newId('cl'), taskId: newId('t') })
-    toast(stage === 'won' ? `${lead.company} won. Added to Clients, with a hand-over task for Recruitment` : `Moved to ${stageInfo(stage).label}`)
-  }
+  const { move: moveLead, dialog } = useMoveLead()
+  const move = (stage: LeadStage) => moveLead(lead, stage)
 
   const email = () => navigate(`/inbox?compose=new&to=${encodeURIComponent(lead.contact.email)}`)
 
@@ -100,6 +95,7 @@ function LeadView({ lead }: { lead: Lead }) {
               <span className="w-9 h-9 rounded-xl bg-[#F0FDF4] text-[#15803D] grid place-items-center"><Trophy size={17} /></span>
               <div className="flex-1 text-[13px]">Won {lead.closedAt && relativeDay(lead.closedAt, TODAY).toLowerCase()}. {client ? 'This company is now a client.' : ''}</div>
               {client && canOpen(user.role, '/clients') && <Link to={`/clients/${client.id}`} className="text-[13px] font-semibold text-[#1D4ED8]">Open client</Link>}
+              {canEdit && !reopenBlock(state, lead.id) && <Button onClick={() => move('negotiation')}><RotateCcw size={15} /> Reopen</Button>}
             </Card>
           )}
           {lead.stage === 'lost' && (
@@ -142,33 +138,33 @@ function LeadView({ lead }: { lead: Lead }) {
               <ul className="px-3 pb-3">
                 {calls.map((c) => (
                   <li key={c.id}><Link to={`/calls/${c.id}`} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#FBFAF8]">
-                    <Phone size={14} className="text-[#8A877F]" />
+                    <Phone size={14} className="text-[#6B6862]" />
                     <span className="flex-1 min-w-0 text-[13px] truncate">{c.direction} call · {durationLabel(c.duration)}</span>
-                    <span className="text-[11.5px] text-[#8A877F]">{relativeDay(c.date, TODAY)}</span>
+                    <span className="text-[12px] text-[#6B6862]">{relativeDay(c.date, TODAY)}</span>
                   </Link></li>
                 ))}
                 {emails.map((m) => (
                   <li key={m.id}><Link to={`/inbox?folder=${m.folder}&m=${m.id}`} className="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-[#FBFAF8]">
-                    <Mail size={14} className="text-[#8A877F]" />
+                    <Mail size={14} className="text-[#6B6862]" />
                     <span className="flex-1 min-w-0 text-[13px] truncate">{m.subject}</span>
-                    <span className="text-[11.5px] text-[#8A877F]">{relativeDay(m.at.slice(0, 10), TODAY)}</span>
+                    <span className="text-[12px] text-[#6B6862]">{relativeDay(m.at.slice(0, 10), TODAY)}</span>
                   </Link></li>
                 ))}
               </ul>
             </Card>
           )}
-          {canEdit && isOpen(lead) && <button type="button" onClick={() => setLosing(true)} className="text-[12.5px] text-[#B91C1C] font-medium px-1">Mark as lost…</button>}
+          {canEdit && isOpen(lead) && <button type="button" onClick={() => move('lost')} className="text-[12.5px] text-[#B91C1C] font-medium px-1">Mark as lost…</button>}
         </div>
       </div>
 
       {booking && <BookMeetingDialog initial={{ kind: 'lead', id: lead.id }} onClose={() => setBooking(false)} />}
-      {losing && <LostDialog lead={lead} onClose={() => setLosing(false)} />}
+      {dialog}
     </div>
   )
 }
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
-  return <div className="flex items-center gap-3"><span className="w-16 shrink-0 text-[#8A877F]">{label}</span><span className="flex-1 min-w-0">{children}</span></div>
+  return <div className="flex items-center gap-3"><span className="w-16 shrink-0 text-[#6B6862]">{label}</span><span className="flex-1 min-w-0">{children}</span></div>
 }
 
 /** New → … → Won. Click a step to move the lead there. */
@@ -185,7 +181,7 @@ function StageBar({ lead, onMove }: { lead: Lead; onMove?: (s: LeadStage) => voi
             <li key={s.id} className="flex-1 min-w-24">
               <button type="button" disabled={!onMove} onClick={() => onMove?.(s.id)} aria-current={current ? 'step' : undefined}
                 className={`w-full h-9 rounded-lg text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors ${
-                  current ? 'bg-[#141413] text-white' : done ? 'bg-[#EEF2FF] text-[#3730A3]' : 'text-[#8A877F] hover:bg-[#F5F4F1]'}`}>
+                  current ? 'bg-[#141413] text-white' : done ? 'bg-[#EEF2FF] text-[#3730A3]' : 'text-[#6B6862] hover:bg-[#F5F4F1]'}`}>
                 {done && !current && <Check size={13} />}{s.label}
               </button>
             </li>
@@ -249,27 +245,5 @@ function NextStepCard({ lead, readOnly }: { lead: Lead; readOnly?: boolean }) {
         )}
       </div>
     </Card>
-  )
-}
-
-function LostDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) {
-  const user = useUser()
-  const { dispatch } = useRecruitment()
-  const toast = useToast()
-  const [reason, setReason] = useState('')
-  const REASONS = ['Went with another agency', 'Hiring in-house', 'No budget', 'Roles put on hold', 'No response']
-  function save() {
-    dispatch({ type: 'moveLead', leadId: lead.id, stage: 'lost', at: nowStamp(), byName: user.name, lostReason: reason })
-    toast(`${lead.company} marked as lost`)
-    onClose()
-  }
-  return (
-    <Dialog title={`Why was ${lead.company} lost?`} onClose={onClose}
-      footer={<><Button onClick={onClose}><X size={15} /> Cancel</Button><Button variant="primary" onClick={save} disabled={!reason.trim()}>Mark as lost</Button></>}>
-      <div className="flex flex-wrap gap-1.5 mb-3">
-        {REASONS.map((r) => <button key={r} type="button" onClick={() => setReason(r)}><Pill tone={reason === r ? 'blue' : 'neutral'}>{r}</Pill></button>)}
-      </div>
-      <Field label="Reason"><TextInput value={reason} onChange={(e) => setReason(e.target.value)} placeholder="So the team can learn from it" /></Field>
-    </Dialog>
   )
 }

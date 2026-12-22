@@ -10,13 +10,15 @@ import { PageHeader } from '../../components/PageHeader'
 import { Chips } from '../../components/form'
 import { Button, Card, Pill } from '../../components/ui'
 import { LogCallDialog } from './LogCallDialog'
+import { useListParam, useRememberList } from '../../lib/listParams'
 import { DIRECTION_ICON } from './icons'
 
 const FILTERS = ['All', 'Recorded', 'Missed'] as const
 
 export function CallsPage() {
   const { state } = useRecruitment()
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>('All')
+  const [filter, setFilter] = useListParam<(typeof FILTERS)[number]>('show', 'All', FILTERS)
+  useRememberList()
   const [logging, setLogging] = useState(false)
   const [dialling, setDialling] = useState(false)
   const list = state.calls
@@ -55,10 +57,10 @@ function Row({ call: c }: { call: CallRecord }) {
           <div className="text-[12px] text-[#686661] truncate">{c.summary ?? c.notes ?? ''}</div>
         </div>
         <div className="flex flex-col items-end gap-1 shrink-0">
-          <span className="text-[11.5px] text-[#8A877F] whitespace-nowrap">{relativeDay(c.date, TODAY)} · {c.time}</span>
+          <span className="text-[12px] text-[#6B6862] whitespace-nowrap">{relativeDay(c.date, TODAY)} · {c.time}</span>
           <div className="flex items-center gap-1.5">
             {c.recorded && <Pill tone="blue"><Mic size={10} className="mr-0.5" />Recorded</Pill>}
-            <span className="text-[11.5px] text-[#686661]">{durationLabel(c.duration)}</span>
+            <span className="text-[12px] text-[#686661]">{durationLabel(c.duration)}</span>
           </div>
         </div>
       </Link>

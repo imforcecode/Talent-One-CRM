@@ -13,10 +13,10 @@ export function PermissionsPage() {
     <div className="max-w-375 mx-auto">
       <PageHeader title="Permissions" subtitle="What each department can do. The server checks this on every request." />
       <Card>
-        <div className="overflow-x-auto p-5">
+        <div tabIndex={0} role="region" aria-label="Permissions table" className="overflow-x-auto p-5">
           <table className="w-full text-[13px]">
             <thead>
-              <tr className="text-left text-[#8A877F]">
+              <tr className="text-left text-[#6B6862]">
                 <th className="font-medium py-2 pr-3">Permission</th>
                 {ROLES.map((r) => <th key={r} className="font-medium py-2 px-2 text-center whitespace-nowrap">{ROLE_LABELS[r]}</th>)}
               </tr>

@@ -86,7 +86,7 @@ export function ShareJobDialog({ job, onClose }: { job: Job; onClose: () => void
               {network === 'X' && <Pill tone={text.length + 24 > 280 ? 'red' : 'neutral'}>{text.length + 24}/280</Pill>}
             </div>
             <TextArea value={text} onChange={(e) => setText(e.target.value)} rows={network === 'X' ? 3 : 9} aria-label="Post text" />
-            <p className="text-[12px] text-[#8A877F] mt-1.5">
+            <p className="text-[12px] text-[#6B6862] mt-1.5">
               {NEEDS_PASTE.includes(network)
                 ? `${network} only takes the link, so we copy this text for you to paste in their window.`
                 : `Opens ${network === 'Email' ? 'your mail app' : network} with this text filled in.`}
@@ -94,7 +94,7 @@ export function ShareJobDialog({ job, onClose }: { job: Job; onClose: () => void
           </div>
         )}
         {job.confidential && <p className="text-[12px] text-[#686661]">The client's name is hidden: this post says “a confidential client”.</p>}
-        <p className="text-[12px] text-[#8A877F]">Applicants land on the careers page and give POPIA consent before their CV reaches you.</p>
+        <p className="text-[12px] text-[#6B6862]">Applicants land on the careers page and give POPIA consent before their CV reaches you.</p>
       </div>
     </Dialog>
   )

@@ -60,11 +60,11 @@ export function PipelineChart({ trend }: { trend: PipelineTrend }) {
             <Line key={`g${t}`} x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} stroke="#F0EEEA" />
           ))}
           {ticks.map((t) => (
-            <SvgText key={`t${t}`} x={PAD.left - 6} y={y(t) + 3.5} fontSize={10} fill="#9C9991" textAnchor="end">{t}</SvgText>
+            <SvgText key={`t${t}`} x={PAD.left - 6} y={y(t) + 3.5} fontSize={10} fill="#6B6862" textAnchor="end">{t}</SvgText>
           ))}
           {weeks.map((w, i) => (i % 2 === last % 2 || i === active) && (
             <SvgText key={w} x={x(i)} y={HEIGHT - 6} fontSize={10} textAnchor="middle"
-              fill={i === active ? colors.ink : '#9C9991'} fontWeight={i === active ? '600' : '400'}>{w}</SvgText>
+              fill={i === active ? colors.ink : '#6B6862'} fontWeight={i === active ? '600' : '400'}>{w}</SvgText>
           ))}
           <Line x1={x(active)} x2={x(active)} y1={PAD.top} y2={PAD.top + plotH} stroke="#D6D3CD" strokeDasharray="3 3" />
           {shown.map((ser) => (
@@ -93,6 +93,6 @@ const s = StyleSheet.create({
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: '#E2DFDA', backgroundColor: '#FBFAF8', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 4 },
   chipOff: { borderColor: '#ECEAE6', backgroundColor: 'transparent' },
   swatch: { width: 12, height: 3, borderRadius: 2 },
-  chipText: { fontSize: 11.5, color: colors.ink },
-  chipValue: { fontSize: 11.5, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
+  chipText: { fontSize: 12, color: colors.ink },
+  chipValue: { fontSize: 12, fontWeight: '700', color: colors.ink, fontVariant: ['tabular-nums'] },
 })

@@ -15,7 +15,7 @@ export function dueText(lead: Lead): string {
 export function dueTone(lead: Lead): string {
   if (overdue(lead, TODAY)) return 'text-[#B91C1C]'
   if (lead.nextDue === TODAY) return 'text-[#B91C1C]'
-  return 'text-[#8A877F]'
+  return 'text-[#6B6862]'
 }
 
 /** "2026-12-16T10:45" → "Today 10:45" */

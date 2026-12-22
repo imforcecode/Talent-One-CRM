@@ -37,7 +37,7 @@ export function ProposalsPage() {
                   <div className="flex items-center gap-3 md:w-80 min-w-0">
                     <CompanyTile name={p.company} size={36} />
                     <div className="min-w-0">
-                      <div className="text-[13.5px] font-semibold truncate">{p.company}{p.version > 1 && <span className="text-[#8A877F] font-medium"> · v{p.version}</span>}</div>
+                      <div className="text-[13.5px] font-semibold truncate">{p.company}{p.version > 1 && <span className="text-[#6B6862] font-medium"> · v{p.version}</span>}</div>
                       <div className="text-[12px] text-[#686661] truncate">From {p.createdBy} · {p.terms.headcount} hires · {p.terms.roles}</div>
                     </div>
                   </div>

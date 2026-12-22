@@ -3,6 +3,7 @@
 // leaderboard from placements and invoices.
 
 import { TODAY } from './comms-data'
+import { searchItems } from './text-match'
 import type { RecruitmentState } from './recruitment'
 import type { Candidate, Lead, Role } from './types'
 
@@ -156,13 +157,8 @@ export function helperLogFor(role: Role) {
  * Each result says whether to call (there's a number) or email (there isn't).
  */
 export function spotLeads(leads: Lead[], query: string): (Lead & { reach: 'call' | 'email' })[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  return leads
-    .filter((l) => l.stage !== 'won' && l.stage !== 'lost')
-    .filter((l) => {
-      const hay = [l.company, l.sector, l.city, l.contact.name, l.source, l.handedOverBy ?? '', l.roles].join(' ').toLowerCase()
-      return words.every((w) => hay.includes(w))
-    })
+  const open = leads.filter((l) => l.stage !== 'won' && l.stage !== 'lost')
+  return searchItems(open, query, (l) => [l.company, l.sector, l.city, l.contact.name, l.source, l.handedOverBy, l.roles])
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .map((l) => ({ ...l, reach: l.contact.phone ? 'call' as const : 'email' as const }))
 }

@@ -30,7 +30,7 @@ export function ReportsPage() {
             <div className="overflow-x-auto px-5 pb-4">
               <table className="w-full text-[13px]">
                 <thead>
-                  <tr className="text-left text-[11.5px] text-[#8A877F]">
+                  <tr className="text-left text-[12px] text-[#6B6862]">
                     <th className="font-medium py-2">Source</th>
                     <th className="font-medium py-2 w-[35%]">Posts found</th>
                     <th className="font-medium py-2 text-right">Contacted</th>
@@ -111,11 +111,11 @@ export function ReportsPage() {
               {r.dismissReasons.map((x) => (
                 <li key={x.reason} className="text-[13px]">
                   <div className="flex justify-between mb-1"><span>{x.reason}</span><span className="tabular-nums text-[#686661]">{x.count}</span></div>
-                  <div className="h-1.5 rounded-full bg-[#ECEAE6] overflow-hidden"><div className="h-full rounded-full bg-[#8A877F]" style={{ width: `${(x.count / maxReason) * 100}%` }} /></div>
+                  <div className="h-1.5 rounded-full bg-[#ECEAE6] overflow-hidden"><div className="h-full rounded-full bg-[#6B6862]" style={{ width: `${(x.count / maxReason) * 100}%` }} /></div>
                 </li>
               ))}
             </ul>
-            <p className="px-5 pb-5 -mt-2 text-[12px] text-[#8A877F]">The scout learns from these and stops showing similar posts.</p>
+            <p className="px-5 pb-5 -mt-2 text-[12px] text-[#6B6862]">The scout learns from these and stops showing similar posts.</p>
           </Card>
         </div>
       </div>

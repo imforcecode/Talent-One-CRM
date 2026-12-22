@@ -3,6 +3,7 @@
 // that use these become Microsoft Graph calls (send, create draft, move).
 
 import { ME } from './comms-data'
+import { searchItems } from './text-match'
 import type { RecruitmentState } from './recruitment'
 import type { Attachment, LinkRef, MailFolder, MailMessage, Recipient, SignatureImage, SignatureLink } from './types'
 
@@ -79,14 +80,10 @@ export function linkify(text: string): { text: string; href?: string }[] {
 export const MAX_SIGNATURE_IMAGE_BYTES = 1024 * 1024
 
 export function messagesIn(messages: MailMessage[], folder: MailFolder, view: InboxView = 'All', query = ''): MailMessage[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
-  return messages
+  const shown = messages
     .filter((m) => m.folder === folder)
     .filter((m) => folder !== 'inbox' || view === 'All' || (view === 'Unread' ? m.unread : view === 'Flagged' ? m.flagged : !!m.draft))
-    .filter((m) => {
-      const text = [m.from, m.fromEmail, recipientLine(m.to), m.subject, m.body].join(' ').toLowerCase()
-      return words.every((w) => text.includes(w))
-    })
+  return searchItems(shown, query, (m) => [m.from, m.fromEmail, recipientLine(m.to), m.subject, m.body])
     .sort((a, b) => b.at.localeCompare(a.at))
 }
 

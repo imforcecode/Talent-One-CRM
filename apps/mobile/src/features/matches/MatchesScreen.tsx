@@ -3,7 +3,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useRouter } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
-import { STAGES, boardColumns, stageLabel } from '@shared/recruitment'
+import { STAGES, boardColumns, hasConsent, moveBlock, stageLabel } from '@shared/recruitment'
 import { colors } from '@shared/theme'
 import type { Application, StageId } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
@@ -25,6 +25,8 @@ export function MatchesScreen() {
   function move(a: Application, to: StageId) {
     setMoving(null)
     if (a.stage === to) return
+    const block = moveBlock(state, a.id, to)
+    if (block) { toast(block, 'warn'); return }
     dispatch({ type: 'moveApplication', applicationId: a.id, stage: to })
     toast(`${state.candidates.find((c) => c.id === a.candidateId)?.name} moved to ${stageLabel(to)}`)
   }
@@ -68,6 +70,7 @@ export function MatchesScreen() {
                   <Feather name="heart" size={18} color={a.favourite ? '#E11D48' : '#C9C6BF'} />
                 </Pressable>
               </Pressable>
+              {!hasConsent(c) && <Text style={{ fontSize: 12, fontWeight: '600', color: '#92400E', marginTop: 8 }}>POPIA consent pending</Text>}
               <View style={s.cardFooter}>
                 {c.fit[job.id] !== undefined && <Text style={s.fit}>{c.fit[job.id]}% fit</Text>}
                 <Text style={[ui.subtitle, { flex: 1 }]} numberOfLines={1}>{a.next}</Text>
@@ -107,7 +110,7 @@ const s = StyleSheet.create({
   empty: { borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#DAD7D0', borderRadius: 16, padding: 24, alignItems: 'center' },
   card: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 14 },
   cardFooter: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 12 },
-  fit: { fontSize: 11.5, fontWeight: '700', color: '#4338CA', backgroundColor: '#EEF4FF', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
+  fit: { fontSize: 12, fontWeight: '700', color: '#4338CA', backgroundColor: '#EEF4FF', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, overflow: 'hidden' },
   moveButton: { flexDirection: 'row', alignItems: 'center', gap: 5, height: 32, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, borderColor: colors.borderStrong },
   moveText: { fontSize: 12.5, fontWeight: '600', color: colors.ink },
   backdrop: { flex: 1, backgroundColor: 'rgba(20,20,19,0.4)', justifyContent: 'flex-end' },

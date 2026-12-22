@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link, useParams } from 'react-router'
 import { CalendarX, Star, Video } from 'lucide-react'
 import { TODAY } from '@shared/comms-data'
-import { RECOMMENDATIONS, averageScore, dayLabel, interviewParts, stageLabel } from '@shared/recruitment'
+import { RECOMMENDATIONS, averageScore, dayLabel, interviewParts, moveBlock, stageLabel } from '@shared/recruitment'
 import type { Interview, Recommendation } from '@shared/types'
 import { useRecruitment } from '../../state/recruitment'
 import { useToast } from '../../components/Toast'
@@ -35,7 +35,9 @@ function Detail({ iv }: { iv: Interview }) {
   function save() {
     if (!rec) return
     dispatch({ type: 'saveScorecard', interviewId: iv.id, scorecard: scores, notes, recommendation: rec })
-    toast(rec === 'Advance' ? `Scorecard saved. ${candidate.name} moved to With client.` : 'Scorecard saved')
+    const block = rec === 'Advance' ? moveBlock(state, iv.applicationId, 'submitted') : null
+    if (block) toast(`Scorecard saved. ${block}`, 'warn')
+    else toast(rec === 'Advance' ? `Scorecard saved. ${candidate.name} moved to With client.` : 'Scorecard saved')
   }
 
   return (
@@ -98,7 +100,7 @@ function Detail({ iv }: { iv: Interview }) {
                 </div>
               </div>
               <div className="flex items-center justify-end gap-3">
-                {!scoredAll && <span className="text-[12px] text-[#8A877F]">Score every line to save</span>}
+                {!scoredAll && <span className="text-[12px] text-[#6B6862]">Score every line to save</span>}
                 <Button variant="primary" onClick={save} disabled={!scoredAll || !rec}>Save scorecard</Button>
               </div>
             </>}
@@ -110,5 +112,5 @@ function Detail({ iv }: { iv: Interview }) {
 }
 
 function Info({ label, children }: { label: string; children: ReactNode }) {
-  return <div><div className="text-[11px] text-[#8A877F]">{label}</div><div className="mt-0.5">{children}</div></div>
+  return <div><div className="text-[12px] text-[#6B6862]">{label}</div><div className="mt-0.5">{children}</div></div>
 }

@@ -60,7 +60,7 @@ export function JobDetailPage() {
               if (inStage.length === 0) return null
               return (
                 <div key={s.id} className="border-t border-[#F3F1ED]">
-                  <div className="px-5 pt-3 pb-1 flex items-center gap-2 text-[11.5px] font-semibold text-[#686661]">
+                  <div className="px-5 pt-3 pb-1 flex items-center gap-2 text-[12px] font-semibold text-[#686661]">
                     <span className="w-2 h-2 rounded-full" style={{ background: s.color }} />{s.label} · {inStage.length}
                   </div>
                   <ul className="px-3 pb-2">
@@ -70,7 +70,7 @@ export function JobDetailPage() {
                           <Avatar initials={c.initials} color={c.color} />
                           <div className="flex-1 min-w-0">
                             <div className="text-[13px] font-semibold">{c.name}</div>
-                            <div className="text-[11.5px] text-[#8A877F] truncate">{c.headline} · {a.next}</div>
+                            <div className="text-[12px] text-[#6B6862] truncate">{c.headline} · {a.next}</div>
                           </div>
                           {c.fit[job.id] !== undefined && <Pill tone="blue">{c.fit[job.id]}% fit</Pill>}
                         </Link>
@@ -92,7 +92,7 @@ export function JobDetailPage() {
                   <Avatar initials={c.initials} color={c.color} />
                   <Link to={`/candidates/${c.id}`} className="flex-1 min-w-0">
                     <div className="text-[13px] font-semibold">{c.name}</div>
-                    <div className="text-[11.5px] text-[#8A877F] truncate">{c.why[job.id]}</div>
+                    <div className="text-[12px] text-[#6B6862] truncate">{c.why[job.id]}</div>
                   </Link>
                   <span className="text-[12px] font-semibold">{c.fit[job.id]}%</span>
                   <Button className="h-8! text-[12px]!" onClick={() => { dispatch({ type: 'addToJob', candidateId: c.id, jobId: job.id }); toast(`${c.name} added to ${job.code}`) }}>Add</Button>
@@ -107,11 +107,11 @@ export function JobDetailPage() {
             <CardHeader title="About the role" />
             <div className="px-5 pb-5 space-y-3 text-[13px]">
               <p className="text-[#3D3B37] leading-relaxed">{job.summary}</p>
-              <div className="flex items-center gap-2.5 text-[#3D3B37]"><Wallet size={15} className="text-[#9C9991]" />{job.salary}</div>
-              <div className="flex items-center gap-2.5 text-[#3D3B37]"><Briefcase size={15} className="text-[#9C9991]" />{job.openings} opening{job.openings === 1 ? '' : 's'} · posted {job.posted}</div>
-              <div className="flex items-center gap-2.5 text-[#3D3B37]"><MapPin size={15} className="text-[#9C9991]" />{job.location}</div>
-              {job.closes && <div className="flex items-center gap-2.5 text-[#3D3B37]"><CalendarClock size={15} className="text-[#9C9991]" />Applications close {postedDate(job.closes)}</div>}
-              {job.confidential && <div className="flex items-center gap-2.5 text-[#3D3B37]"><EyeOff size={15} className="text-[#9C9991]" />Client's name hidden in shared posts</div>}
+              <div className="flex items-center gap-2.5 text-[#3D3B37]"><Wallet size={15} className="text-[#6B6862]" />{job.salary}</div>
+              <div className="flex items-center gap-2.5 text-[#3D3B37]"><Briefcase size={15} className="text-[#6B6862]" />{job.openings} opening{job.openings === 1 ? '' : 's'} · posted {job.posted}</div>
+              <div className="flex items-center gap-2.5 text-[#3D3B37]"><MapPin size={15} className="text-[#6B6862]" />{job.location}</div>
+              {job.closes && <div className="flex items-center gap-2.5 text-[#3D3B37]"><CalendarClock size={15} className="text-[#6B6862]" />Applications close {postedDate(job.closes)}</div>}
+              {job.confidential && <div className="flex items-center gap-2.5 text-[#3D3B37]"><EyeOff size={15} className="text-[#6B6862]" />Client's name hidden in shared posts</div>}
             </div>
           </Card>
           <Card>
@@ -135,7 +135,7 @@ export function JobDetailPage() {
                   {job.shares!.slice(0, 6).map((sh, i) => (
                     <li key={i} className="flex items-center justify-between gap-3">
                       <span>{sh.network === 'Link' ? 'Link copied' : sh.network}</span>
-                      <span className="text-[12px] text-[#8A877F]">{sh.by.split(' ')[0]} · {activityWhen(sh.at)}</span>
+                      <span className="text-[12px] text-[#6B6862]">{sh.by.split(' ')[0]} · {activityWhen(sh.at)}</span>
                     </li>
                   ))}
                 </ul>
@@ -170,7 +170,7 @@ function DeleteJobDialog({ jobId, onClose, onDeleted }: { jobId: string; onClose
           {impact.candidates} {impact.candidates === 1 ? 'candidate comes' : 'candidates come'} off this job{impact.interviews ? ` and ${impact.interviews} ${impact.interviews === 1 ? 'interview is' : 'interviews are'} cancelled` : ''}. They stay in your talent pool.
         </p>
       )}
-      <p className="text-[12.5px] text-[#8A877F] mt-3">Posts already shared on social media stay up; the careers link will say the job is closed.</p>
+      <p className="text-[12.5px] text-[#6B6862] mt-3">Posts already shared on social media stay up; the careers link will say the job is closed.</p>
     </Dialog>
   )
 }

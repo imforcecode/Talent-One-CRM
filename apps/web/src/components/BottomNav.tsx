@@ -7,18 +7,18 @@ import { useUser } from '../auth/session'
 export function BottomNav({ onMore }: { onMore: () => void }) {
   const currentUser = useUser()
   const items = NAV_BY_ROLE[currentUser.role].slice(0, 4)
-  const tab = 'flex flex-col items-center justify-center gap-1 text-[10.5px]'
+  const tab = 'flex flex-col items-center justify-center gap-1 text-[11px]'
 
   return (
     <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-[#ECEAE6] grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
       {items.map(({ path, label, icon: Icon }) => (
         <NavLink key={path} to={path} end={path === '/'}
-          className={({ isActive }) => `${tab} h-16 ${isActive ? 'text-[#141413] font-semibold' : 'text-[#8A877F]'}`}>
+          className={({ isActive }) => `${tab} h-16 ${isActive ? 'text-[#141413] font-semibold' : 'text-[#6B6862]'}`}>
           <Icon size={20} strokeWidth={1.8} />
           {label === 'Dashboard' ? 'Home' : label}
         </NavLink>
       ))}
-      <button type="button" onClick={onMore} className={`${tab} h-16 text-[#8A877F]`}>
+      <button type="button" onClick={onMore} className={`${tab} h-16 text-[#6B6862]`}>
         <Menu size={20} strokeWidth={1.8} />
         More
       </button>

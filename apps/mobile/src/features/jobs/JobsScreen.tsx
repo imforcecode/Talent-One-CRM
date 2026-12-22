@@ -7,6 +7,7 @@ import { Button } from '../../components/ui'
 import { Feather } from '@expo/vector-icons'
 import { JobFormSheet } from './JobFormSheet'
 import { STAGES, stageCounts } from '@shared/recruitment'
+import { searchItems } from '@shared/text-match'
 import { colors } from '@shared/theme'
 import { useRecruitment } from '../../state/recruitment'
 import { Pill, styles as ui } from '../../components/ui'
@@ -23,9 +24,8 @@ export function JobsScreen() {
   const canManage = can(useUser().role, 'jobs.manage')
   const params = useLocalSearchParams<{ new?: string }>()
   const [adding, setAdding] = useState(params.new === '1')
-  const jobs = useMemo(() => state.jobs.filter((j) =>
-    (status === 'All' || j.status === status) &&
-    [j.code, j.title, j.client, j.location].join(' ').toLowerCase().includes(query.toLowerCase())), [state.jobs, query, status])
+  const jobs = useMemo(() => searchItems(state.jobs.filter((j) => status === 'All' || j.status === status), query,
+    (j) => [j.code, j.title, j.client, j.location]), [state.jobs, query, status])
 
   return (
     <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={{ padding: 16, paddingTop: 0, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">

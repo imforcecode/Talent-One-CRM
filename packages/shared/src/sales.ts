@@ -6,6 +6,7 @@
 import { can } from './permissions'
 import { LIMITS, cleanText, isEmail, phoneChars } from './limits'
 import { rand } from './insights'
+import { searchItems } from './text-match'
 import { SALES_TEAM, SALES_TREND, type SalesRep } from './sales-data'
 import type { RecruitmentState } from './recruitment'
 import type {
@@ -96,6 +97,30 @@ const SALES_TYPES = new Set<string>([
 
 export const isSalesAction = (a: { type: string }): a is SalesAction => SALES_TYPES.has(a.type)
 
+const handoverTitle = (l: Lead) => `Hand over ${l.company} to Recruitment`
+const signedSla = (state: RecruitmentState, leadId: string) => state.proposals.find((p) => p.leadId === leadId && p.status === 'accepted')
+
+/** Why a lead can't be marked won, or null when it can. A deal is only won once the client has signed the SLA. */
+export function wonBlock(state: RecruitmentState, leadId: string): string | null {
+  if (signedSla(state, leadId)) return null
+  const p = state.proposals.find((x) => x.leadId === leadId)
+  const next = !p || p.status === 'draft' || p.status === 'changes' ? 'Draft the SLA and send it for approval first.'
+    : p.status === 'pending' ? 'The SLA is still waiting for approval.'
+      : p.status === 'approved' ? 'The SLA is approved. Send it to the client and record their signature first.'
+        : p.status === 'sent' ? 'The client hasn’t signed the SLA yet. Record their signature first.'
+          : 'The client declined the SLA. Agree new terms first.'
+  return `Can’t mark this as won yet. ${next}`
+}
+
+/** Why a won lead can't be reopened, or null when it can. */
+export function reopenBlock(state: RecruitmentState, leadId: string): string | null {
+  const lead = state.leads.find((l) => l.id === leadId)
+  if (lead?.stage !== 'won') return null
+  const client = state.clients.find((c) => c.leadId === leadId || c.company === lead.company)
+  return client && (client.placementsYtd > 0 || client.revenueYtd > 0 || client.leadId !== leadId)
+    ? `${lead.company} is already an active client, so this deal can’t be reopened.` : null
+}
+
 function newLead(l: NewLead, id: string, at: string, byName: string): Lead {
   return {
     id, company: l.company.trim(), sector: l.sector.trim(), city: l.city.trim(),
@@ -136,30 +161,41 @@ export function salesReducer(state: RecruitmentState, action: SalesAction): Recr
       const lead = state.leads.find((l) => l.id === action.leadId)
       if (!lead || lead.stage === action.stage) return state
       if (action.stage === 'lost' && !action.lostReason?.trim()) return state
+      if (action.stage === 'won' ? wonBlock(state, lead.id) : reopenBlock(state, lead.id)) return state
       const label = stageInfo(action.stage).label
-      const text = action.stage === 'lost' ? `Lost: ${action.lostReason!.trim()}` : `Moved to ${label}`
+      const reopening = !isOpen(lead) && (OPEN_STAGES as string[]).includes(action.stage)
+      const text = action.stage === 'lost' ? `Lost: ${action.lostReason!.trim()}` : `${reopening ? 'Reopened. ' : ''}Moved to ${label}`
       let next = patchLead(state, lead.id, (l) => ({
         ...l, stage: action.stage,
         closedAt: action.stage === 'won' || action.stage === 'lost' ? action.at.slice(0, 10) : undefined,
         lostReason: action.stage === 'lost' ? action.lostReason!.trim() : undefined,
         hot: action.stage === 'won' || action.stage === 'lost' ? false : l.hot,
-        nextStep: action.stage === 'won' ? 'Hand over to Recruitment' : action.stage === 'lost' ? '' : l.nextStep,
+        nextStep: action.stage === 'won' ? 'Hand over to Recruitment' : action.stage === 'lost' || l.stage === 'won' ? '' : l.nextStep,
         nextDue: action.stage === 'won' || action.stage === 'lost' ? '' : l.nextDue,
         activity: [note(`${l.id}-s${l.activity.length}`, action.at, 'stage', text, action.byName), ...l.activity],
       }))
+      // Undoing a win takes back the client record and the hand-over task it made.
+      if (lead.stage === 'won') {
+        next = {
+          ...next,
+          clients: next.clients.filter((c) => c.leadId !== lead.id),
+          tasks: next.tasks.filter((t) => t.done || t.title !== handoverTitle(lead)),
+        }
+      }
       // A won lead becomes a client, and Recruitment gets a hand-over task.
       if (action.stage === 'won' && !state.clients.some((c) => c.leadId === lead.id || c.company === lead.company)) {
+        const signed = signedSla(state, lead.id)?.terms
         const client: Client = {
           id: action.clientId ?? `cl-${lead.id}`, company: lead.company, sector: lead.sector, city: lead.city,
           contacts: [lead.contact], since: action.at.slice(0, 10), ownerId: lead.ownerId,
-          terms: '12% of annual salary · 60-day guarantee', renewal: addYear(action.at.slice(0, 10)),
+          terms: signed ? `${signed.feePct}% of annual salary · ${signed.guaranteeDays}-day guarantee` : 'Terms not captured', renewal: addYear(action.at.slice(0, 10)),
           placementsYtd: 0, revenueYtd: 0, health: 'Healthy', requestedRoles: lead.roles ? [lead.roles] : [], leadId: lead.id,
           activity: [note(`${lead.id}-won`, action.at, 'note', `Won from lead. Agreed value ${rand(lead.value)}.`, action.byName)],
         }
         next = { ...next, clients: [client, ...next.clients] }
       }
       if (action.stage === 'won' && action.taskId) {
-        const task: Task = { id: action.taskId, title: `Hand over ${lead.company} to Recruitment`, due: action.at.slice(0, 10), priority: 'High', done: false, links: [{ kind: 'lead', id: lead.id }] }
+        const task: Task = { id: action.taskId, title: handoverTitle(lead), due: action.at.slice(0, 10), priority: 'High', done: false, links: [{ kind: 'lead', id: lead.id }] }
         next = { ...next, tasks: [task, ...next.tasks] }
       }
       return next
@@ -264,8 +300,7 @@ export const followUpDue = (l: Lead, today: string) => isOpen(l) && !!l.nextDue 
 export const overdue = (l: Lead, today: string) => isOpen(l) && !!l.nextDue && l.nextDue < today
 
 export function filterLeads(leads: Lead[], opts: { view: LeadView; query: string; me: string; today: string; stage?: LeadStage | 'all'; meName?: string }): Lead[] {
-  const words = opts.query.toLowerCase().split(/\s+/).filter(Boolean)
-  return leads
+  const shown = leads
     .filter((l) => {
       switch (opts.view) {
         case 'All leads': return isOpen(l)
@@ -278,11 +313,7 @@ export function filterLeads(leads: Lead[], opts: { view: LeadView; query: string
       }
     })
     .filter((l) => !opts.stage || opts.stage === 'all' || l.stage === opts.stage)
-    .filter((l) => {
-      if (!words.length) return true
-      const hay = [l.company, l.sector, l.city, l.contact.name, l.contact.email, l.roles, l.source, l.handedOverBy ?? ''].join(' ').toLowerCase()
-      return words.every((w) => hay.includes(w))
-    })
+  return searchItems(shown, opts.query, (l) => [l.company, l.sector, l.city, l.contact.name, l.contact.email, l.roles, l.source, l.handedOverBy])
     .sort((a, b) => sortKey(a).localeCompare(sortKey(b)) || b.value - a.value)
 }
 

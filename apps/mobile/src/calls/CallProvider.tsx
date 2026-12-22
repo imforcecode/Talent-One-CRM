@@ -136,7 +136,7 @@ function CallSheet({ setup, onLogged, onClose }: { setup: CallSetup; onLogged: (
         {full !== formatNumber(setup.number) && <Text style={s.muted}>{formatNumber(setup.number)}</Text>}
         <Text style={s.status} accessibilityLiveRegion="polite">{status}</Text>
         {phase === 'connected' && <Text style={recording ? s.rec : s.muted}>{recording ? '● Recording to CRM storage' : 'Recording stopped'}</Text>}
-        {phase === 'connected' && recording && seconds < 6 && <Text style={[s.muted, { fontSize: 11, maxWidth: 260 }]}>{RECORDING_NOTICE}</Text>}
+        {phase === 'connected' && recording && seconds < 6 && <Text style={[s.muted, { fontSize: 12, maxWidth: 260 }]}>{RECORDING_NOTICE}</Text>}
         {!!tones && <Text style={[s.muted, { letterSpacing: 3 }]}>{tones}</Text>}
 
         {phase === 'connected' && (keypad ? (
@@ -214,11 +214,11 @@ const s = StyleSheet.create({
   name: { color: '#fff', fontSize: 22, fontWeight: '600', marginTop: 14, textAlign: 'center' },
   muted: { color: 'rgba(255,255,255,0.6)', fontSize: 13, marginTop: 2, textAlign: 'center' },
   status: { color: '#fff', fontSize: 15, fontWeight: '500', marginTop: 10, fontVariant: ['tabular-nums'] },
-  rec: { color: '#F87171', fontSize: 11.5, marginTop: 4 },
+  rec: { color: '#F87171', fontSize: 12, marginTop: 4 },
   controls: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: 24, rowGap: 16, width: 300 },
   control: { width: 100, alignItems: 'center', gap: 6 },
   controlCircle: { width: 58, height: 58, borderRadius: 29, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
-  controlLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 11.5 },
+  controlLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 12 },
   keys: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, width: 240, marginTop: 20 },
   key: { width: 64, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.1)', alignItems: 'center', justifyContent: 'center' },
   keyText: { color: '#fff', fontSize: 20, fontWeight: '600' },

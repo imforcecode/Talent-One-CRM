@@ -86,7 +86,7 @@ export function SignalScreen() {
               <View style={{ flex: 1 }}>
                 <Text style={ui.title}>{s.contact.name}</Text>
                 <Text style={ui.subtitle}>{s.contact.title}</Text>
-                <Text style={[ui.subtitle, { fontSize: 11.5 }]}>{s.contact.foundOn}</Text>
+                <Text style={[ui.subtitle, { fontSize: 12 }]}>{s.contact.foundOn}</Text>
               </View>
             </View>
             <View style={[ui.row, ui.rowDivider]}>
@@ -218,7 +218,7 @@ const st = StyleSheet.create({
   name: { fontSize: 20, fontWeight: '700', color: colors.ink, letterSpacing: -0.3 },
   section: { marginTop: 20 },
   body: { fontSize: 13.5, lineHeight: 19, color: colors.ink },
-  step: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.surfaceMuted, textAlign: 'center', fontSize: 11, fontWeight: '700', color: colors.text, lineHeight: 18, overflow: 'hidden' },
+  step: { width: 18, height: 18, borderRadius: 9, backgroundColor: colors.surfaceMuted, textAlign: 'center', fontSize: 12, fontWeight: '700', color: colors.text, lineHeight: 18, overflow: 'hidden' },
   banner: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, padding: 12, marginTop: 14 },
   bannerText: { flex: 1, fontSize: 13, fontWeight: '600' },
 })

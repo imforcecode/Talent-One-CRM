@@ -35,7 +35,7 @@ export function ProposalsScreen() {
             <View style={{ flex: 1 }}>
               <Text style={ui.title} numberOfLines={1}>{p.company}</Text>
               <Text style={ui.subtitle} numberOfLines={1}>{p.terms.feePct}% · {randCompact(estimatedFees(p.terms))} · from {p.createdBy}</Text>
-              {policyFlags(p.terms).length > 0 && <Text style={{ fontSize: 11.5, color: '#C2410C', marginTop: 2 }}>Needs a manager</Text>}
+              {policyFlags(p.terms).length > 0 && <Text style={{ fontSize: 12, color: '#C2410C', marginTop: 2 }}>Needs a manager</Text>}
             </View>
             <View style={{ alignItems: 'flex-end', gap: 4 }}>
               {yours && <Pill label="Your turn" tone="amber" />}
